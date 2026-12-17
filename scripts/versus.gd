@@ -3,6 +3,7 @@ extends Node2D
 
 const FighterScript = preload("res://scripts/fighter.gd")
 const ProjectileScript = preload("res://scripts/projectile.gd")
+const HomingScript = preload("res://scripts/homing_projectile.gd")
 const HudScript = preload("res://scripts/vs_hud.gd")
 const Game = preload("res://scripts/game.gd")
 
@@ -61,7 +62,7 @@ func _clear_round() -> void:
 			f.remove_from_group("fighters")
 			f.queue_free()
 	for c in get_children():
-		if c.get_script() == ProjectileScript:
+		if c.get_script() == ProjectileScript or c.get_script() == HomingScript:
 			c.queue_free()
 
 
@@ -133,7 +134,7 @@ func _end_round(w: int, msg: String) -> void:
 		wins[0] += 1
 		wins[1] += 1
 	for c in get_children():
-		if c.get_script() == ProjectileScript:
+		if c.get_script() == ProjectileScript or c.get_script() == HomingScript:
 			c.queue_free()
 
 
