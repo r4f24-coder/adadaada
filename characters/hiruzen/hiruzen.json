@@ -13,7 +13,7 @@
     "speed": 220,
     "nattack_damage": 20,
     "skill1_damage": 30,
-    "skill2_damage": 80,
+    "skill2_damage": 40,
     "ultimate_cost": 100,
     "ultimate_windup": 1.0,
     "ultimate_reach": 600,
@@ -25,12 +25,26 @@
     "skill1_summon_at": 0.5,
     "skill1_hover": 0.45,
     "skill1_speed": 620,
-    "shuriken_plist": "res://characters/hiruzen/Hiruzen_Skill.plist",
     "shuriken_frames": [
       "HugeSRK_Move_001.png"
     ],
     "shuriken_scale": 1.0,
-    "shuriken_spin": 14
+    "shuriken_spin": 14,
+    "skill2_cost": 40,
+    "skill2_duration": 1.6,
+    "skill2_summon_at": 0.5,
+    "skill2_count": 5,
+    "skill2_gap": 95,
+    "pillar_prefix": "TodonPillar_Move_",
+    "pillar_scale": 1.5,
+    "skill3_cost": 50,
+    "skill3_duration": 0.9,
+    "skill3_summon_at": 0.55,
+    "skill3_hold": 3,
+    "monkey_speed": 380,
+    "monkey_scale": 1.5,
+    "monkey_faces_right": true,
+    "fx_plist": "res://characters/hiruzen/Hiruzen_Skill.plist"
   },
   "scale": 2.0,
   "anchor": [
@@ -61,7 +75,7 @@
       "prefix": "Hiruzen_Skill02_"
     },
     "skill2": {
-      "prefix": "Hiruzen_Skill11_"
+      "prefix": "Hiruzen_Skill04_"
     },
     "ultimate": {
       "prefix": "Hiruzen_Skill05_"
@@ -84,6 +98,9 @@
         "Hiruzen_KnockDown_002.png",
         "Hiruzen_KnockDown_003.png"
       ]
+    },
+    "skill3": {
+      "prefix": "Hiruzen_Skill12_"
     }
   }
 }

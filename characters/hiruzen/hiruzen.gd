@@ -1,9 +1,11 @@
 extends "res://scripts/moveset.gd"
 ## Jurus karakter ini. Semua kode jurusnya ada di folder ini.
-## S1 = memanggil shuriken pengejar, S2 = dash, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
+## S1 = shuriken pengejar, S2 = dinding pilar, S3 = panggil monyet yang mencengkeram, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
 ## Angka-angka diatur di bagian "stats" pada hiruzen.json.
 
 const Homing = preload("res://scripts/homing_projectile.gd")
+const PillarScript = preload("res://scripts/pillar.gd")
+const ChaserScript = preload("res://scripts/chaser.gd")
 const AtlasScript = preload("res://scripts/atlas.gd")
 
 static var _fx_atlas = null      # atlas efek (dimuat sekali)
@@ -13,39 +15,53 @@ var _hit_done := false
 var _target = null  # korban ultimate
 
 
-func _fx_textures() -> Array:
-	var path := str(f.stat("shuriken_plist", "res://characters/hiruzen/Hiruzen_Skill.plist"))
+func _fx_atlas_get():
+	var path := str(f.stat("fx_plist", "res://characters/hiruzen/Hiruzen_Skill.plist"))
 	if _fx_atlas == null or _fx_path != path:
 		_fx_atlas = AtlasScript.new()
 		_fx_path = path
 		if not _fx_atlas.load_sheet(path):
-			push_warning("Efek shuriken: " + _fx_atlas.error)
+			push_warning("Efek jurus: " + _fx_atlas.error)
+	return _fx_atlas
+
+
+## Tekstur efek dari atlas: daftar nama eksplisit atau semua frame berawalan `prefix`.
+func _tex_prefix(prefix: String) -> Array:
+	var at = _fx_atlas_get()
 	var out: Array = []
-	for n in f.stat("shuriken_frames", ["HugeSRK_Move_001.png"]):
-		var tex = _fx_atlas.get_texture(str(n))
+	for n in at.names_with_prefix(prefix):
+		var tex = at.get_texture(n)
 		if tex != null:
 			out.append(tex)
 	return out
 
 
-# ---------------------------------------------------------------- S1 dan S2
+func _fx_textures() -> Array:
+	var at = _fx_atlas_get()
+	var out: Array = []
+	for n in f.stat("shuriken_frames", ["HugeSRK_Move_001.png"]):
+		var tex = at.get_texture(str(n))
+		if tex != null:
+			out.append(tex)
+	return out
+
+
+# ---------------------------------------------------------------- S1, S2, S3
 
 func skill_cost(kind: int) -> float:
-	if kind == 1:
-		return float(f.stat("skill1_cost", 30.0))
-	return float(f.stat("skill2_cost", 40.0))
+	return float(f.stat("skill%d_cost" % kind, [0, 30.0, 40.0, 50.0][kind]))
 
 
 func skill_cooldown(kind: int) -> float:
-	return 2.5 if kind == 1 else 3.0
+	return [0.0, 2.5, 4.0, 8.0][kind]
 
 
 func skill_duration(kind: int) -> float:
-	return float(f.stat("skill1_duration", 1.0)) if kind == 1 else 0.3
+	return float(f.stat("skill%d_duration" % kind, [0.0, 1.0, 1.6, 0.9][kind]))
 
 
 func skill_ai_range(kind: int) -> Vector2:
-	return Vector2(150.0, 700.0) if kind == 1 else Vector2(150.0, 350.0)
+	return [Vector2.ZERO, Vector2(150.0, 700.0), Vector2(120.0, 420.0), Vector2(200.0, 700.0)][kind]
 
 
 func skill_start(_kind: int) -> void:
@@ -53,18 +69,15 @@ func skill_start(_kind: int) -> void:
 
 
 func skill_update(kind: int, t: float, _delta: float) -> bool:
-	if kind == 1:  # panggil shuriken pengejar
-		f.velocity.x = 0.0
-		if not _hit_done and t >= skill_duration(1) * float(f.stat("skill1_summon_at", 0.5)):
-			_hit_done = true
-			_summon_shuriken()
-		return t >= skill_duration(1)
-	# dash
-	f.velocity.x = f.facing * 750.0
-	if not _hit_done and t >= 0.12:
+	f.velocity.x = 0.0
+	var dur := skill_duration(kind)
+	if not _hit_done and t >= dur * float(f.stat("skill%d_summon_at" % kind, 0.5)):
 		_hit_done = true
-		f.do_hit(float(f.stat("skill2_damage", 20.0)), 120.0, true)
-	return t >= 0.3
+		match kind:
+			1: _summon_shuriken()
+			2: _summon_wall()
+			3: _summon_monkey()
+	return t >= dur
 
 
 func _summon_shuriken() -> void:
@@ -83,6 +96,40 @@ func _summon_shuriken() -> void:
 		p.position = f.position + Vector2(f.facing * 30.0 + spread * 45.0, -120.0 - absf(spread) * 10.0)
 		p.hover_vel = Vector2(spread * 30.0, -50.0)
 		f.get_parent().add_child(p)
+
+
+## S2: dinding pilar muncul berurutan dari depan karakter.
+func _summon_wall() -> void:
+	var tex := _tex_prefix(str(f.stat("pillar_prefix", "TodonPillar_Move_")))
+	var n := int(f.stat("skill2_count", 5))
+	var gap := float(f.stat("skill2_gap", 95.0))
+	for i in n:
+		var p := PillarScript.new()
+		p.team = f.team
+		p.facing = f.facing
+		p.damage = float(f.stat("skill2_damage", 40.0)) * f.dmg_mult
+		p.textures = tex
+		p.sprite_scale = float(f.stat("pillar_scale", 1.5))
+		p.delay = i * 0.1
+		p.hit_width = gap
+		p.position = Vector2(f.position.x + f.facing * (110.0 + i * gap), f.position.y)
+		f.get_parent().add_child(p)
+
+
+## S3: panggil monyet yang mengejar lalu mencengkeram musuh (tanpa damage).
+func _summon_monkey() -> void:
+	var m := ChaserScript.new()
+	m.team = f.team
+	m.idle_tex = _tex_prefix("Monkey_Idle_")
+	m.walk_tex = _tex_prefix("Monkey_Walk_")
+	m.grab_tex = _tex_prefix("Monkey_Move_")
+	m.sprite_scale = float(f.stat("monkey_scale", 1.5))
+	m.faces_right = bool(f.stat("monkey_faces_right", true))
+	m.speed = float(f.stat("monkey_speed", 380.0))
+	m.hold_time = float(f.stat("skill3_hold", 3.0))
+	m.dir = f.facing
+	m.position = f.position + Vector2(f.facing * 60.0, 0.0)
+	f.get_parent().add_child(m)
 
 
 # ---------------------------------------------------------------- ultimate
@@ -128,7 +175,7 @@ func _try_grab() -> void:
 	var best = null
 	var best_d := 1.0e9
 	for e in f.get_tree().get_nodes_in_group("fighters"):
-		if e.team == f.team or e.is_dead() or e.is_grabbed():
+		if e.team == f.team or e.is_dead() or not e.can_be_grabbed():
 			continue
 		var dx: float = (e.position.x - f.position.x) * f.facing
 		if dx > -20.0 and dx < reach and absf(e.position.y - f.position.y) < 120.0 and dx < best_d:
