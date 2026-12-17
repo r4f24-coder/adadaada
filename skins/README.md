@@ -34,3 +34,31 @@ Yang tidak ada akan memakai pengganti (mis. `attack3` -> `attack2` -> `attack1`,
 - Kaki tidak sejajar antar animasi: kanvas frame berbeda ukuran, atur `anchor` per skin.
 - Jika konfigurasi gagal dimuat, karakter kembali memakai gambar bawaan dan peringatan
   muncul di log Godot.
+
+## Statistik karakter (blok "stats" di JSON)
+```json
+"stats": { "hp": 400, "speed": 220, "nattack_damage": 20, "skill1_damage": 80, "skill2_damage": 80 }
+```
+- `hp`: darah karakter. `speed`: kecepatan jalan.
+- `nattack_damage`: damage serangan dasar. Pukulan 1 dan 2 memakai nilai ini, pukulan 3 dua kali lipat.
+- `skill1_damage`: tembakan energi. `skill2_damage`: dash.
+- Semua kunci boleh dihapus. Yang tidak ada memakai nilai bawaan game.
+- Angka di sini memakai skala game ini. Rasio HP terhadap damage menentukan jumlah pukulan
+  untuk mengalahkan lawan (400 HP dan 20 damage = sekitar 20 pukulan). Jika Anda menyalin
+  angka dari game lain, mis. HP 5000 dan damage 60 (83 pukulan), pertandingan jadi sangat lama.
+
+## Ultimate (cengkeram dan kuras HP)
+Tombol: keyboard I atau V, di HP tombol "ULT". Butuh energi penuh (`ultimate_cost`).
+Jalannya: animasi `ultimate` memanjangkan lengan. Pada frame akhir, musuh terdekat di depan
+(dalam `ultimate_reach`) dicengkeram, terkunci (stun), terangkat, lalu HP-nya berkurang
+`ultimate_drain` per detik sampai mati atau sampai `ultimate_hold` detik habis.
+Jika penyerang terkena pukulan dari luar, cengkeraman terputus.
+
+Kunci "stats" untuk ultimate (semua boleh dihapus, ada nilai bawaan):
+- `ultimate_cost`: energi yang dipakai. `ultimate_windup`: lama animasi lengan memanjang (detik).
+- `ultimate_reach`: jarak maksimum cengkeraman (piksel layar).
+- `ultimate_hold_distance`: jarak musuh ditahan di depan karakter. `ultimate_lift`: tinggi angkat.
+- `ultimate_drain`: HP musuh berkurang per detik. `ultimate_hold`: lama cengkeraman maksimum.
+
+Animasi di JSON: `"ultimate"` (animasi penyerang, mis. 9 frame) dan `"grabbed"` (animasi korban;
+jika tidak ada, memakai `hurt`). Frame terakhir `ultimate` ditahan selama cengkeraman.

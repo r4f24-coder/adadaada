@@ -2,25 +2,51 @@
   "sheets": [
     { "plist": "res://skins/Hiruzen.plist" }
   ],
+
+  "stats": {
+    "hp": 400,
+    "speed": 220,
+    "nattack_damage": 20,
+    "skill1_damage": 80,
+    "skill2_damage": 80,
+
+    "ultimate_cost": 100,
+    "ultimate_windup": 1.0,
+    "ultimate_reach": 600,
+    "ultimate_hold_distance": 520,
+    "ultimate_lift": 60,
+    "ultimate_drain": 80,
+    "ultimate_hold": 8
+  },
+
   "scale": 2.0,
   "anchor": [0.5, 1.0],
   "offset": [0, 0],
   "faces_right": true,
   "rotate_back": "ccw",
+
   "animations": {
-    "idle":    { "prefix": "Hiruzen_Idle_",      "fps": 6,  "loop": true },
-    "walk":    { "prefix": "Hiruzen_Walk_",      "fps": 12, "loop": true },
+    "idle":    { "prefix": "Hiruzen_Idle_", "fps": 6,  "loop": true },
+    "walk":    { "prefix": "Hiruzen_Walk_", "fps": 12, "loop": true },
     "attack1": { "prefix": "Hiruzen_NAttack_" },
     "skill1":  { "prefix": "Hiruzen_Skill01_" },
-    "skill2":  { "prefix": "Hiruzen_Skill10_" },
+    "skill2":  { "prefix": "Hiruzen_Skill11_" },
+    "ultimate": { "prefix": "Hiruzen_Skill05_" },
     "hurt":    { "prefix": "Hiruzen_Hurt_" },
-    "down":    { "prefix": "Hiruzen_KnockDown_" },
-    "dead": {
+    "down": {
       "frames": [
         "Hiruzen_KnockDown_001.png",
         "Hiruzen_KnockDown_002.png",
         "Hiruzen_KnockDown_003.png",
-        "Hiruzen_KnockDown_004.png"
+        "Hiruzen_KnockDown_004.png",
+        "Hiruzen_KnockDown_005.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "Hiruzen_KnockDown_001.png",
+        "Hiruzen_KnockDown_002.png",
+        "Hiruzen_KnockDown_003.png"
       ]
     }
   }
