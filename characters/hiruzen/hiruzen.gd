@@ -1,12 +1,31 @@
 extends "res://scripts/moveset.gd"
 ## Jurus karakter ini. Semua kode jurusnya ada di folder ini.
-## S1 = tembakan energi, S2 = dash, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
+## S1 = memanggil shuriken pengejar, S2 = dash, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
 ## Angka-angka diatur di bagian "stats" pada hiruzen.json.
 
-const Projectile = preload("res://scripts/projectile.gd")
+const Homing = preload("res://scripts/homing_projectile.gd")
+const AtlasScript = preload("res://scripts/atlas.gd")
+
+static var _fx_atlas = null      # atlas efek (dimuat sekali)
+static var _fx_path := ""
 
 var _hit_done := false
 var _target = null  # korban ultimate
+
+
+func _fx_textures() -> Array:
+	var path := str(f.stat("shuriken_plist", "res://characters/hiruzen/Hiruzen_Skill.plist"))
+	if _fx_atlas == null or _fx_path != path:
+		_fx_atlas = AtlasScript.new()
+		_fx_path = path
+		if not _fx_atlas.load_sheet(path):
+			push_warning("Efek shuriken: " + _fx_atlas.error)
+	var out: Array = []
+	for n in f.stat("shuriken_frames", ["HugeSRK_Move_001.png"]):
+		var tex = _fx_atlas.get_texture(str(n))
+		if tex != null:
+			out.append(tex)
+	return out
 
 
 # ---------------------------------------------------------------- S1 dan S2
@@ -18,15 +37,15 @@ func skill_cost(kind: int) -> float:
 
 
 func skill_cooldown(kind: int) -> float:
-	return 1.2 if kind == 1 else 3.0
+	return 2.5 if kind == 1 else 3.0
 
 
 func skill_duration(kind: int) -> float:
-	return 0.4 if kind == 1 else 0.3
+	return float(f.stat("skill1_duration", 1.0)) if kind == 1 else 0.3
 
 
 func skill_ai_range(kind: int) -> Vector2:
-	return Vector2(220.0, 520.0) if kind == 1 else Vector2(150.0, 350.0)
+	return Vector2(150.0, 700.0) if kind == 1 else Vector2(150.0, 350.0)
 
 
 func skill_start(_kind: int) -> void:
@@ -34,12 +53,12 @@ func skill_start(_kind: int) -> void:
 
 
 func skill_update(kind: int, t: float, _delta: float) -> bool:
-	if kind == 1:  # tembakan energi
+	if kind == 1:  # panggil shuriken pengejar
 		f.velocity.x = 0.0
-		if not _hit_done and t >= 0.15:
+		if not _hit_done and t >= skill_duration(1) * float(f.stat("skill1_summon_at", 0.5)):
 			_hit_done = true
-			_spawn_projectile()
-		return t >= 0.4
+			_summon_shuriken()
+		return t >= skill_duration(1)
 	# dash
 	f.velocity.x = f.facing * 750.0
 	if not _hit_done and t >= 0.12:
@@ -48,13 +67,22 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 	return t >= 0.3
 
 
-func _spawn_projectile() -> void:
-	var p := Projectile.new()
-	p.dir = f.facing
-	p.team = f.team
-	p.damage = float(f.stat("skill1_damage", 15.0)) * f.dmg_mult
-	p.position = f.position + Vector2(f.facing * 40.0, -55.0)
-	f.get_parent().add_child(p)
+func _summon_shuriken() -> void:
+	var tex := _fx_textures()
+	var n := int(f.stat("skill1_count", 3))
+	for i in n:
+		var p := Homing.new()
+		p.team = f.team
+		p.damage = float(f.stat("skill1_damage", 30.0)) * f.dmg_mult
+		p.textures = tex
+		p.sprite_scale = float(f.stat("shuriken_scale", 1.0))
+		p.spin = float(f.stat("shuriken_spin", 14.0))
+		p.speed = float(f.stat("skill1_speed", 620.0))
+		p.hover_time = float(f.stat("skill1_hover", 0.45)) + i * 0.15
+		var spread := float(i) - float(n - 1) / 2.0
+		p.position = f.position + Vector2(f.facing * 30.0 + spread * 45.0, -120.0 - absf(spread) * 10.0)
+		p.hover_vel = Vector2(spread * 30.0, -50.0)
+		f.get_parent().add_child(p)
 
 
 # ---------------------------------------------------------------- ultimate

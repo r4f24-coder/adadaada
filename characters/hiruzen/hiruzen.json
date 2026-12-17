@@ -3,42 +3,72 @@
   "desc": "Karakter uji coba",
   "color": "#3b6ea5",
   "accent": "#f2c14e",
-
   "sheets": [
-    { "plist": "res://characters/hiruzen/Hiruzen.plist" }
+    {
+      "plist": "res://characters/hiruzen/Hiruzen.plist"
+    }
   ],
-
   "stats": {
     "hp": 400,
     "speed": 220,
     "nattack_damage": 20,
-
-    "skill1_damage": 80,
+    "skill1_damage": 30,
     "skill2_damage": 80,
-
     "ultimate_cost": 100,
     "ultimate_windup": 1.0,
     "ultimate_reach": 600,
     "ultimate_hold_distance": 520,
     "ultimate_lift": 60,
     "ultimate_drain": 80,
-    "ultimate_hold": 8
+    "ultimate_hold": 8,
+    "skill1_count": 3,
+    "skill1_summon_at": 0.5,
+    "skill1_hover": 0.45,
+    "skill1_speed": 620,
+    "shuriken_plist": "res://characters/hiruzen/Hiruzen_Skill.plist",
+    "shuriken_frames": [
+      "HugeSRK_Move_001.png"
+    ],
+    "shuriken_scale": 1.0,
+    "shuriken_spin": 14
   },
-
   "scale": 2.0,
-  "anchor": [0.5, 1.0],
-  "offset": [0, 0],
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
   "faces_right": true,
   "rotate_back": "ccw",
-
   "animations": {
-    "idle":     { "prefix": "Hiruzen_Idle_", "fps": 6,  "loop": true },
-    "walk":     { "prefix": "Hiruzen_Walk_", "fps": 12, "loop": true },
-    "attack1":  { "prefix": "Hiruzen_NAttack_" },
-    "skill1":   { "prefix": "Hiruzen_Skill01_" },
-    "skill2":   { "prefix": "Hiruzen_Skill11_" },
-    "ultimate": { "prefix": "Hiruzen_Skill05_" },
-    "hurt":     { "prefix": "Hiruzen_Hurt_" },
+    "idle": {
+      "prefix": "Hiruzen_Idle_",
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "prefix": "Hiruzen_Walk_",
+      "fps": 12,
+      "loop": true
+    },
+    "attack1": {
+      "prefix": "Hiruzen_NAttack_"
+    },
+    "skill1": {
+      "prefix": "Hiruzen_Skill02_"
+    },
+    "skill2": {
+      "prefix": "Hiruzen_Skill11_"
+    },
+    "ultimate": {
+      "prefix": "Hiruzen_Skill05_"
+    },
+    "hurt": {
+      "prefix": "Hiruzen_Hurt_"
+    },
     "down": {
       "frames": [
         "Hiruzen_KnockDown_001.png",
