@@ -43,12 +43,7 @@ func _draw() -> void:
 		draw_circle(Vector2(695 + i * 28, 84), 9.0, Color("f2c14e") if on2 else Color(0, 0, 0, 0.55))
 
 	if show_touch:
-		for k in buttons:
-			var bt: Array = buttons[k]
-			var on: bool = pressed.get(k, 0) > 0
-			draw_circle(bt[0], bt[1], Color(1, 1, 1, 0.35 if on else 0.15))
-			draw_arc(bt[0], bt[1], 0.0, TAU, 32, Color(1, 1, 1, 0.5), 3.0)
-			draw_string(font, bt[0] + Vector2(-bt[1], 8), bt[2], HORIZONTAL_ALIGNMENT_CENTER, bt[1] * 2.0, 22)
+		_draw_buttons()
 
 	if main.state == "match_over":
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.6))

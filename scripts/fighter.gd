@@ -8,6 +8,7 @@ signal died(fighter)
 
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const MovesetScript = preload("res://scripts/moveset.gd")
+const CutinScript = preload("res://scripts/cutin.gd")
 
 enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD, ULT, GRABBED }
 
@@ -371,7 +372,7 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 			continue
 		var dx: float = (f.position.x - position.x) * facing
 		if dx > -15.0 and dx < reach and absf(f.position.y - position.y) < 60.0:
-			f.take_hit(dmg * dmg_mult, facing, knockdown)
+			f.take_hit(dmg * dmg_mult, facing, knockdown, self)
 			energy = minf(max_energy, energy + 4.0)
 
 
@@ -422,10 +423,24 @@ func _drain(amount: float) -> void:
 		hp = 0.0
 		velocity = Vector2(0.0, -150.0)
 		_set_state(S.DEAD)
+		_credit_kill(grabber)
 		died.emit(self)
 
 
-func take_hit(dmg: float, dir: int, knockdown: bool) -> void:
+## Beri tahu penyerang (bila petarung) bahwa ia berhasil membunuh petarung ini.
+func _credit_kill(by) -> void:
+	if by != null and is_instance_valid(by) and "moveset" in by and by.moveset != null:
+		by.moveset.on_kill(self)
+
+
+## Tampilkan cut-in (urutan gambar hasil konversi GIF) sesuai blok "cutins" di stats.
+func play_cutin(cutin_name: String) -> void:
+	var cfg = stats.get("cutins", {})
+	if typeof(cfg) == TYPE_DICTIONARY and cfg.has(cutin_name):
+		CutinScript.play(get_parent(), cfg[cutin_name])
+
+
+func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 	if state == S.DEAD or state == S.DOWN or state == S.GRABBED or invuln > 0.0:
 		return
 	if state == S.SKILL or state == S.ULT:
@@ -436,6 +451,7 @@ func take_hit(dmg: float, dir: int, knockdown: bool) -> void:
 		hp = 0.0
 		velocity = Vector2(dir * 300.0, -350.0)
 		_set_state(S.DEAD)
+		_credit_kill(by)
 		died.emit(self)
 	elif knockdown or not on_ground():
 		velocity = Vector2(dir * 280.0, -320.0)

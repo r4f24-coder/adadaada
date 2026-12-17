@@ -71,6 +71,11 @@ func ult_end() -> void:
 	pass
 
 
+## Dipanggil saat petarung ini berhasil membunuh `victim` (serangan apa pun).
+func on_kill(_victim) -> void:
+	pass
+
+
 # ---------------------------------------------------------------- korban cengkeraman
 # Dipanggil pada moveset penyerang saat musuh berstatus dicengkeram (f.grab).
 

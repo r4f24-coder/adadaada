@@ -13,6 +13,7 @@ var hit_frame := 2
 var hit_width := 90.0
 var hold_last := 0.35     # lama frame terakhir ditahan sebelum menghilang
 var facing := 1
+var owner_f = null       # petarung pemilik (untuk kredit kill)
 
 var t := 0.0
 var hit_done := false
@@ -39,7 +40,7 @@ func _do_damage() -> void:
 		if f.team == team or f.is_dead():
 			continue
 		if absf(f.position.x - position.x) <= hit_width / 2.0 and absf(f.position.y - position.y) < 90.0:
-			f.take_hit(damage, facing, true)
+			f.take_hit(damage, facing, true, owner_f)
 
 
 func _draw() -> void:

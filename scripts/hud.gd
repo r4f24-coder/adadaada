@@ -14,15 +14,15 @@ func _ready() -> void:
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_touch = DisplayServer.is_touchscreen_available()
-	# action -> [pusat, radius, label]
+	# action -> [pusat, radius, label]. Jurus tersusun melengkung mengelilingi tombol ATK.
 	buttons = {
-		"left": [Vector2(110, 610), 70.0, "<"],
-		"right": [Vector2(290, 610), 70.0, ">"],
-		"attack": [Vector2(1150, 600), 80.0, "ATK"],
-		"skill1": [Vector2(1000, 640), 55.0, "S1"],
-		"skill2": [Vector2(1010, 520), 55.0, "S2"],
-		"skill3": [Vector2(1150, 440), 55.0, "S3"],
-		"ult": [Vector2(850, 600), 50.0, "ULT"],
+		"left": [Vector2(110, 620), 70.0, "<"],
+		"right": [Vector2(290, 620), 70.0, ">"],
+		"attack": [Vector2(1150, 600), 82.0, "ATK"],
+		"skill1": [Vector2(968, 632), 50.0, "S1"],
+		"skill2": [Vector2(990, 508), 50.0, "S2"],
+		"skill3": [Vector2(1087, 426), 50.0, "S3"],
+		"ult": [Vector2(815, 625), 58.0, "ULT"],
 	}
 
 
@@ -31,11 +31,74 @@ func _process(_delta: float) -> void:
 
 
 func _hit(pos: Vector2) -> String:
+	var best := ""
+	var best_d := 1.0e9
 	for a in buttons:
+		if not _visible(a):
+			continue
 		var b: Array = buttons[a]
-		if pos.distance_to(b[0]) <= b[1] + 15.0:
-			return a
-	return ""
+		var d: float = pos.distance_to(b[0])
+		if d <= b[1] + 12.0 and d < best_d:
+			best = a
+			best_d = d
+	return best
+
+
+## Pemain yang dikendalikan (mode Survival: player, mode 1 vs 1: p1).
+func _me():
+	if "player" in main:
+		return main.player
+	return main.p1
+
+
+## Tombol jurus disembunyikan bila karakter tidak punya jurus itu.
+func _visible(a: String) -> bool:
+	var p = _me()
+	if p == null or not is_instance_valid(p) or p.moveset == null:
+		return true
+	if a.begins_with("skill"):
+		return p.moveset.skill_cost(int(a.substr(5))) < 1.0e8
+	if a == "ult":
+		return p.moveset.ult_cost() < 1.0e8
+	return true
+
+
+## Gambar semua tombol sentuh dengan penanda siap/cooldown/energi kurang.
+func _draw_buttons() -> void:
+	var font := ThemeDB.fallback_font
+	var p = _me()
+	var colors := {"skill1": Color("4fc3f7"), "skill2": Color("81c784"), "skill3": Color("ffb74d"), "ult": Color("ffd54f")}
+	for a in buttons:
+		if not _visible(a):
+			continue
+		var b: Array = buttons[a]
+		var c: Vector2 = b[0]
+		var r: float = b[1]
+		var on: bool = pressed.get(a, 0) > 0
+		var tint: Color = colors.get(a, Color.WHITE)
+		var is_ready := true
+		var cd := 0.0
+		var cost := 0.0
+		if p != null and is_instance_valid(p) and p.moveset != null:
+			if a.begins_with("skill"):
+				var k := int(a.substr(5))
+				cost = p.moveset.skill_cost(k)
+				var cdt: float = p.moveset.skill_cooldown(k)
+				if cdt > 0.0:
+					cd = clampf(p.skill_cds[k] / cdt, 0.0, 1.0)
+				is_ready = p.energy >= cost and cd <= 0.0
+			elif a == "ult":
+				cost = p.moveset.ult_cost()
+				is_ready = p.energy >= cost
+		draw_circle(c, r, Color(0, 0, 0, 0.30))
+		draw_circle(c, r, Color(tint.r, tint.g, tint.b, 0.40 if on else (0.22 if is_ready else 0.06)))
+		draw_arc(c, r, 0.0, TAU, 40, Color(tint.r, tint.g, tint.b, 0.95 if is_ready else 0.35), 4.0 if a == "ult" and is_ready else 3.0)
+		if cd > 0.0:
+			draw_arc(c, r - 7.0, -PI / 2.0, -PI / 2.0 + TAU * cd, 40, Color(1, 1, 1, 0.7), 5.0)
+		var label_col := Color(1, 1, 1, 0.95 if is_ready else 0.45)
+		draw_string(font, c + Vector2(-r, 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 24, label_col)
+		if cost > 0.0 and a != "ult":
+			draw_string(font, c + Vector2(-r, r - 8.0), str(int(cost)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 14, Color(0.6, 0.85, 1.0, 0.8))
 
 
 func _press(idx: int, action: String) -> void:
@@ -90,12 +153,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(1060, 72), "SKOR %d" % main.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 
 	if show_touch:
-		for a in buttons:
-			var b: Array = buttons[a]
-			var on: bool = pressed.get(a, 0) > 0
-			draw_circle(b[0], b[1], Color(1, 1, 1, 0.35 if on else 0.15))
-			draw_arc(b[0], b[1], 0.0, TAU, 32, Color(1, 1, 1, 0.5), 3.0)
-			draw_string(font, b[0] + Vector2(-b[1], 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, b[1] * 2.0, 22)
+		_draw_buttons()
 
 	if main.game_over:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.6))

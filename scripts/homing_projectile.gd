@@ -15,6 +15,7 @@ var turn_rate := 7.0       # seberapa tajam berbelok (lebih besar = lebih gesit)
 var life := 3.5
 var hit_radius := 42.0
 var knockdown := false
+var owner_f = null       # petarung pemilik (untuk kredit kill)
 var hover_vel := Vector2(0.0, -60.0)
 
 var t := 0.0
@@ -46,7 +47,7 @@ func _process(delta: float) -> void:
 			position += vel * delta
 			if position.distance_to(aim) <= hit_radius:
 				var d := 1 if vel.x >= 0.0 else -1
-				target.take_hit(damage, d, knockdown)
+				target.take_hit(damage, d, knockdown, owner_f)
 				queue_free()
 				return
 		else:
