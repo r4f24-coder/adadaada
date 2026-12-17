@@ -1,5 +1,5 @@
 extends Control
-## Menu utama: pilih karakter, kesulitan, lalu mulai 1 vs 1 atau Survival.
+## Menu utama: pilih karakter (dibaca dari folder characters/), kesulitan, lalu mulai.
 
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
@@ -7,43 +7,58 @@ const DIFF_NAMES := ["MUDAH", "NORMAL", "SULIT"]
 
 var previews := []     # animasi idle skin di kartu karakter
 var warn_text := ""    # alasan skin gagal dimuat (tampil kuning)
-
 var diff_button: Button
 
 
 func _ready() -> void:
+	var list: Array = Game.chars()
+	Game.p1_char = clampi(Game.p1_char, 0, list.size() - 1)
+	var n := list.size()
+	var w := 300.0 if n <= 3 else 220.0
+	var gap := 40.0 if n <= 3 else 16.0
+	var x0 := (1280.0 - (n * w + (n - 1) * gap)) / 2.0
+
 	var group := ButtonGroup.new()
-	for i in Game.CHARS.size():
-		var c: Dictionary = Game.CHARS[i]
+	for i in n:
+		var c: Dictionary = list[i]
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_group = group
-		b.position = Vector2(490 + i * 340, 200)
-		b.size = Vector2(300, 250)
+		b.position = Vector2(x0 + i * (w + gap), 200)
+		b.size = Vector2(w, 250)
 		b.button_pressed = (i == Game.p1_char)
 		b.pressed.connect(_on_char.bind(i))
 		add_child(b)
 
 		var sw := ColorRect.new()
 		sw.color = c.color
-		sw.position = Vector2(110, 20)
+		sw.position = Vector2(w / 2.0 - 40.0, 20)
 		sw.size = Vector2(80, 80)
 		sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(sw)
 
+		var l := Label.new()
+		l.text = "%s\n%s\nHP %d   SPD %d   ATK %d" % [
+			c.name, c.desc,
+			int(c.stats.get("hp", 140)), int(c.stats.get("speed", 220)), int(c.stats.get("nattack_damage", 8)),
+		]
+		l.position = Vector2(10, 115)
+		l.size = Vector2(w - 20.0, 130)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 22)
+		b.add_child(l)
+
 		# Jika karakter punya skin, tampilkan animasi idle-nya menggantikan kotak warna.
-		var sp: String = c.get("skin", "")
-		if sp == "":
-			sp = Game.find_skin()
-		if sp == "":
-			_warn("Skin tidak ditemukan: taruh file .json, .plist, .png di folder skins/")
+		if c.json == "":
+			_warn("%s: file .json tidak ditemukan di characters/%s/" % [c.name, c.id])
 		else:
 			var s = SkinScript.new()
-			var ok: bool = s.setup(sp)
+			var ok: bool = s.setup(c.json)
 			var err: String = s.error
 			if ok:
 				var holder := Node2D.new()
-				holder.position = Vector2(150, 105)
+				holder.position = Vector2(w / 2.0, 105)
 				b.add_child(holder)
 				holder.add_child(s)
 				previews.append({"holder": holder, "skin": s})
@@ -53,15 +68,6 @@ func _ready() -> void:
 			else:
 				s.free()
 				_warn("SKIN %s GAGAL: %s" % [c.name, err])
-
-		var l := Label.new()
-		l.text = "%s\n%s\nHP %d   SPD %d   ATK x%.1f" % [c.name, c.desc, int(c.hp), int(c.speed), c.dmg]
-		l.position = Vector2(10, 115)
-		l.size = Vector2(280, 130)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_size_override("font_size", 22)
-		b.add_child(l)
 
 	diff_button = _make_button("", Vector2(490, 465), Vector2(300, 60))
 	diff_button.pressed.connect(_on_diff)
@@ -122,6 +128,6 @@ func _draw() -> void:
 		draw_rect(Rect2(0, i * 60, 1280, 61), c)
 	var font := ThemeDB.fallback_font
 	draw_string(font, Vector2(0, 100), "SHADOW BRAWL", HORIZONTAL_ALIGNMENT_CENTER, 1280, 72)
-	draw_string(font, Vector2(0, 160), "Karakter uji coba", HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
+	draw_string(font, Vector2(0, 160), "Pilih karakter", HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
 	if warn_text != "":
 		draw_string(font, Vector2(0, 188), warn_text, HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color("ffd166"))

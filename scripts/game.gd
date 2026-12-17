@@ -1,58 +1,93 @@
 extends RefCounted
-## Data bersama: karakter, pilihan menu, pencarian skin, setup input.
+## Data bersama: daftar karakter (dibaca dari folder characters/), pilihan menu, input.
+
+const MovesetScript = preload("res://scripts/moveset.gd")
+const CHAR_DIR := "res://characters"
 
 static var p1_char := 0
 static var difficulty := 1   # 0 mudah, 1 normal, 2 sulit
-static var skin_error := ""  # ditampilkan di layar bila skin gagal dimuat
+static var skin_error := ""  # ditampilkan di layar bila karakter/skin gagal dimuat
 
-# Hanya satu karakter uji coba. Skin-nya dicari otomatis di folder skins/.
-const CHARS := [
-	{
-		"name": "HERO", "desc": "Karakter uji coba",
-		"color": Color("3b6ea5"), "accent": Color("f2c14e"),
-		"hp": 140.0, "speed": 220.0, "dmg": 1.0, "jump": -540.0,
-		"skin": "",  # kosong = cari otomatis
-	},
-]
+static var _chars: Array = []
 
 
-## Cari file konfigurasi skin: .json pertama di skins/ selain example_skin.json,
-## lalu hero.json, terakhir example_skin.json. Hasil kosong bila tidak ada.
-static func find_skin() -> String:
-	var names: Array = []
-	for n in DirAccess.get_files_at("res://skins"):
-		names.append(String(n))
-	names.append("hero.json")
-	for n in names:
-		if n.ends_with(".json") and n != "example_skin.json" and FileAccess.file_exists("res://skins/" + n):
-			return "res://skins/" + n
-	if FileAccess.file_exists("res://skins/example_skin.json"):
-		return "res://skins/example_skin.json"
-	return ""
+## Daftar karakter. Tiap folder characters/<id>/ berisi <id>.json (data, stats, skin)
+## dan <id>.gd (jurus). Folder yang namanya diawali "_" diabaikan.
+static func chars() -> Array:
+	if _chars.is_empty():
+		_chars = _scan()
+	return _chars
+
+
+static func _scan() -> Array:
+	var out: Array = []
+	var ids: Array = []
+	for d in DirAccess.get_directories_at(CHAR_DIR):
+		ids.append(String(d))
+	ids.sort()
+	for id in ids:
+		if id.begins_with("_") or id.begins_with("."):
+			continue
+		var dir: String = "%s/%s" % [CHAR_DIR, id]
+		var jp: String = "%s/%s.json" % [dir, id]
+		var gp: String = "%s/%s.gd" % [dir, id]
+		if FileAccess.file_exists(jp) or ResourceLoader.exists(gp):
+			out.append(_make_entry(id, jp, gp))
+	if out.is_empty():
+		out.append(_make_entry("hero", "", ""))  # cadangan bila folder characters/ kosong
+	return out
+
+
+static func _make_entry(id: String, jp: String, gp: String) -> Dictionary:
+	var cfg: Dictionary = {}
+	var has_json := jp != "" and FileAccess.file_exists(jp)
+	if has_json:
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(jp))
+		if typeof(parsed) == TYPE_DICTIONARY:
+			cfg = parsed
+	var st: Dictionary = {}
+	if typeof(cfg.get("stats", null)) == TYPE_DICTIONARY:
+		st = cfg["stats"]
+	var script_path := ""
+	if gp != "" and ResourceLoader.exists(gp):
+		script_path = gp
+	return {
+		"id": id,
+		"name": str(cfg.get("name", id)).to_upper(),
+		"desc": str(cfg.get("desc", "")),
+		"color": Color(str(cfg.get("color", "#3b6ea5"))),
+		"accent": Color(str(cfg.get("accent", "#f2c14e"))),
+		"json": jp if has_json else "",
+		"script": script_path,
+		"stats": st,
+	}
 
 
 static func apply(f, idx: int) -> void:
-	var c: Dictionary = CHARS[idx]
+	var list := chars()
+	var c: Dictionary = list[clampi(idx, 0, list.size() - 1)]
 	f.body_color = c.color
 	f.accent = c.accent
-	f.max_hp = c.hp
-	f.hp = f.max_hp
-	f.speed = c.speed
-	f.dmg_mult = c.dmg
-	f.jump_vel = c.jump
-
+	f.apply_stats(c.stats)
 	if f.is_player:
 		skin_error = ""
-	var sp: String = c.get("skin", "")
-	if sp == "":
-		sp = find_skin()
-	if sp == "":
+
+	# jurus karakter
+	var ms = null
+	if c.script != "":
+		var scr = load(c.script)
+		if scr != null:
+			ms = scr.new()
+	f.set_moveset(ms if ms != null else MovesetScript.new())
+
+	# tampilan sprite
+	if c.json == "":
 		if f.is_player:
-			skin_error = "Skin tidak ditemukan: taruh file .json, .plist, .png di folder skins/"
+			skin_error = "Karakter %s: file .json tidak ditemukan di characters/%s/" % [c.name, c.id]
 		return
-	var ok: bool = f.set_skin(sp)
+	var ok: bool = f.set_skin(c.json)
 	if f.is_player and (not ok or f.skin_msg != ""):
-		skin_error = "SKIN (%s) %s: %s" % [sp.get_file(), "GAGAL" if not ok else "peringatan", f.skin_msg]
+		skin_error = "SKIN %s %s: %s" % [c.name, "GAGAL" if not ok else "peringatan", f.skin_msg]
 
 
 static func setup_input() -> void:

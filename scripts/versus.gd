@@ -27,7 +27,12 @@ var msg_t := 0.0
 func _ready() -> void:
 	Game.setup_input()
 	p1_idx = Game.p1_char
-	p2_idx = Game.p1_char  # hanya satu karakter: lawan memakai karakter yang sama
+	var others: Array = []
+	for i in Game.chars().size():
+		if i != p1_idx:
+			others.append(i)
+	# lawan = karakter lain secara acak; jika hanya satu karakter, lawan memakai karakter yang sama
+	p2_idx = others[randi() % others.size()] if not others.is_empty() else p1_idx
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -65,7 +70,8 @@ func _start_round() -> void:
 	p1 = _spawn(0, Vector2(380, 600), true, p1_idx)
 	p2 = _spawn(1, Vector2(900, 600), false, p2_idx)
 	p2.ai_mult = AI_LEVELS[Game.difficulty]
-	p2.modulate = Color("ffb3b3")  # tint merah agar beda dari pemain
+	if p2_idx == p1_idx:
+		p2.modulate = Color("ffb3b3")  # tint merah agar beda dari pemain
 	p1.process_mode = Node.PROCESS_MODE_DISABLED
 	p2.process_mode = Node.PROCESS_MODE_DISABLED
 	timer = ROUND_TIME

@@ -1,12 +1,13 @@
 extends Node2D
 ## Petarung 2D side-view. Dipakai untuk pemain (input) maupun musuh (AI).
-## Tampilan bawaan digambar lewat kode. Untuk sprite atlas (.plist + .png) file ini
-## TIDAK perlu diubah: isi "skin" di scripts/game.gd dan lihat skins/README.md.
+## File ini hanya mesin umum (gerak, kombo dasar, status, cengkeraman).
+## Jurus khusus tiap karakter ada di characters/<id>/<id>.gd (lihat characters/README.md).
+## Tampilan bawaan digambar lewat kode; sprite atlas diatur di characters/<id>/<id>.json.
 
 signal died(fighter)
 
-const Projectile = preload("res://scripts/projectile.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
+const MovesetScript = preload("res://scripts/moveset.gd")
 
 enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD, ULT, GRABBED }
 
@@ -17,11 +18,8 @@ const GROUND_Y := 600.0
 const ATK_DMG := [8.0, 8.0, 16.0]
 const ATK_DUR := [0.50, 0.50, 0.60]
 const ATK_HIT := [0.20, 0.20, 0.28]
-const ATK_MULT := [1.0, 1.0, 2.0]  # pengali damage pukulan 1-3 bila memakai stats skin
+const ATK_MULT := [1.0, 1.0, 2.0]  # pengali damage pukulan 1-3 bila memakai stats karakter
 const ATK_REACH := [85.0, 85.0, 105.0]
-
-const SKILL1_COST := 30.0  # tembakan energi
-const SKILL2_COST := 40.0  # dash strike
 
 @export var team := 0
 @export var is_player := false
@@ -47,8 +45,7 @@ var atk_idx := 0
 var queued := false
 var hit_done := false
 var skill_kind := 0
-var skill_cd := 0.0
-var dash_cd := 0.0
+var skill_cds := [0.0, 0.0, 0.0]  # cooldown jurus, indeks = nomor jurus (1 atau 2)
 var invuln := 0.0
 
 var intent := {}
@@ -57,33 +54,52 @@ var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_mult := 1.0  # skala agresivitas CPU (0.5 mudah, 1.8 sulit)
-var skin = null     # node skin_sprite.gd bila memakai sprite atlas
-var skin_msg := ""  # pesan galat/peringatan dari pemuatan skin
-var atk_base := -1.0   # damage serangan dasar dari skin (< 0 = pakai bawaan)
-var skill1_dmg := -1.0
-var skill2_dmg := -1.0
 
-# Ultimate: cengkeram, kunci musuh, kuras HP perlahan sampai mati.
-var ult_cost := 100.0       # energi yang dipakai (100 = bar energi penuh)
-var ult_reach := 600.0      # jarak maksimum cengkeraman (piksel)
-var ult_hold_dist := 520.0  # jarak korban ditahan di depan penyerang
-var ult_lift := 60.0        # tinggi korban terangkat dari tanah
-var ult_drain := 80.0       # HP korban berkurang per detik
-var ult_hold := 8.0         # lama maksimum cengkeraman (detik)
-var ult_wind := 1.0         # durasi animasi lengan memanjang (detik)
-var ult_target = null       # korban yang sedang dicengkeram
-var grabber = null          # penyerang yang mencengkeram petarung ini
+var skin = null       # node skin_sprite.gd bila memakai sprite atlas
+var skin_msg := ""    # pesan galat/peringatan dari pemuatan skin
+var moveset = null    # jurus karakter (characters/<id>/<id>.gd)
+var stats := {}       # blok "stats" dari JSON karakter
+var atk_base := -1.0  # damage serangan dasar dari stats (< 0 = pakai bawaan)
+var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
 
 func _ready() -> void:
 	hp = max_hp
 	energy = max_energy
 	add_to_group("fighters")
+	if moveset == null:
+		set_moveset(MovesetScript.new())
 	_reset_intent()
 
 
 func is_dead() -> bool:
 	return state == S.DEAD
+
+
+func is_grabbed() -> bool:
+	return state == S.GRABBED
+
+
+func on_ground() -> bool:
+	return position.y >= GROUND_Y - 1.0
+
+
+## Baca angka dari blok "stats" JSON karakter (dipakai oleh skrip jurus).
+func stat(key: String, default = null):
+	return stats.get(key, default)
+
+
+func apply_stats(st: Dictionary) -> void:
+	stats = st
+	max_hp = float(st.get("hp", max_hp))
+	hp = max_hp
+	speed = float(st.get("speed", speed))
+	atk_base = float(st.get("nattack_damage", -1.0))
+
+
+func set_moveset(ms) -> void:
+	moveset = ms
+	ms.f = self
 
 
 func set_skin(path: String) -> bool:
@@ -95,36 +111,7 @@ func set_skin(path: String) -> bool:
 		return false
 	add_child(s)
 	skin = s
-	_apply_stats(s.stats)
 	return true
-
-
-func _apply_stats(st: Dictionary) -> void:
-	if st.has("hp"):
-		max_hp = float(st["hp"])
-		hp = max_hp
-	if st.has("speed"):
-		speed = float(st["speed"])
-	if st.has("nattack_damage"):
-		atk_base = float(st["nattack_damage"])
-	if st.has("skill1_damage"):
-		skill1_dmg = float(st["skill1_damage"])
-	if st.has("skill2_damage"):
-		skill2_dmg = float(st["skill2_damage"])
-	if st.has("ultimate_cost"):
-		ult_cost = float(st["ultimate_cost"])
-	if st.has("ultimate_reach"):
-		ult_reach = float(st["ultimate_reach"])
-	if st.has("ultimate_hold_distance"):
-		ult_hold_dist = float(st["ultimate_hold_distance"])
-	if st.has("ultimate_lift"):
-		ult_lift = float(st["ultimate_lift"])
-	if st.has("ultimate_drain"):
-		ult_drain = float(st["ultimate_drain"])
-	if st.has("ultimate_hold"):
-		ult_hold = float(st["ultimate_hold"])
-	if st.has("ultimate_windup"):
-		ult_wind = maxf(float(st["ultimate_windup"]), 0.1)
 
 
 ## Pilih animasi skin sesuai state: [nama, waktu, durasi].
@@ -135,11 +122,11 @@ func _skin_anim() -> Array:
 		S.ATTACK:
 			return ["attack%d" % (atk_idx + 1), state_t, ATK_DUR[atk_idx]]
 		S.SKILL:
-			return ["skill%d" % skill_kind, state_t, 0.4 if skill_kind == 1 else 0.3]
+			return ["skill%d" % skill_kind, state_t, moveset.skill_duration(skill_kind)]
 		S.HURT:
 			return ["hurt", state_t, 0.3]
 		S.ULT:
-			return ["ultimate", state_t, ult_wind]
+			return ["ultimate", state_t, moveset.ult_duration()]
 		S.GRABBED:
 			return ["grabbed", state_t, -1.0]
 		S.DOWN:
@@ -149,10 +136,6 @@ func _skin_anim() -> Array:
 	if not on_ground():
 		return ["jump", anim_t, -1.0]
 	return ["idle", anim_t, -1.0]
-
-
-func on_ground() -> bool:
-	return position.y >= GROUND_Y - 1.0
 
 
 func _reset_intent() -> void:
@@ -167,8 +150,8 @@ func _set_state(s: int) -> void:
 func _physics_process(delta: float) -> void:
 	anim_t += delta
 	state_t += delta
-	skill_cd = maxf(0.0, skill_cd - delta)
-	dash_cd = maxf(0.0, dash_cd - delta)
+	for i in skill_cds.size():
+		skill_cds[i] = maxf(0.0, skill_cds[i] - delta)
 	invuln = maxf(0.0, invuln - delta)
 	combo_window = maxf(0.0, combo_window - delta)
 	if combo_window <= 0.0 and state != S.ATTACK:
@@ -210,6 +193,18 @@ func _gather_player_input() -> void:
 	intent.ult = Input.is_action_just_pressed("ult")
 
 
+func _in_range(d: float, r: Vector2) -> bool:
+	return r.y > 0.0 and d >= r.x and d <= r.y
+
+
+func _can_skill(kind: int) -> bool:
+	return energy >= moveset.skill_cost(kind) and skill_cds[kind] <= 0.0
+
+
+func _can_ult() -> bool:
+	return energy >= moveset.ult_cost() and on_ground()
+
+
 func _gather_ai(delta: float) -> void:
 	if target == null or not is_instance_valid(target) or target.is_dead():
 		target = null
@@ -242,13 +237,13 @@ func _gather_ai(delta: float) -> void:
 	if dist <= 90.0 and ai_atk_cd <= 0.0 and randf() < 0.08 * ai_mult:
 		intent.attack = true
 		ai_atk_cd = randf_range(0.5, 1.2)
-	elif dist > 220.0 and dist < 520.0 and energy >= SKILL1_COST and skill_cd <= 0.0 and randf() < 0.012 * ai_mult:
+	elif _can_skill(1) and _in_range(dist, moveset.skill_ai_range(1)) and randf() < 0.012 * ai_mult:
 		intent.face = int(dir)
 		intent.skill1 = true
-	elif dist > 150.0 and dist < 350.0 and energy >= SKILL2_COST and dash_cd <= 0.0 and randf() < 0.006 * ai_mult:
+	elif _can_skill(2) and _in_range(dist, moveset.skill_ai_range(2)) and randf() < 0.006 * ai_mult:
 		intent.face = int(dir)
 		intent.skill2 = true
-	if energy >= ult_cost and dist > 150.0 and dist < ult_reach and on_ground() and randf() < 0.004 * ai_mult:
+	elif _can_ult() and _in_range(dist, moveset.ult_ai_range()) and randf() < 0.004 * ai_mult:
 		intent.face = int(dir)
 		intent.ult = true
 	if on_ground() and randf() < 0.004:
@@ -273,11 +268,11 @@ func _update_state(delta: float) -> void:
 				velocity.y = jump_vel
 			if intent.attack:
 				_start_attack()
-			elif intent.skill1 and energy >= SKILL1_COST and skill_cd <= 0.0:
+			elif intent.skill1 and _can_skill(1):
 				_start_skill(1)
-			elif intent.skill2 and energy >= SKILL2_COST and dash_cd <= 0.0:
+			elif intent.skill2 and _can_skill(2):
 				_start_skill(2)
-			elif intent.ult and energy >= ult_cost and on_ground():
+			elif intent.ult and _can_ult():
 				_start_ult()
 
 		S.ATTACK:
@@ -287,7 +282,7 @@ func _update_state(delta: float) -> void:
 				queued = true
 			if not hit_done and state_t >= ATK_HIT[atk_idx]:
 				hit_done = true
-				_do_hit(_atk_damage(), ATK_REACH[atk_idx], atk_idx == 2)
+				do_hit(_atk_damage(), ATK_REACH[atk_idx], atk_idx == 2)
 			if state_t >= ATK_DUR[atk_idx]:
 				combo_window = 0.45
 				if queued:
@@ -296,31 +291,13 @@ func _update_state(delta: float) -> void:
 					_set_state(S.IDLE)
 
 		S.SKILL:
-			if skill_kind == 1:
+			if moveset.skill_update(skill_kind, state_t, delta):
 				velocity.x = 0.0
-				if not hit_done and state_t >= 0.15:
-					hit_done = true
-					_spawn_projectile()
-				if state_t >= 0.4:
-					_set_state(S.IDLE)
-			else:
-				velocity.x = facing * 750.0
-				if not hit_done and state_t >= 0.12:
-					hit_done = true
-					_do_hit(20.0 if skill2_dmg < 0.0 else skill2_dmg, 120.0, true)
-				if state_t >= 0.3:
-					velocity.x = 0.0
-					_set_state(S.IDLE)
+				_set_state(S.IDLE)
 
 		S.ULT:
 			velocity.x = 0.0
-			if not hit_done and state_t >= ult_wind * 0.95:
-				hit_done = true
-				_try_grab()
-			var held: bool = ult_target != null and is_instance_valid(ult_target) and ult_target.state == S.GRABBED
-			if ult_target != null and not held:
-				_end_ult()  # korban mati atau lepas
-			elif state_t >= ult_wind + (ult_hold if held else 0.4):
+			if moveset.ult_update(state_t, delta):
 				_end_ult()
 
 		S.GRABBED:
@@ -328,10 +305,9 @@ func _update_state(delta: float) -> void:
 			if grabber == null or not is_instance_valid(grabber) or grabber.state != S.ULT:
 				release_grab()
 			else:
-				var tp: Vector2 = grabber.position + Vector2(grabber.facing * grabber.ult_hold_dist, -grabber.ult_lift)
-				position = position.move_toward(tp, 1400.0 * delta)
+				position = position.move_toward(grabber.moveset.grab_hold_position(), 1400.0 * delta)
 				facing = -grabber.facing
-				_drain(grabber.ult_drain * delta)
+				_drain(grabber.moveset.grab_drain() * delta)
 
 		S.HURT:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -363,18 +339,33 @@ func _start_attack() -> void:
 
 
 func _start_skill(kind: int) -> void:
+	energy -= moveset.skill_cost(kind)
+	skill_cds[kind] = moveset.skill_cooldown(kind)
 	skill_kind = kind
-	hit_done = false
-	if kind == 1:
-		energy -= SKILL1_COST
-		skill_cd = 1.2
-	else:
-		energy -= SKILL2_COST
-		dash_cd = 3.0
+	moveset.skill_start(kind)
 	_set_state(S.SKILL)
 
 
-func _do_hit(dmg: float, reach: float, knockdown: bool) -> void:
+func _start_ult() -> void:
+	energy -= moveset.ult_cost()
+	moveset.ult_start()
+	_set_state(S.ULT)
+
+
+func _end_ult() -> void:
+	moveset.ult_end()
+	if state == S.ULT:
+		_set_state(S.IDLE)
+
+
+func _atk_damage() -> float:
+	if atk_base < 0.0:
+		return ATK_DMG[atk_idx]
+	return atk_base * ATK_MULT[atk_idx]
+
+
+## Serang semua musuh di depan dalam jarak `reach`. Dipakai kombo dasar dan skrip jurus.
+func do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if f.team == team or f.is_dead():
 			continue
@@ -384,42 +375,10 @@ func _do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 			energy = minf(max_energy, energy + 4.0)
 
 
-func _start_ult() -> void:
-	energy -= ult_cost
-	ult_target = null
-	hit_done = false
-	_set_state(S.ULT)
-
-
-## Cari musuh terdekat di depan dalam jangkauan, lalu cengkeram.
-func _try_grab() -> void:
-	var best = null
-	var best_d := 1.0e9
-	for f in get_tree().get_nodes_in_group("fighters"):
-		if f.team == team or f.is_dead() or f.state == S.GRABBED:
-			continue
-		var dx: float = (f.position.x - position.x) * facing
-		if dx > -20.0 and dx < ult_reach and absf(f.position.y - position.y) < 120.0 and dx < best_d:
-			best = f
-			best_d = dx
-	if best != null:
-		ult_target = best
-		best.grab(self)
-
-
-func _end_ult() -> void:
-	if ult_target != null and is_instance_valid(ult_target) and ult_target.grabber == self:
-		ult_target.release_grab()
-	ult_target = null
-	if state == S.ULT:
-		_set_state(S.IDLE)
-
-
 ## Dipanggil penyerang: petarung ini terkunci (stun) dan ditahan.
 func grab(by) -> void:
-	if ult_target != null and is_instance_valid(ult_target) and ult_target.grabber == self:
-		ult_target.release_grab()
-	ult_target = null
+	if state == S.ULT:
+		_end_ult()
 	grabber = by
 	queued = false
 	combo = 0
@@ -444,26 +403,11 @@ func _drain(amount: float) -> void:
 		died.emit(self)
 
 
-func _atk_damage() -> float:
-	if atk_base < 0.0:
-		return ATK_DMG[atk_idx]
-	return atk_base * ATK_MULT[atk_idx]
-
-
-func _spawn_projectile() -> void:
-	var p := Projectile.new()
-	p.dir = facing
-	p.team = team
-	p.damage = (15.0 if skill1_dmg < 0.0 else skill1_dmg) * dmg_mult
-	p.position = position + Vector2(facing * 40.0, -55.0)
-	get_parent().add_child(p)
-
-
 func take_hit(dmg: float, dir: int, knockdown: bool) -> void:
 	if state == S.DEAD or state == S.DOWN or state == S.GRABBED or invuln > 0.0:
 		return
 	if state == S.ULT:
-		_end_ult()  # terkena serangan: cengkeraman terputus
+		_end_ult()  # terkena serangan: ultimate terputus
 	hp -= dmg
 	queued = false
 	if hp <= 0.0:
@@ -489,7 +433,7 @@ func _draw() -> void:
 	if invuln > 0.0 and int(anim_t * 20.0) % 2 == 0:
 		col.a = 0.5
 	var dark := col.darkened(0.35)
-	var skin := Color("f1c27d")
+	var skin_col := Color("f1c27d")
 	var flip := Transform2D(Vector2(facing, 0), Vector2(0, 1), Vector2.ZERO)
 
 	# bayangan
@@ -523,7 +467,7 @@ func _draw() -> void:
 	# badan, ikat pinggang, kepala
 	draw_rect(Rect2(-12, -78 + bob, 24, 40), col)
 	draw_rect(Rect2(-12, -46 + bob, 24, 6), accent)
-	draw_circle(Vector2(0, -90 + bob), 13.0, skin)
+	draw_circle(Vector2(0, -90 + bob), 13.0, skin_col)
 	draw_rect(Rect2(-13, -97 + bob, 26, 6), accent)
 	draw_circle(Vector2(6, -90 + bob), 2.0, Color.BLACK)
 
@@ -549,20 +493,16 @@ func _draw() -> void:
 			front_hand = Vector2(sin(phase) * 12.0 + 6.0, -50.0)
 	draw_line(shoulder, back_hand, col.darkened(0.2), 7.0)
 	draw_line(shoulder, front_hand, col, 7.0)
-	draw_circle(front_hand, 5.0, skin)
+	draw_circle(front_hand, 5.0, skin_col)
 
 	# efek tebasan
 	if state == S.ATTACK and state_t > ATK_HIT[atk_idx] - 0.05 and state_t < ATK_HIT[atk_idx] + 0.12:
 		var r := 46.0 if atk_idx < 2 else 62.0
 		draw_arc(Vector2(10, -58), r, -1.0, 1.0, 14, Color(1, 1, 1, 0.85), 5.0)
-	if state == S.SKILL and skill_kind == 2:
-		for i in 3:
-			draw_line(Vector2(-20 - i * 22, -30 - i * 12), Vector2(-60 - i * 22, -30 - i * 12), Color(accent, 0.6), 4.0)
 
-	if state == S.ULT:  # lengan memanjang (tampilan bawaan tanpa skin)
-		var reach := minf(state_t / ult_wind, 1.0) * ult_reach
-		if ult_target != null and is_instance_valid(ult_target):
-			reach = absf(ult_target.position.x - position.x)
+	# ultimate: lengan memanjang (tampilan bawaan tanpa skin)
+	if state == S.ULT:
+		var reach := clampf(state_t / moveset.ult_duration(), 0.0, 1.0) * moveset.ult_ai_range().y
 		draw_line(Vector2(10, -58), Vector2(reach, -58), Color("b39ddb"), 12.0)
 		draw_circle(Vector2(reach, -58), 14.0, Color("b39ddb"))
 

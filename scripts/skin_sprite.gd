@@ -1,6 +1,6 @@
 extends Node2D
 ## Menggambar petarung dari atlas (.plist + .png) menurut file konfigurasi .json.
-## Lihat skins/README.md untuk format konfigurasi.
+## Lihat characters/README.md untuk format konfigurasi.
 
 const AtlasScript = preload("res://scripts/atlas.gd")
 
