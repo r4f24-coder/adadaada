@@ -56,7 +56,8 @@
         "align": "center",
         "dim": 0.0,
         "hold": 0.2,
-        "fit": "stretch"
+        "fit": "stretch",
+        "pause": true
       },
       "kill": {
         "dir": "res://characters/hiruzen/fx/kill/",
@@ -66,7 +67,8 @@
         "align": "center",
         "dim": 0.0,
         "fit": "stretch",
-        "hold": 0.6
+        "hold": 0.6,
+        "pause": false
       }
     }
   },
