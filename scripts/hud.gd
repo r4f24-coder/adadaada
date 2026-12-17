@@ -12,6 +12,7 @@ var show_touch := true
 
 func _ready() -> void:
 	size = Vector2(1280, 720)
+	process_mode = Node.PROCESS_MODE_ALWAYS  # tombol tetap terbaca saat game dijeda cut-in
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_touch = DisplayServer.is_touchscreen_available()
 	# action -> [pusat, radius, label]. Jurus tersusun melengkung mengelilingi tombol ATK.

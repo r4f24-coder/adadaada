@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   dir     folder frame, mis. "res://characters/hiruzen/fx/ultimate/"
 ##   prefix  awalan nama file, frame bernomor 3 digit mulai 001 (default "f_")  -> f_001.png
 ##   fps     kecepatan (default 12)
+##   pause   true = game berhenti selama cut-in, lanjut setelah selesai (default false)
 ##   fit     "stretch" = memenuhi layar (boleh gepeng, tidak terpotong); selain itu pakai height
 ##   height  tinggi tampilan dalam piksel layar 720 (default 720; lebar mengikuti rasio)
 ##   align   "center" | "left" | "right" (default "center")
@@ -20,6 +21,7 @@ var fps := 12.0
 var height := 720.0
 var align := "center"
 var fit := "height"
+var pause := false
 var dim := 0.0
 var hold := 0.2
 var t := 0.0
@@ -53,6 +55,7 @@ static func play(parent: Node, cfg: Dictionary) -> void:
 	c.height = float(cfg.get("height", 720.0))
 	c.align = str(cfg.get("align", "center"))
 	c.fit = str(cfg.get("fit", "height"))
+	c.pause = bool(cfg.get("pause", false))
 	c.dim = float(cfg.get("dim", 0.0))
 	c.hold = float(cfg.get("hold", 0.2))
 	parent.add_child(c)
@@ -60,11 +63,19 @@ static func play(parent: Node, cfg: Dictionary) -> void:
 
 func _ready() -> void:
 	layer = 20
+	process_mode = Node.PROCESS_MODE_ALWAYS  # tetap berjalan saat game dijeda
+	if pause:
+		get_tree().paused = true
 	canvas = Control.new()
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.size = Vector2(1280, 720)
 	canvas.draw.connect(_on_draw)
 	add_child(canvas)
+
+
+func _exit_tree() -> void:
+	if pause and get_tree() != null:
+		get_tree().paused = false
 
 
 func _process(delta: float) -> void:
