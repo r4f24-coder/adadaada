@@ -24,4 +24,4 @@ Semua visual digambar lewat kode, jadi tidak butuh aset gambar.
 ## Pakai sprite sendiri (atlas .plist + .png)
 Game bisa memakai atlas format TexturePacker untuk karakter. Pakai hanya sprite
 yang Anda buat sendiri atau yang Anda punya hak/lisensinya. Panduan ada di
-`skins/README.md` dan contoh konfigurasi di `skins/example_skin.json`.
+`characters/README.md` dan folder contoh `characters/_template/`.

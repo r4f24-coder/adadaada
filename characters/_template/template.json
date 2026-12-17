@@ -1,0 +1,33 @@
+{
+  "name": "NAMA",
+  "desc": "Deskripsi singkat",
+  "color": "#3b6ea5",
+  "accent": "#f2c14e",
+
+  "sheets": [
+    { "plist": "res://characters/ID/NAMA.plist" }
+  ],
+
+  "stats": {
+    "hp": 300,
+    "speed": 220,
+    "nattack_damage": 20,
+    "skill1_damage": 30
+  },
+
+  "scale": 2.0,
+  "anchor": [0.5, 1.0],
+  "offset": [0, 0],
+  "faces_right": true,
+  "rotate_back": "ccw",
+
+  "animations": {
+    "idle":    { "prefix": "Nama_Idle_", "fps": 6,  "loop": true },
+    "walk":    { "prefix": "Nama_Walk_", "fps": 12, "loop": true },
+    "attack1": { "prefix": "Nama_Attack_" },
+    "skill1":  { "prefix": "Nama_Skill1_" },
+    "hurt":    { "prefix": "Nama_Hurt_" },
+    "down":    { "prefix": "Nama_Down_" },
+    "dead":    { "prefix": "Nama_Dead_" }
+  }
+}
