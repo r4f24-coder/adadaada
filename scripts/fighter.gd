@@ -44,7 +44,7 @@ var atk_idx := 0
 var queued := false
 var hit_done := false
 var skill_kind := 0
-var skill_cds := [0.0, 0.0, 0.0]  # cooldown jurus, indeks = nomor jurus (1 atau 2)
+var skill_cds := [0.0, 0.0, 0.0, 0.0]  # cooldown jurus, indeks = nomor jurus (1-3)
 var invuln := 0.0
 
 var intent := {}
@@ -138,7 +138,7 @@ func _skin_anim() -> Array:
 
 
 func _reset_intent() -> void:
-	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "ult": false}
+	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "skill3": false, "ult": false}
 
 
 func _set_state(s: int) -> void:
@@ -188,6 +188,7 @@ func _gather_player_input() -> void:
 	intent.attack = Input.is_action_just_pressed("attack")
 	intent.skill1 = Input.is_action_just_pressed("skill1")
 	intent.skill2 = Input.is_action_just_pressed("skill2")
+	intent.skill3 = Input.is_action_just_pressed("skill3")
 	intent.ult = Input.is_action_just_pressed("ult")
 
 
@@ -241,6 +242,9 @@ func _gather_ai(delta: float) -> void:
 	elif _can_skill(2) and _in_range(dist, moveset.skill_ai_range(2)) and randf() < 0.006 * ai_mult:
 		intent.face = int(dir)
 		intent.skill2 = true
+	elif _can_skill(3) and _in_range(dist, moveset.skill_ai_range(3)) and randf() < 0.005 * ai_mult:
+		intent.face = int(dir)
+		intent.skill3 = true
 	elif _can_ult() and _in_range(dist, moveset.ult_ai_range()) and randf() < 0.004 * ai_mult:
 		intent.face = int(dir)
 		intent.ult = true
@@ -266,6 +270,8 @@ func _update_state(delta: float) -> void:
 				_start_skill(1)
 			elif intent.skill2 and _can_skill(2):
 				_start_skill(2)
+			elif intent.skill3 and _can_skill(3):
+				_start_skill(3)
 			elif intent.ult and _can_ult():
 				_start_ult()
 
@@ -296,12 +302,12 @@ func _update_state(delta: float) -> void:
 
 		S.GRABBED:
 			velocity = Vector2.ZERO
-			if grabber == null or not is_instance_valid(grabber) or grabber.state != S.ULT:
+			if grabber == null or not is_instance_valid(grabber) or not grabber.grab_active():
 				release_grab()
 			else:
-				position = position.move_toward(grabber.moveset.grab_hold_position(), 1400.0 * delta)
-				facing = -grabber.facing
-				_drain(grabber.moveset.grab_drain() * delta)
+				position = position.move_toward(grabber.grab_hold_position(), 1400.0 * delta)
+				facing = -grabber.grab_facing()
+				_drain(grabber.grab_drain_rate() * delta)
 
 		S.HURT:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -370,9 +376,31 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 
 
 ## Dipanggil penyerang: petarung ini terkunci (stun) dan ditahan.
+## Boleh dicengkeram? Tidak bila sedang memakai jurus/ultimate (kebal), mati, atau sudah dicengkeram.
+func can_be_grabbed() -> bool:
+	return state != S.DEAD and state != S.GRABBED and state != S.SKILL and state != S.ULT
+
+
+# Antarmuka penahan: petarung yang sedang ULT bertindak sebagai penahan korbannya.
+func grab_active() -> bool:
+	return state == S.ULT
+
+
+func grab_hold_position() -> Vector2:
+	return moveset.grab_hold_position()
+
+
+func grab_drain_rate() -> float:
+	return moveset.grab_drain()
+
+
+func grab_facing() -> int:
+	return facing
+
+
+## `by` = penahan (petarung atau node lain) yang punya grab_active(), grab_hold_position(),
+## grab_drain_rate(), grab_facing().
 func grab(by) -> void:
-	if state == S.ULT:
-		_end_ult()
 	grabber = by
 	queued = false
 	combo = 0
@@ -400,8 +428,8 @@ func _drain(amount: float) -> void:
 func take_hit(dmg: float, dir: int, knockdown: bool) -> void:
 	if state == S.DEAD or state == S.DOWN or state == S.GRABBED or invuln > 0.0:
 		return
-	if state == S.ULT:
-		_end_ult()  # terkena serangan: ultimate terputus
+	if state == S.SKILL or state == S.ULT:
+		return  # kebal selama memakai jurus atau ultimate (tidak bisa dibatalkan)
 	hp -= dmg
 	queued = false
 	if hp <= 0.0:

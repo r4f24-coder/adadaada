@@ -44,6 +44,7 @@ func _setup_input() -> void:
 		"attack": [KEY_J, KEY_Z],
 		"skill1": [KEY_K, KEY_X],
 		"skill2": [KEY_L, KEY_C],
+		"skill3": [KEY_SEMICOLON, KEY_B],
 	}
 	for a in map:
 		if not InputMap.has_action(a):

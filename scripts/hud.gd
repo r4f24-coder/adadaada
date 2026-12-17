@@ -21,6 +21,7 @@ func _ready() -> void:
 		"attack": [Vector2(1150, 600), 80.0, "ATK"],
 		"skill1": [Vector2(1000, 640), 55.0, "S1"],
 		"skill2": [Vector2(1010, 520), 55.0, "S2"],
+		"skill3": [Vector2(1150, 440), 55.0, "S3"],
 		"ult": [Vector2(850, 600), 50.0, "ULT"],
 	}
 

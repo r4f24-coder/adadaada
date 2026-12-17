@@ -10,6 +10,7 @@ const FALLBACK := {
 	"attack3": ["attack2", "attack1"],
 	"skill1": ["attack1"],
 	"skill2": ["skill1", "attack1"],
+	"skill3": ["skill2", "skill1", "attack1"],
 	"jump": ["idle"],
 	"walk": ["idle"],
 	"hurt": ["idle"],
