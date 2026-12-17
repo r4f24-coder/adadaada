@@ -1,0 +1,27 @@
+{
+  "sheets": [
+    { "plist": "res://skins/Hiruzen.plist" }
+  ],
+  "scale": 2.0,
+  "anchor": [0.5, 1.0],
+  "offset": [0, 0],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "animations": {
+    "idle":    { "prefix": "Hiruzen_Idle_",      "fps": 6,  "loop": true },
+    "walk":    { "prefix": "Hiruzen_Walk_",      "fps": 12, "loop": true },
+    "attack1": { "prefix": "Hiruzen_NAttack_" },
+    "skill1":  { "prefix": "Hiruzen_Skill01_" },
+    "skill2":  { "prefix": "Hiruzen_Skill10_" },
+    "hurt":    { "prefix": "Hiruzen_Hurt_" },
+    "down":    { "prefix": "Hiruzen_KnockDown_" },
+    "dead": {
+      "frames": [
+        "Hiruzen_KnockDown_001.png",
+        "Hiruzen_KnockDown_002.png",
+        "Hiruzen_KnockDown_003.png",
+        "Hiruzen_KnockDown_004.png"
+      ]
+    }
+  }
+}
