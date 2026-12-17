@@ -86,6 +86,7 @@ func _summon_shuriken() -> void:
 	for i in n:
 		var p := Homing.new()
 		p.team = f.team
+		p.owner_f = f
 		p.damage = float(f.stat("skill1_damage", 30.0)) * f.dmg_mult
 		p.textures = tex
 		p.sprite_scale = float(f.stat("shuriken_scale", 1.0))
@@ -106,6 +107,7 @@ func _summon_wall() -> void:
 	for i in n:
 		var p := PillarScript.new()
 		p.team = f.team
+		p.owner_f = f
 		p.facing = f.facing
 		p.damage = float(f.stat("skill2_damage", 40.0)) * f.dmg_mult
 		p.textures = tex
@@ -149,6 +151,11 @@ func ult_ai_range() -> Vector2:
 func ult_start() -> void:
 	_hit_done = false
 	_target = null
+	f.play_cutin("ultimate")
+
+
+func on_kill(_victim) -> void:
+	f.play_cutin("kill")
 
 
 func ult_update(t: float, _delta: float) -> bool:
@@ -186,10 +193,14 @@ func _try_grab() -> void:
 		best.grab(f)
 
 
+## Korban ditarik pelan-pelan dari jarak awal ke jarak dekat selama ultimate_pull_time detik.
 func grab_hold_position() -> Vector2:
-	var dist := float(f.stat("ultimate_hold_distance", 520.0))
+	var d0 := float(f.stat("ultimate_hold_distance", 520.0))
+	var d1 := float(f.stat("ultimate_pull_distance", 110.0))
+	var pull := maxf(float(f.stat("ultimate_pull_time", 2.5)), 0.01)
 	var lift := float(f.stat("ultimate_lift", 60.0))
-	return f.position + Vector2(f.facing * dist, -lift)
+	var k := clampf((f.state_t - ult_duration()) / pull, 0.0, 1.0)
+	return f.position + Vector2(f.facing * lerpf(d0, d1, k), -lift * (1.0 - k))
 
 
 func grab_drain() -> float:

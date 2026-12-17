@@ -44,7 +44,31 @@
     "monkey_speed": 380,
     "monkey_scale": 1.5,
     "monkey_faces_right": true,
-    "fx_plist": "res://characters/hiruzen/Hiruzen_Skill.plist"
+    "fx_plist": "res://characters/hiruzen/Hiruzen_Skill.plist",
+    "ultimate_pull_distance": 110,
+    "ultimate_pull_time": 2.5,
+    "cutins": {
+      "ultimate": {
+        "dir": "res://characters/hiruzen/fx/ultimate/",
+        "prefix": "f_",
+        "fps": 10,
+        "height": 405,
+        "align": "center",
+        "dim": 0.0,
+        "hold": 0.2,
+        "fit": "stretch"
+      },
+      "kill": {
+        "dir": "res://characters/hiruzen/fx/kill/",
+        "prefix": "f_",
+        "fps": 8,
+        "height": 720,
+        "align": "center",
+        "dim": 0.0,
+        "fit": "stretch",
+        "hold": 0.6
+      }
+    }
   },
   "scale": 2.0,
   "anchor": [
