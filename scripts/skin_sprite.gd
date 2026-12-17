@@ -15,6 +15,8 @@ const FALLBACK := {
 	"hurt": ["idle"],
 	"down": ["hurt", "idle"],
 	"dead": ["down", "hurt", "idle"],
+	"ultimate": ["skill2", "skill1", "attack1"],
+	"grabbed": ["hurt", "idle"],
 }
 
 var atlas = null
@@ -26,6 +28,7 @@ var faces_right := true
 var display_height := 100.0
 var tex: Texture2D = null
 var error := ""
+var stats := {}  # dari blok "stats" di JSON (hp, speed, nattack_damage, ...)
 
 
 func _fail(msg: String) -> bool:
@@ -57,6 +60,9 @@ func setup(path: String) -> bool:
 	var off: Array = cfg.get("offset", [0, 0])
 	offset = Vector2(float(off[0]), float(off[1]))
 	faces_right = bool(cfg.get("faces_right", true))
+	var st = cfg.get("stats", {})
+	if typeof(st) == TYPE_DICTIONARY:
+		stats = st
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 	var defs: Dictionary = cfg.get("animations", {})

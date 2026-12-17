@@ -8,7 +8,7 @@ signal died(fighter)
 const Projectile = preload("res://scripts/projectile.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 
-enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD }
+enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD, ULT, GRABBED }
 
 const GRAVITY := 1600.0
 const GROUND_Y := 600.0
@@ -17,6 +17,7 @@ const GROUND_Y := 600.0
 const ATK_DMG := [8.0, 8.0, 16.0]
 const ATK_DUR := [0.50, 0.50, 0.60]
 const ATK_HIT := [0.20, 0.20, 0.28]
+const ATK_MULT := [1.0, 1.0, 2.0]  # pengali damage pukulan 1-3 bila memakai stats skin
 const ATK_REACH := [85.0, 85.0, 105.0]
 
 const SKILL1_COST := 30.0  # tembakan energi
@@ -58,6 +59,20 @@ var ai_atk_cd := 0.0
 var ai_mult := 1.0  # skala agresivitas CPU (0.5 mudah, 1.8 sulit)
 var skin = null     # node skin_sprite.gd bila memakai sprite atlas
 var skin_msg := ""  # pesan galat/peringatan dari pemuatan skin
+var atk_base := -1.0   # damage serangan dasar dari skin (< 0 = pakai bawaan)
+var skill1_dmg := -1.0
+var skill2_dmg := -1.0
+
+# Ultimate: cengkeram, kunci musuh, kuras HP perlahan sampai mati.
+var ult_cost := 100.0       # energi yang dipakai (100 = bar energi penuh)
+var ult_reach := 600.0      # jarak maksimum cengkeraman (piksel)
+var ult_hold_dist := 520.0  # jarak korban ditahan di depan penyerang
+var ult_lift := 60.0        # tinggi korban terangkat dari tanah
+var ult_drain := 80.0       # HP korban berkurang per detik
+var ult_hold := 8.0         # lama maksimum cengkeraman (detik)
+var ult_wind := 1.0         # durasi animasi lengan memanjang (detik)
+var ult_target = null       # korban yang sedang dicengkeram
+var grabber = null          # penyerang yang mencengkeram petarung ini
 
 
 func _ready() -> void:
@@ -80,7 +95,36 @@ func set_skin(path: String) -> bool:
 		return false
 	add_child(s)
 	skin = s
+	_apply_stats(s.stats)
 	return true
+
+
+func _apply_stats(st: Dictionary) -> void:
+	if st.has("hp"):
+		max_hp = float(st["hp"])
+		hp = max_hp
+	if st.has("speed"):
+		speed = float(st["speed"])
+	if st.has("nattack_damage"):
+		atk_base = float(st["nattack_damage"])
+	if st.has("skill1_damage"):
+		skill1_dmg = float(st["skill1_damage"])
+	if st.has("skill2_damage"):
+		skill2_dmg = float(st["skill2_damage"])
+	if st.has("ultimate_cost"):
+		ult_cost = float(st["ultimate_cost"])
+	if st.has("ultimate_reach"):
+		ult_reach = float(st["ultimate_reach"])
+	if st.has("ultimate_hold_distance"):
+		ult_hold_dist = float(st["ultimate_hold_distance"])
+	if st.has("ultimate_lift"):
+		ult_lift = float(st["ultimate_lift"])
+	if st.has("ultimate_drain"):
+		ult_drain = float(st["ultimate_drain"])
+	if st.has("ultimate_hold"):
+		ult_hold = float(st["ultimate_hold"])
+	if st.has("ultimate_windup"):
+		ult_wind = maxf(float(st["ultimate_windup"]), 0.1)
 
 
 ## Pilih animasi skin sesuai state: [nama, waktu, durasi].
@@ -94,6 +138,10 @@ func _skin_anim() -> Array:
 			return ["skill%d" % skill_kind, state_t, 0.4 if skill_kind == 1 else 0.3]
 		S.HURT:
 			return ["hurt", state_t, 0.3]
+		S.ULT:
+			return ["ultimate", state_t, ult_wind]
+		S.GRABBED:
+			return ["grabbed", state_t, -1.0]
 		S.DOWN:
 			return ["down", state_t, 1.0]
 		S.DEAD:
@@ -108,7 +156,7 @@ func on_ground() -> bool:
 
 
 func _reset_intent() -> void:
-	intent = {"move": 0.0, "face": 0, "jump": false, "attack": false, "skill1": false, "skill2": false}
+	intent = {"move": 0.0, "face": 0, "jump": false, "attack": false, "skill1": false, "skill2": false, "ult": false}
 
 
 func _set_state(s: int) -> void:
@@ -159,6 +207,7 @@ func _gather_player_input() -> void:
 	intent.attack = Input.is_action_just_pressed("attack")
 	intent.skill1 = Input.is_action_just_pressed("skill1")
 	intent.skill2 = Input.is_action_just_pressed("skill2")
+	intent.ult = Input.is_action_just_pressed("ult")
 
 
 func _gather_ai(delta: float) -> void:
@@ -199,6 +248,9 @@ func _gather_ai(delta: float) -> void:
 	elif dist > 150.0 and dist < 350.0 and energy >= SKILL2_COST and dash_cd <= 0.0 and randf() < 0.006 * ai_mult:
 		intent.face = int(dir)
 		intent.skill2 = true
+	if energy >= ult_cost and dist > 150.0 and dist < ult_reach and on_ground() and randf() < 0.004 * ai_mult:
+		intent.face = int(dir)
+		intent.ult = true
 	if on_ground() and randf() < 0.004:
 		intent.jump = true
 
@@ -225,6 +277,8 @@ func _update_state(delta: float) -> void:
 				_start_skill(1)
 			elif intent.skill2 and energy >= SKILL2_COST and dash_cd <= 0.0:
 				_start_skill(2)
+			elif intent.ult and energy >= ult_cost and on_ground():
+				_start_ult()
 
 		S.ATTACK:
 			if on_ground():
@@ -233,7 +287,7 @@ func _update_state(delta: float) -> void:
 				queued = true
 			if not hit_done and state_t >= ATK_HIT[atk_idx]:
 				hit_done = true
-				_do_hit(ATK_DMG[atk_idx], ATK_REACH[atk_idx], atk_idx == 2)
+				_do_hit(_atk_damage(), ATK_REACH[atk_idx], atk_idx == 2)
 			if state_t >= ATK_DUR[atk_idx]:
 				combo_window = 0.45
 				if queued:
@@ -253,10 +307,31 @@ func _update_state(delta: float) -> void:
 				velocity.x = facing * 750.0
 				if not hit_done and state_t >= 0.12:
 					hit_done = true
-					_do_hit(20.0, 120.0, true)
+					_do_hit(20.0 if skill2_dmg < 0.0 else skill2_dmg, 120.0, true)
 				if state_t >= 0.3:
 					velocity.x = 0.0
 					_set_state(S.IDLE)
+
+		S.ULT:
+			velocity.x = 0.0
+			if not hit_done and state_t >= ult_wind * 0.95:
+				hit_done = true
+				_try_grab()
+			var held: bool = ult_target != null and is_instance_valid(ult_target) and ult_target.state == S.GRABBED
+			if ult_target != null and not held:
+				_end_ult()  # korban mati atau lepas
+			elif state_t >= ult_wind + (ult_hold if held else 0.4):
+				_end_ult()
+
+		S.GRABBED:
+			velocity = Vector2.ZERO
+			if grabber == null or not is_instance_valid(grabber) or grabber.state != S.ULT:
+				release_grab()
+			else:
+				var tp: Vector2 = grabber.position + Vector2(grabber.facing * grabber.ult_hold_dist, -grabber.ult_lift)
+				position = position.move_toward(tp, 1400.0 * delta)
+				facing = -grabber.facing
+				_drain(grabber.ult_drain * delta)
 
 		S.HURT:
 			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
@@ -309,18 +384,86 @@ func _do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 			energy = minf(max_energy, energy + 4.0)
 
 
+func _start_ult() -> void:
+	energy -= ult_cost
+	ult_target = null
+	hit_done = false
+	_set_state(S.ULT)
+
+
+## Cari musuh terdekat di depan dalam jangkauan, lalu cengkeram.
+func _try_grab() -> void:
+	var best = null
+	var best_d := 1.0e9
+	for f in get_tree().get_nodes_in_group("fighters"):
+		if f.team == team or f.is_dead() or f.state == S.GRABBED:
+			continue
+		var dx: float = (f.position.x - position.x) * facing
+		if dx > -20.0 and dx < ult_reach and absf(f.position.y - position.y) < 120.0 and dx < best_d:
+			best = f
+			best_d = dx
+	if best != null:
+		ult_target = best
+		best.grab(self)
+
+
+func _end_ult() -> void:
+	if ult_target != null and is_instance_valid(ult_target) and ult_target.grabber == self:
+		ult_target.release_grab()
+	ult_target = null
+	if state == S.ULT:
+		_set_state(S.IDLE)
+
+
+## Dipanggil penyerang: petarung ini terkunci (stun) dan ditahan.
+func grab(by) -> void:
+	if ult_target != null and is_instance_valid(ult_target) and ult_target.grabber == self:
+		ult_target.release_grab()
+	ult_target = null
+	grabber = by
+	queued = false
+	combo = 0
+	velocity = Vector2.ZERO
+	_set_state(S.GRABBED)
+
+
+func release_grab() -> void:
+	grabber = null
+	if state == S.GRABBED:
+		velocity = Vector2(0.0, -120.0)
+		_set_state(S.DOWN)
+
+
+## Kuras HP perlahan tanpa efek hit; mati bila HP habis.
+func _drain(amount: float) -> void:
+	hp -= amount
+	if hp <= 0.0:
+		hp = 0.0
+		velocity = Vector2(0.0, -150.0)
+		_set_state(S.DEAD)
+		died.emit(self)
+
+
+func _atk_damage() -> float:
+	if atk_base < 0.0:
+		return ATK_DMG[atk_idx]
+	return atk_base * ATK_MULT[atk_idx]
+
+
 func _spawn_projectile() -> void:
 	var p := Projectile.new()
 	p.dir = facing
 	p.team = team
-	p.damage = 15.0 * dmg_mult
+	p.damage = (15.0 if skill1_dmg < 0.0 else skill1_dmg) * dmg_mult
 	p.position = position + Vector2(facing * 40.0, -55.0)
 	get_parent().add_child(p)
 
 
 func take_hit(dmg: float, dir: int, knockdown: bool) -> void:
-	if state == S.DEAD or state == S.DOWN or invuln > 0.0:
+	if state == S.DEAD or state == S.DOWN or state == S.GRABBED or invuln > 0.0:
 		return
+	if state == S.ULT:
+		_end_ult()  # terkena serangan: cengkeraman terputus
 	hp -= dmg
 	queued = false
 	if hp <= 0.0:
@@ -395,10 +538,10 @@ func _draw() -> void:
 			front_hand = Vector2(14.0 + 32.0 * ext, -62.0 + bob)
 			if atk_idx == 2:
 				front_hand.y = -50.0 + bob
-		S.SKILL:
+		S.SKILL, S.ULT:
 			front_hand = Vector2(40, -64 + bob)
 			back_hand = Vector2(30, -60 + bob)
-		S.HURT:
+		S.HURT, S.GRABBED:
 			front_hand = Vector2(-14, -80 + bob)
 			back_hand = Vector2(-20, -62 + bob)
 		S.WALK:
@@ -415,6 +558,13 @@ func _draw() -> void:
 	if state == S.SKILL and skill_kind == 2:
 		for i in 3:
 			draw_line(Vector2(-20 - i * 22, -30 - i * 12), Vector2(-60 - i * 22, -30 - i * 12), Color(accent, 0.6), 4.0)
+
+	if state == S.ULT:  # lengan memanjang (tampilan bawaan tanpa skin)
+		var reach := minf(state_t / ult_wind, 1.0) * ult_reach
+		if ult_target != null and is_instance_valid(ult_target):
+			reach = absf(ult_target.position.x - position.x)
+		draw_line(Vector2(10, -58), Vector2(reach, -58), Color("b39ddb"), 12.0)
+		draw_circle(Vector2(reach, -58), 14.0, Color("b39ddb"))
 
 	# bar HP musuh
 	if not is_player:

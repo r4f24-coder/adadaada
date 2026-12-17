@@ -63,6 +63,7 @@ static func setup_input() -> void:
 		"attack": [KEY_J, KEY_Z],
 		"skill1": [KEY_K, KEY_X],
 		"skill2": [KEY_L, KEY_C],
+		"ult": [KEY_I, KEY_V],
 	}
 	for a in map:
 		if InputMap.has_action(a):

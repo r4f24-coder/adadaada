@@ -22,6 +22,7 @@ func _ready() -> void:
 		"skill1": [Vector2(1000, 640), 55.0, "S1"],
 		"skill2": [Vector2(1010, 520), 55.0, "S2"],
 		"jump": [Vector2(1150, 440), 55.0, "JUMP"],
+		"ult": [Vector2(850, 600), 50.0, "ULT"],
 	}
 
 
