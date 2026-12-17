@@ -28,7 +28,6 @@ const ATK_REACH := [85.0, 85.0, 105.0]
 @export var max_hp := 100.0
 @export var max_energy := 100.0
 @export var speed := 220.0
-@export var jump_vel := -540.0
 @export var dmg_mult := 1.0
 
 var hp := 0.0
@@ -139,7 +138,7 @@ func _skin_anim() -> Array:
 
 
 func _reset_intent() -> void:
-	intent = {"move": 0.0, "face": 0, "jump": false, "attack": false, "skill1": false, "skill2": false, "ult": false}
+	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "ult": false}
 
 
 func _set_state(s: int) -> void:
@@ -186,7 +185,6 @@ func _physics_process(delta: float) -> void:
 
 func _gather_player_input() -> void:
 	intent.move = Input.get_axis("left", "right")
-	intent.jump = Input.is_action_just_pressed("jump")
 	intent.attack = Input.is_action_just_pressed("attack")
 	intent.skill1 = Input.is_action_just_pressed("skill1")
 	intent.skill2 = Input.is_action_just_pressed("skill2")
@@ -246,8 +244,6 @@ func _gather_ai(delta: float) -> void:
 	elif _can_ult() and _in_range(dist, moveset.ult_ai_range()) and randf() < 0.004 * ai_mult:
 		intent.face = int(dir)
 		intent.ult = true
-	if on_ground() and randf() < 0.004:
-		intent.jump = true
 
 
 # ---------------------------------------------------------------- state machine
@@ -264,8 +260,6 @@ func _update_state(delta: float) -> void:
 			var ns := S.WALK if (m != 0.0 and on_ground()) else S.IDLE
 			if ns != state:
 				state = ns
-			if intent.jump and on_ground():
-				velocity.y = jump_vel
 			if intent.attack:
 				_start_attack()
 			elif intent.skill1 and _can_skill(1):
@@ -502,7 +496,7 @@ func _draw() -> void:
 
 	# ultimate: lengan memanjang (tampilan bawaan tanpa skin)
 	if state == S.ULT:
-		var reach := clampf(state_t / moveset.ult_duration(), 0.0, 1.0) * moveset.ult_ai_range().y
+		var reach: float = clampf(state_t / moveset.ult_duration(), 0.0, 1.0) * moveset.ult_ai_range().y
 		draw_line(Vector2(10, -58), Vector2(reach, -58), Color("b39ddb"), 12.0)
 		draw_circle(Vector2(reach, -58), 14.0, Color("b39ddb"))
 
