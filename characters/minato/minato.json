@@ -1,0 +1,93 @@
+{
+  "name": "MINATO",
+  "desc": "Kilat kuning",
+  "color": "#f2c14e",
+  "accent": "#3b6ea5",
+  "sheets": [
+    {
+      "plist": "res://characters/minato/Minato.plist"
+    }
+  ],
+  "stats": {
+    "hp": 400,
+    "speed": 220,
+    "nattack_damage": 20,
+    "skill1_cost": 20,
+    "skill1_distance": 520,
+    "skill1_speed": 1800,
+    "skill2_cost": 40,
+    "skill2_damage": 70,
+    "skill2_launch_x": 520,
+    "skill2_launch_y": -380,
+    "skill2_kunai_damage": 25,
+    "skill2_kunai_speed": 1100,
+    "skill3_cost": 50,
+    "skill3_damage": 70,
+    "skill3_range": 600,
+    "ultimate_cost": 100,
+    "ultimate_duration": 1.8,
+    "ultimate_range": 700,
+    "ultimate_hits": 4,
+    "ultimate_hit_damage": 30,
+    "ultimate_final_damage": 90,
+    "kunai_scale": 2.0,
+    "fx_plist": "res://characters/minato/Minato_Skill.plist"
+  },
+  "scale": 2.0,
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "animations": {
+    "idle": {
+      "prefix": "Minato_Idle_",
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "prefix": "Minato_Walk_",
+      "fps": 12,
+      "loop": true
+    },
+    "attack1": {
+      "prefix": "Minato_NAttack_"
+    },
+    "skill1": {
+      "prefix": "Minato_Skill02_"
+    },
+    "skill2": {
+      "prefix": "Minato_Skill03_"
+    },
+    "skill3": {
+      "prefix": "Minato_Skill04_"
+    },
+    "ultimate": {
+      "prefix": "Minato_Skill05_"
+    },
+    "hurt": {
+      "prefix": "Minato_Hurt_"
+    },
+    "down": {
+      "frames": [
+        "Minato_KnockDown_01.png",
+        "Minato_KnockDown_02.png",
+        "Minato_KnockDown_03.png",
+        "Minato_KnockDown_04.png",
+        "Minato_KnockDown_05.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "Minato_KnockDown_01.png",
+        "Minato_KnockDown_02.png",
+        "Minato_KnockDown_03.png"
+      ]
+    }
+  }
+}
