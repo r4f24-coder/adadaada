@@ -64,6 +64,8 @@ var atk_base := -1.0  # damage serangan dasar dari stats (< 0 = pakai bawaan)
 var char_idx := 0     # indeks karakter aktif (urutan Game.chars())
 var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
 var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
+var holding := false      # sedang menahan korban lewat jurus (selain ultimate)
+var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
 var pending_swap := false  # karakter aktif gugur, anggota tim berikutnya akan masuk
 var swap_cd := 0.0
@@ -163,6 +165,7 @@ func _physics_process(delta: float) -> void:
 		skill_cds[i] = maxf(0.0, skill_cds[i] - delta)
 	invuln = maxf(0.0, invuln - delta)
 	swap_cd = maxf(0.0, swap_cd - delta)
+	root_t = maxf(0.0, root_t - delta)
 	combo_window = maxf(0.0, combo_window - delta)
 	if combo_window <= 0.0 and state != S.ATTACK:
 		combo = 0
@@ -189,6 +192,8 @@ func _physics_process(delta: float) -> void:
 	if skin != null:
 		var a := _skin_anim()
 		skin.pose(a[0], a[1], a[2], facing, invuln > 0.0 and int(anim_t * 20.0) % 2 == 0)
+		var tint := Color(0.65, 1.0, 0.65) if root_t > 0.0 else Color.WHITE  # terikat = kehijauan
+		skin.modulate = Color(tint.r, tint.g, tint.b, skin.modulate.a)
 	queue_redraw()
 
 
@@ -269,7 +274,7 @@ func _gather_ai(delta: float) -> void:
 func _update_state(delta: float) -> void:
 	match state:
 		S.IDLE, S.WALK:
-			var m: float = intent.move
+			var m: float = 0.0 if root_t > 0.0 else float(intent.move)
 			velocity.x = m * speed
 			if m != 0.0:
 				facing = 1 if m > 0.0 else -1
@@ -408,6 +413,11 @@ func do_hit_launch(dmg: float, reach: float, vx: float, vy: float) -> Array:
 	return victims
 
 
+## Ikat petarung ini: tidak bisa berjalan selama `sec` detik (masih bisa menyerang dan dipukul).
+func root(sec: float) -> void:
+	root_t = maxf(root_t, sec)
+
+
 func launch(vel: Vector2) -> void:
 	velocity = vel
 	_set_state(S.DOWN)
@@ -430,7 +440,7 @@ func can_be_grabbed() -> bool:
 
 # Antarmuka penahan: petarung yang sedang ULT bertindak sebagai penahan korbannya.
 func grab_active() -> bool:
-	return state == S.ULT
+	return state == S.ULT or holding
 
 
 func grab_hold_position() -> Vector2:
@@ -524,6 +534,8 @@ func switch_character(idx: int) -> void:
 	combo = 0
 	queued = false
 	grabber = null
+	holding = false
+	root_t = 0.0
 	pending_swap = false
 	modulate.a = 1.0
 	swap_cd = 1.5

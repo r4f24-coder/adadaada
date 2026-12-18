@@ -55,6 +55,23 @@ func nearest_enemy(max_dist: float = 1.0e9):
 	return best
 
 
+## Cengkeram musuh terdekat di depan dalam `reach` (yang boleh dicengkeram). Mengembalikan korbannya atau null.
+## Untuk menahannya lewat jurus: set f.holding = true, override grab_hold_position(); lepas dengan f.holding = false.
+func try_grab(reach: float):
+	var best = null
+	var best_d := 1.0e9
+	for e in f.get_tree().get_nodes_in_group("fighters"):
+		if e.team == f.team or e.is_dead() or not e.can_be_grabbed():
+			continue
+		var dx: float = (e.position.x - f.position.x) * f.facing
+		if dx > -20.0 and dx < reach and absf(e.position.y - f.position.y) < 120.0 and dx < best_d:
+			best = e
+			best_d = dx
+	if best != null:
+		best.grab(f)
+	return best
+
+
 ## Kilatan teleportasi di posisi `pos`.
 func fx_flash(pos: Vector2) -> void:
 	var fl = load("res://scripts/teleport_kunai.gd").new()
