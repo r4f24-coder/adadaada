@@ -15,8 +15,8 @@ const AI_LEVELS := [0.5, 1.0, 1.8]
 
 var p1 = null
 var p2 = null
-var p1_idx := 0
-var p2_idx := 1
+var p1_team: Array = []
+var p2_team: Array = []
 var round_no := 1
 var wins := [0, 0]
 var timer := ROUND_TIME
@@ -29,13 +29,8 @@ var msg_t := 0.0
 
 func _ready() -> void:
 	Game.setup_input()
-	p1_idx = Game.p1_char
-	var others: Array = []
-	for i in Game.chars().size():
-		if i != p1_idx:
-			others.append(i)
-	# lawan = karakter lain secara acak; jika hanya satu karakter, lawan memakai karakter yang sama
-	p2_idx = others[randi() % others.size()] if not others.is_empty() else p1_idx
+	p1_team = Game.player_team()
+	p2_team = Game.enemy_team()  # lawan membawa tim acak
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -46,14 +41,14 @@ func _ready() -> void:
 	_start_round()
 
 
-func _spawn(team: int, pos: Vector2, is_player: bool, idx: int):
+func _spawn(team: int, pos: Vector2, is_player: bool, members: Array):
 	var f = FighterScript.new()
 	f.team = team
 	f.is_player = is_player
 	f.position = pos
 	f.facing = 1 if team == 0 else -1
 	add_child(f)
-	Game.apply(f, idx)
+	f.set_team(members)
 	f.died.connect(_on_died)
 	return f
 
@@ -70,11 +65,11 @@ func _clear_round() -> void:
 
 func _start_round() -> void:
 	_clear_round()
-	p1 = _spawn(0, Vector2(380, 600), true, p1_idx)
-	p2 = _spawn(1, Vector2(900, 600), false, p2_idx)
+	p1 = _spawn(0, Vector2(380, 600), true, p1_team)
+	p2 = _spawn(1, Vector2(900, 600), false, p2_team)
 	p2.ai_mult = AI_LEVELS[Game.difficulty]
-	if p2_idx == p1_idx:
-		p2.modulate = Color("ffb3b3")  # tint merah agar beda dari pemain
+	if Game.chars().size() == 1:
+		p2.modulate = Color("ffb3b3")  # hanya satu karakter: tint merah agar beda dari pemain
 	p1.process_mode = Node.PROCESS_MODE_DISABLED
 	p2.process_mode = Node.PROCESS_MODE_DISABLED
 	timer = ROUND_TIME
@@ -110,8 +105,8 @@ func _process(delta: float) -> void:
 func _timeout() -> void:
 	p1.process_mode = Node.PROCESS_MODE_DISABLED
 	p2.process_mode = Node.PROCESS_MODE_DISABLED
-	var r1: float = p1.hp / p1.max_hp
-	var r2: float = p2.hp / p2.max_hp
+	var r1: float = p1.team_frac()
+	var r2: float = p2.team_frac()
 	var w := -1
 	if r1 > r2:
 		w = 0

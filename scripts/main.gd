@@ -17,7 +17,7 @@ var banner_t := 0.0
 func _ready() -> void:
 	Game.setup_input()
 	player = _spawn(0, Vector2(300, 600), true, Color("3b6ea5"), Color("f2c14e"))
-	Game.apply(player, Game.p1_char)
+	player.set_team(Game.player_team())
 
 	var layer := CanvasLayer.new()
 	add_child(layer)

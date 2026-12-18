@@ -9,6 +9,7 @@ signal died(fighter)
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const MovesetScript = preload("res://scripts/moveset.gd")
 const CutinScript = preload("res://scripts/cutin.gd")
+const Game = preload("res://scripts/game.gd")
 
 enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD, ULT, GRABBED }
 
@@ -60,6 +61,12 @@ var skin_msg := ""    # pesan galat/peringatan dari pemuatan skin
 var moveset = null    # jurus karakter (characters/<id>/<id>.gd)
 var stats := {}       # blok "stats" dari JSON karakter
 var atk_base := -1.0  # damage serangan dasar dari stats (< 0 = pakai bawaan)
+var char_idx := 0     # indeks karakter aktif (urutan Game.chars())
+var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
+var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
+var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
+var pending_swap := false  # karakter aktif gugur, anggota tim berikutnya akan masuk
+var swap_cd := 0.0
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
 
@@ -139,10 +146,12 @@ func _skin_anim() -> Array:
 
 
 func _reset_intent() -> void:
-	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "skill3": false, "ult": false}
+	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "skill3": false, "ult": false, "swap": false}
 
 
 func _set_state(s: int) -> void:
+	if s != S.DOWN:
+		launched = false
 	state = s
 	state_t = 0.0
 
@@ -153,6 +162,7 @@ func _physics_process(delta: float) -> void:
 	for i in skill_cds.size():
 		skill_cds[i] = maxf(0.0, skill_cds[i] - delta)
 	invuln = maxf(0.0, invuln - delta)
+	swap_cd = maxf(0.0, swap_cd - delta)
 	combo_window = maxf(0.0, combo_window - delta)
 	if combo_window <= 0.0 and state != S.ATTACK:
 		combo = 0
@@ -190,6 +200,7 @@ func _gather_player_input() -> void:
 	intent.skill1 = Input.is_action_just_pressed("skill1")
 	intent.skill2 = Input.is_action_just_pressed("skill2")
 	intent.skill3 = Input.is_action_just_pressed("skill3")
+	intent.swap = Input.is_action_just_pressed("swap")
 	intent.ult = Input.is_action_just_pressed("ult")
 
 
@@ -249,6 +260,8 @@ func _gather_ai(delta: float) -> void:
 	elif _can_ult() and _in_range(dist, moveset.ult_ai_range()) and randf() < 0.004 * ai_mult:
 		intent.face = int(dir)
 		intent.ult = true
+	if hp / max_hp < 0.35 and swap_cd <= 0.0 and _next_alive() >= 0 and randf() < 0.01:
+		intent.swap = true  # CPU menukar karakter yang HP-nya hampir habis
 
 
 # ---------------------------------------------------------------- state machine
@@ -265,7 +278,9 @@ func _update_state(delta: float) -> void:
 			var ns := S.WALK if (m != 0.0 and on_ground()) else S.IDLE
 			if ns != state:
 				state = ns
-			if intent.attack:
+			if intent.swap and swap_cd <= 0.0 and _next_alive() >= 0:
+				switch_character(_next_alive())
+			elif intent.attack:
 				_start_attack()
 			elif intent.skill1 and _can_skill(1):
 				_start_skill(1)
@@ -319,13 +334,17 @@ func _update_state(delta: float) -> void:
 			if on_ground():
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 			if state_t >= 1.0 and on_ground():
+				launched = false
 				invuln = 0.8
 				_set_state(S.IDLE)
 
 		S.DEAD:
 			if on_ground():
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
-			if not is_player:
+			if pending_swap:
+				if state_t >= 1.1:
+					_revive_next()
+			elif not is_player:
 				modulate.a = clampf(1.0 - (state_t - 1.0) / 0.5, 0.0, 1.0)
 				if state_t >= 1.5:
 					queue_free()
@@ -366,7 +385,9 @@ func _atk_damage() -> float:
 
 
 ## Serang semua musuh di depan dalam jarak `reach`. Dipakai kombo dasar dan skrip jurus.
-func do_hit(dmg: float, reach: float, knockdown: bool) -> void:
+## Mengembalikan daftar musuh yang terkena.
+func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
+	var victims: Array = []
 	for f in get_tree().get_nodes_in_group("fighters"):
 		if f.team == team or f.is_dead():
 			continue
@@ -374,6 +395,31 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> void:
 		if dx > -15.0 and dx < reach and absf(f.position.y - position.y) < 60.0:
 			f.take_hit(dmg * dmg_mult, facing, knockdown, self)
 			energy = minf(max_energy, energy + 4.0)
+			victims.append(f)
+	return victims
+
+
+## Seperti do_hit, tetapi korban yang selamat terlempar ke depan dan masih bisa dipukul lagi.
+func do_hit_launch(dmg: float, reach: float, vx: float, vy: float) -> Array:
+	var victims := do_hit(dmg, reach, true)
+	for v in victims:
+		if not v.is_dead() and v.state == S.DOWN:
+			v.launch(Vector2(facing * vx, vy))
+	return victims
+
+
+func launch(vel: Vector2) -> void:
+	velocity = vel
+	_set_state(S.DOWN)
+	launched = true
+
+
+## Pindah seketika ke `pos` (teleportasi). face_dir 1/-1 mengubah arah hadap, 0 = tetap.
+func teleport_to(pos: Vector2, face_dir: int = 0) -> void:
+	position = Vector2(clampf(pos.x, 40.0, 1240.0), minf(pos.y, GROUND_Y))
+	velocity = Vector2.ZERO
+	if face_dir != 0:
+		facing = face_dir
 
 
 ## Dipanggil penyerang: petarung ini terkunci (stun) dan ditahan.
@@ -421,10 +467,90 @@ func _drain(amount: float) -> void:
 	hp -= amount
 	if hp <= 0.0:
 		hp = 0.0
-		velocity = Vector2(0.0, -150.0)
-		_set_state(S.DEAD)
-		_credit_kill(grabber)
+		_die(Vector2(0.0, -150.0), grabber)
+
+
+## Pasang tim (daftar indeks karakter). Anggota pertama langsung dimainkan.
+func set_team(members: Array) -> void:
+	team_idx = members.duplicate()
+	team_hp = {}
+	if team_idx.is_empty():
+		return
+	Game.apply(self, team_idx[0])
+	for i in team_idx:
+		if i != team_idx[0]:
+			team_hp[i] = float(Game.chars()[i].stats.get("hp", 100.0))
+
+
+## Anggota tim berikutnya yang masih hidup (urut melingkar setelah karakter aktif); -1 bila tidak ada.
+func _next_alive() -> int:
+	var n := team_idx.size()
+	if n < 2:
+		return -1
+	var start := team_idx.find(char_idx)
+	for k in range(1, n):
+		var cand: int = team_idx[(start + k) % n]
+		if float(team_hp.get(cand, 0.0)) > 0.0:
+			return cand
+	return -1
+
+
+## Sisa kesehatan seluruh tim 0..1 (dipakai penentu pemenang saat waktu habis).
+func team_frac() -> float:
+	if team_idx.is_empty():
+		return hp / max_hp
+	var total := 0.0
+	for i in team_idx:
+		var cur: float = hp if i == char_idx else float(team_hp.get(i, 0.0))
+		var mx: float = max_hp if i == char_idx else float(Game.chars()[i].stats.get("hp", 100.0))
+		total += clampf(cur / maxf(mx, 1.0), 0.0, 1.0)
+	return total / float(team_idx.size())
+
+
+## Ganti karakter aktif ke anggota tim `idx` (HP masing-masing tersimpan, energi dipakai bersama).
+func switch_character(idx: int) -> void:
+	if idx == char_idx or not team_idx.has(idx):
+		return
+	team_hp[char_idx] = hp
+	var restore := float(team_hp.get(idx, 0.0))
+	if skin != null:
+		skin.queue_free()
+		skin = null
+	var keep_energy := energy
+	Game.apply(self, idx)  # memasang stats, jurus, dan skin karakter baru
+	hp = minf(restore, max_hp)
+	energy = keep_energy
+	skill_cds = [0.0, 0.0, 0.0, 0.0]
+	combo = 0
+	queued = false
+	grabber = null
+	pending_swap = false
+	modulate.a = 1.0
+	swap_cd = 1.5
+	invuln = 0.8
+	_set_state(S.IDLE)
+
+
+## HP karakter aktif habis: anggota tim berikutnya masuk, atau gugur bila tim habis.
+func _die(vel: Vector2, by) -> void:
+	velocity = vel
+	_set_state(S.DEAD)
+	_credit_kill(by)
+	team_hp[char_idx] = 0.0
+	if _next_alive() >= 0:
+		pending_swap = true
+	else:
 		died.emit(self)
+
+
+func _revive_next() -> void:
+	var nxt := _next_alive()
+	if nxt < 0:
+		pending_swap = false
+		died.emit(self)
+		return
+	velocity = Vector2.ZERO
+	switch_character(nxt)
 
 
 ## Beri tahu penyerang (bila petarung) bahwa ia berhasil membunuh petarung ini.
@@ -441,7 +567,7 @@ func play_cutin(cutin_name: String) -> void:
 
 
 func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
-	if state == S.DEAD or state == S.DOWN or state == S.GRABBED or invuln > 0.0:
+	if state == S.DEAD or (state == S.DOWN and not launched) or state == S.GRABBED or invuln > 0.0:
 		return
 	if state == S.SKILL or state == S.ULT:
 		return  # kebal selama memakai jurus atau ultimate (tidak bisa dibatalkan)
@@ -449,10 +575,7 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 	queued = false
 	if hp <= 0.0:
 		hp = 0.0
-		velocity = Vector2(dir * 300.0, -350.0)
-		_set_state(S.DEAD)
-		_credit_kill(by)
-		died.emit(self)
+		_die(Vector2(dir * 300.0, -350.0), by)
 	elif knockdown or not on_ground():
 		velocity = Vector2(dir * 280.0, -320.0)
 		_set_state(S.DOWN)

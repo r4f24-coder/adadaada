@@ -24,6 +24,7 @@ func _ready() -> void:
 		"skill2": [Vector2(990, 508), 50.0, "S2"],
 		"skill3": [Vector2(1087, 426), 50.0, "S3"],
 		"ult": [Vector2(815, 625), 58.0, "ULT"],
+		"swap": [Vector2(815, 500), 46.0, "GANTI"],
 	}
 
 
@@ -61,14 +62,40 @@ func _visible(a: String) -> bool:
 		return p.moveset.skill_cost(int(a.substr(5))) < 1.0e8
 	if a == "ult":
 		return p.moveset.ult_cost() < 1.0e8
+	if a == "swap":
+		return p.team_idx.size() > 1
 	return true
+
+
+## Ikon tim: kotak warna tiap anggota (aktif = bingkai putih, gugur = gelap dengan X).
+func _draw_team(p, x: float, y: float, from_right: bool) -> void:
+	var members: Array = p.team_idx
+	if members.size() < 2:
+		return
+	var sz := 22.0
+	for k in members.size():
+		var i: int = members[k]
+		var px := x + k * (sz + 6.0) if not from_right else x - sz - k * (sz + 6.0)
+		var hp_now: float = p.hp if i == p.char_idx else float(p.team_hp.get(i, 0.0))
+		var col: Color = Game.chars()[i].color
+		var rect := Rect2(px, y, sz, sz)
+		if hp_now <= 0.0:
+			draw_rect(rect, Color(0.1, 0.1, 0.1, 0.8))
+			draw_line(rect.position, rect.end, Color(1, 0.3, 0.3, 0.9), 2.0)
+			draw_line(Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), Color(1, 0.3, 0.3, 0.9), 2.0)
+		else:
+			draw_rect(rect, col)
+			var mx: float = p.max_hp if i == p.char_idx else float(Game.chars()[i].stats.get("hp", 100.0))
+			draw_rect(Rect2(px, y + sz + 2.0, sz * clampf(hp_now / maxf(mx, 1.0), 0.0, 1.0), 3.0), Color("e63946"))
+		if i == p.char_idx:
+			draw_rect(rect.grow(2.0), Color.WHITE, false, 2.0)
 
 
 ## Gambar semua tombol sentuh dengan penanda siap/cooldown/energi kurang.
 func _draw_buttons() -> void:
 	var font := ThemeDB.fallback_font
 	var p = _me()
-	var colors := {"skill1": Color("4fc3f7"), "skill2": Color("81c784"), "skill3": Color("ffb74d"), "ult": Color("ffd54f")}
+	var colors := {"skill1": Color("4fc3f7"), "skill2": Color("81c784"), "skill3": Color("ffb74d"), "ult": Color("ffd54f"), "swap": Color("ce93d8")}
 	for a in buttons:
 		if not _visible(a):
 			continue
@@ -91,13 +118,16 @@ func _draw_buttons() -> void:
 			elif a == "ult":
 				cost = p.moveset.ult_cost()
 				is_ready = p.energy >= cost
+			elif a == "swap":
+				is_ready = p.swap_cd <= 0.0 and p._next_alive() >= 0
+				cd = clampf(p.swap_cd / 1.5, 0.0, 1.0)
 		draw_circle(c, r, Color(0, 0, 0, 0.30))
 		draw_circle(c, r, Color(tint.r, tint.g, tint.b, 0.40 if on else (0.22 if is_ready else 0.06)))
 		draw_arc(c, r, 0.0, TAU, 40, Color(tint.r, tint.g, tint.b, 0.95 if is_ready else 0.35), 4.0 if a == "ult" and is_ready else 3.0)
 		if cd > 0.0:
 			draw_arc(c, r - 7.0, -PI / 2.0, -PI / 2.0 + TAU * cd, 40, Color(1, 1, 1, 0.7), 5.0)
 		var label_col := Color(1, 1, 1, 0.95 if is_ready else 0.45)
-		draw_string(font, c + Vector2(-r, 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 24, label_col)
+		draw_string(font, c + Vector2(-r, 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 24 if a != "swap" else 16, label_col)
 		if cost > 0.0 and a != "ult":
 			draw_string(font, c + Vector2(-r, r - 8.0), str(int(cost)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 14, Color(0.6, 0.85, 1.0, 0.8))
 
@@ -150,6 +180,7 @@ func _draw() -> void:
 	if Game.skin_error != "":
 		draw_string(font, Vector2(20, 102), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
 
+	_draw_team(p, 20.0, 78.0, false)
 	draw_string(font, Vector2(1060, 40), "WAVE %d" % main.wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
 	draw_string(font, Vector2(1060, 72), "SKOR %d" % main.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 

@@ -5,6 +5,8 @@ const MovesetScript = preload("res://scripts/moveset.gd")
 const CHAR_DIR := "res://characters"
 
 static var p1_char := 0
+static var team: Array = []   # tim pemain (indeks karakter, maks. TEAM_SIZE)
+const TEAM_SIZE := 3
 static var difficulty := 1   # 0 mudah, 1 normal, 2 sulit
 static var skin_error := ""  # ditampilkan di layar bila karakter/skin gagal dimuat
 
@@ -63,9 +65,32 @@ static func _make_entry(id: String, jp: String, gp: String) -> Dictionary:
 	}
 
 
+## Tim pemain. Bila belum dipilih: semua karakter yang ada (maks. TEAM_SIZE).
+static func player_team() -> Array:
+	var n := chars().size()
+	var out: Array = []
+	for i in team:
+		if i is int and i >= 0 and i < n and not out.has(i):
+			out.append(i)
+	if out.is_empty():
+		for i in mini(TEAM_SIZE, n):
+			out.append(i)
+	return out.slice(0, TEAM_SIZE)
+
+
+## Tim lawan: karakter acak berbeda-beda (maks. TEAM_SIZE).
+static func enemy_team() -> Array:
+	var ids: Array = []
+	for i in chars().size():
+		ids.append(i)
+	ids.shuffle()
+	return ids.slice(0, TEAM_SIZE)
+
+
 static func apply(f, idx: int) -> void:
 	var list := chars()
 	var c: Dictionary = list[clampi(idx, 0, list.size() - 1)]
+	f.char_idx = clampi(idx, 0, list.size() - 1)
 	f.body_color = c.color
 	f.accent = c.accent
 	f.apply_stats(c.stats)
@@ -99,6 +124,7 @@ static func setup_input() -> void:
 		"skill2": [KEY_L, KEY_C],
 		"skill3": [KEY_SEMICOLON, KEY_B],
 		"ult": [KEY_I, KEY_V],
+		"swap": [KEY_E, KEY_TAB],
 	}
 	for a in map:
 		if InputMap.has_action(a):

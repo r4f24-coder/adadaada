@@ -31,8 +31,13 @@ func _draw() -> void:
 		_bar(720, 520, b.hp / b.max_hp, Color("e63946"), true, 24, 28)
 		_bar(860, 380, b.energy / b.max_energy, Color("3fa7ff"), true, 60, 12)
 
-	draw_string(font, Vector2(40, 100), Game.chars()[main.p1_idx].name + "  (KAMU)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-	draw_string(font, Vector2(840, 100), Game.chars()[main.p2_idx].name + "  (CPU)", HORIZONTAL_ALIGNMENT_RIGHT, 400, 22)
+	draw_string(font, Vector2(40, 100), Game.chars()[a.char_idx if is_instance_valid(a) else main.p1_team[0]].name + "  (KAMU)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	draw_string(font, Vector2(840, 100), Game.chars()[b.char_idx if is_instance_valid(b) else main.p2_team[0]].name + "  (CPU)", HORIZONTAL_ALIGNMENT_RIGHT, 400, 22)
+
+	if is_instance_valid(a):
+		_draw_team(a, 40.0, 108.0, false)
+	if is_instance_valid(b):
+		_draw_team(b, 1240.0, 108.0, true)
 
 	# timer dan penanda kemenangan ronde
 	draw_string(font, Vector2(540, 62), str(ceili(main.timer)), HORIZONTAL_ALIGNMENT_CENTER, 200, 44)

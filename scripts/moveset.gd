@@ -8,7 +8,59 @@ extends RefCounted
 ##   f.facing, f.position, f.velocity, f.team, f.dmg_mult, f.get_parent()
 ##   musuh.grab(f) / musuh.release_grab() / musuh.is_grabbed() / musuh.grabber
 
+const _AtlasBase = preload("res://scripts/atlas.gd")
+
+static var _atlas_cache := {}  # path plist -> atlas (efek jurus, dimuat sekali)
+
 var f = null  # petarung pemilik (diisi otomatis)
+
+
+## Atlas efek jurus. Path plist dibaca dari stats.fx_plist (JSON karakter).
+func fx_atlas():
+	var path := str(f.stat("fx_plist", ""))
+	if path == "":
+		return null
+	if not _atlas_cache.has(path):
+		var at = _AtlasBase.new()
+		if not at.load_sheet(path):
+			push_warning("Efek jurus: " + at.error)
+		_atlas_cache[path] = at
+	return _atlas_cache[path]
+
+
+## Semua tekstur efek yang namanya berawalan `prefix`, urut nomor.
+func fx_prefix(prefix: String) -> Array:
+	var out: Array = []
+	var at = fx_atlas()
+	if at == null:
+		return out
+	for n in at.names_with_prefix(prefix):
+		var tex = at.get_texture(n)
+		if tex != null:
+			out.append(tex)
+	return out
+
+
+## Musuh hidup terdekat (jarak horizontal) dalam `max_dist`, atau null.
+func nearest_enemy(max_dist: float = 1.0e9):
+	var best = null
+	var best_d := max_dist
+	for e in f.get_tree().get_nodes_in_group("fighters"):
+		if e.team == f.team or e.is_dead():
+			continue
+		var d: float = absf(e.position.x - f.position.x)
+		if d <= best_d:
+			best = e
+			best_d = d
+	return best
+
+
+## Kilatan teleportasi di posisi `pos`.
+func fx_flash(pos: Vector2) -> void:
+	var fl = load("res://scripts/teleport_kunai.gd").new()
+	fl.flash_only = true
+	fl.start = pos + Vector2(0, -40)
+	f.get_parent().add_child(fl)
 
 
 # ---------------------------------------------------------------- jurus S1 dan S2

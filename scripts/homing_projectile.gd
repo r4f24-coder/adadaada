@@ -15,6 +15,8 @@ var turn_rate := 7.0       # seberapa tajam berbelok (lebih besar = lebih gesit)
 var life := 3.5
 var hit_radius := 42.0
 var knockdown := false
+var face_velocity := false   # gambar searah arah terbang (mis. kunai)
+var teleport_owner := false # pemilik berteleportasi ke posisi proyektil saat mengenai musuh
 var owner_f = null       # petarung pemilik (untuk kredit kill)
 var hover_vel := Vector2(0.0, -60.0)
 
@@ -48,6 +50,8 @@ func _process(delta: float) -> void:
 			if position.distance_to(aim) <= hit_radius:
 				var d := 1 if vel.x >= 0.0 else -1
 				target.take_hit(damage, d, knockdown, owner_f)
+				if teleport_owner and owner_f != null and is_instance_valid(owner_f) and not owner_f.is_dead():
+					owner_f.teleport_to(position + Vector2(-d * 40.0, 0.0), d)
 				queue_free()
 				return
 		else:
@@ -82,5 +86,6 @@ func _draw() -> void:
 		return
 	var tex: Texture2D = textures[int(t * fps) % textures.size()]
 	var sz: Vector2 = tex.get_size() * sprite_scale
-	draw_set_transform(Vector2.ZERO, t * spin, Vector2.ONE)
+	var ang := vel.angle() if face_velocity else t * spin
+	draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
 	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false)
