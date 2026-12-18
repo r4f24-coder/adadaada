@@ -1,8 +1,8 @@
 extends "res://scripts/moveset.gd"
 ## Jurus Minato (semua kode jurusnya ada di folder ini; angka di stats pada minato.json).
 ##  S1 : lempar kunai penanda jauh ke belakang, lalu berteleportasi ke sana (kabur)
-##  S2 : rasengan, musuh terlempar ke depan (masih bisa dipukul), kunai memburu musuh
-##       dan Minato berteleportasi ke kunai itu
+##  S2 : kunai memburu musuh, Minato berteleportasi ke kunai, lalu rasengan melempar
+##       musuh ke depan (masih bisa dipukul)
 ##  S3 : teleportasi menebas musuh dari seberang
 ##  ULT: teleportasi ke musuh lalu rentetan serangan, ditutup pukulan pelempar
 
@@ -12,6 +12,7 @@ const KunaiScript = preload("res://scripts/teleport_kunai.gd")
 var _stage := 0
 var _victim = null
 var _hits := 0
+var _kunai = null
 
 
 func skill_cost(kind: int) -> float:
@@ -33,6 +34,7 @@ func skill_ai_range(kind: int) -> Vector2:
 func skill_start(_kind: int) -> void:
 	_stage = 0
 	_victim = null
+	_kunai = null
 
 
 func skill_update(kind: int, t: float, _delta: float) -> bool:
@@ -65,20 +67,29 @@ func _update_throw(t: float, dur: float) -> void:
 		f.get_parent().add_child(k)
 
 
-# ---- S2: rasengan + kunai pemburu ---------------------------------------
+# ---- S2: kunai pemburu -> teleportasi ke kunai -> rasengan ----------------
 func _update_rasengan(t: float, dur: float) -> void:
-	if _stage == 0 and t >= dur * 0.55:
+	if _stage == 0 and t >= dur * 0.12:
 		_stage = 1
-		var hit: Array = f.do_hit_launch(float(f.stat("skill2_damage", 70.0)), 120.0,
-				float(f.stat("skill2_launch_x", 520.0)), float(f.stat("skill2_launch_y", -380.0)))
-		_victim = hit[0] if not hit.is_empty() else nearest_enemy(700.0)
-	elif _stage == 1 and t >= dur * 0.75:
+		_victim = nearest_enemy(float(f.stat("skill2_range", 800.0)))
+		if _victim != null:
+			_kunai = _spawn_chasing_kunai(_victim)  # saat kena, Minato teleportasi ke kunai
+	elif _stage == 1 and t >= dur * 0.72:
 		_stage = 2
-		if _victim != null and is_instance_valid(_victim) and not _victim.is_dead():
-			_spawn_chasing_kunai(_victim)
+		# kunai belum sampai: batalkan dan susul musuh langsung
+		if _kunai != null and is_instance_valid(_kunai):
+			_kunai.queue_free()
+			if _victim != null and is_instance_valid(_victim) and not _victim.is_dead():
+				var side := 1.0 if _victim.position.x >= f.position.x else -1.0
+				fx_flash(f.position)
+				f.teleport_to(Vector2(_victim.position.x - side * 70.0, _victim.position.y), int(side))
+		_kunai = null
+		# rasengan: musuh terlempar ke depan dan masih bisa dipukul
+		f.do_hit_launch(float(f.stat("skill2_damage", 70.0)), 130.0,
+				float(f.stat("skill2_launch_x", 520.0)), float(f.stat("skill2_launch_y", -380.0)))
 
 
-func _spawn_chasing_kunai(victim) -> void:
+func _spawn_chasing_kunai(victim):
 	var p := Homing.new()
 	p.team = f.team
 	p.owner_f = f
@@ -96,6 +107,7 @@ func _spawn_chasing_kunai(victim) -> void:
 	p.teleport_owner = true
 	p.position = f.position + Vector2(f.facing * 40.0, -60.0)
 	f.get_parent().add_child(p)
+	return p
 
 
 # ---- S3: teleportasi menebas --------------------------------------------
@@ -128,6 +140,11 @@ func ult_ai_range() -> Vector2:
 func ult_start() -> void:
 	_stage = 0
 	_hits = 0
+	f.play_cutin("ultimate")
+
+
+func on_kill(_victim_unit) -> void:
+	f.play_cutin("kill")
 
 
 func ult_update(t: float, _delta: float) -> bool:

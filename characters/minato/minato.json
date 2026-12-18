@@ -31,7 +31,27 @@
     "ultimate_hit_damage": 30,
     "ultimate_final_damage": 90,
     "kunai_scale": 2.0,
-    "fx_plist": "res://characters/minato/Minato_Skill.plist"
+    "fx_plist": "res://characters/minato/Minato_Skill.plist",
+    "skill2_duration": 1.6,
+    "skill2_range": 800,
+    "cutins": {
+      "ultimate": {
+        "dir": "res://characters/minato/fx/ultimate/",
+        "prefix": "f_",
+        "fps": 14,
+        "fit": "stretch",
+        "pause": true,
+        "hold": 0.2
+      },
+      "kill": {
+        "dir": "res://characters/minato/fx/kill/",
+        "prefix": "f_",
+        "fps": 7,
+        "fit": "stretch",
+        "pause": false,
+        "hold": 0.5
+      }
+    }
   },
   "scale": 2.0,
   "anchor": [
