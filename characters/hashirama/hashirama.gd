@@ -92,11 +92,12 @@ func _update_gate(t: float, dur: float) -> void:
 		var g := RootSummon.new()
 		g.team = f.team
 		g.owner_f = f
-		g.textures = fx_prefix("Hashirama_Mon_").slice(3)  # lewati 3 frame awal (gerbang masih turun di udara)
+		g.textures = fx_prefix("Hashirama_Mon_")
 		g.sprite_scale = float(f.stat("gate_scale", 1.2))
 		g.width = float(f.stat("skill3_width", 260.0))
-		g.fps = float(f.stat("gate_fps", 16.0))
-		g.hit_frame = 1
+		g.fps = float(f.stat("gate_fps", 14.0))
+		g.hit_frame = 4  # musuh terikat saat gerbang mendarat
+		g.sink = float(f.stat("gate_sink", 30.0))
 		g.root_time = float(f.stat("skill3_root", 3.0))
 		g.position = Vector2(clampf(x, 80.0, 1200.0), y)
 		f.get_parent().add_child(g)
