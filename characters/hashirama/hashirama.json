@@ -16,8 +16,8 @@
     "speed": 220,
     "nattack_damage": 20,
     "skill1_cost": 25,
-    "skill1_damage": 60,
-    "skill1_reach": 470,
+    "skill1_damage": 70,
+    "skill1_reach": 480,
     "skill2_cost": 40,
     "skill2_reach": 380,
     "skill2_slam_damage": 40,
@@ -34,7 +34,11 @@
     "ultimate_hold_distance": 280,
     "ultimate_reach": 550,
     "ultimate_damage": 9999,
-    "fx_plist": "res://characters/hashirama/Hashirama.plist"
+    "fx_plist": "res://characters/hashirama/Hashirama.plist",
+    "fx_plists": [
+      "res://characters/hashirama/HashiramaFx.plist"
+    ],
+    "skill1_duration": 1.4
   },
   "scale": 2.0,
   "anchor": [
