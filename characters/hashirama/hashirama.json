@@ -38,7 +38,8 @@
     "fx_plists": [
       "res://characters/hashirama/HashiramaFx.plist"
     ],
-    "skill1_duration": 1.4
+    "skill1_duration": 1.4,
+    "skill2_duration": 1.5
   },
   "scale": 2.0,
   "anchor": [

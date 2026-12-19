@@ -1,13 +1,14 @@
 extends "res://scripts/moveset.gd"
 ## Jurus Hashirama (semua kode jurusnya ada di folder ini; angka di stats pada hashirama.json).
 ##  S1 : naga kayu menukik ke musuh lalu meledak jadi batu dan debu
-##  S2 : cengkeram musuh, tahan sebentar, lalu banting dengan ledakan kayu
+##  S2 : golem kayu raksasa muncul, mencengkeram musuh lalu menghantamnya ke tanah
 ##  S3 : panggil gerbang kayu (Mon) yang mengikat musuh sehingga tidak bisa bergerak
 ##  ULT: patung raksasa muncul, petir cabang oranye menyambar musuh bertubi-tubi sampai mati
 
 const RootSummon = preload("res://scripts/root_summon.gd")
 
 var _stage := 0
+var _golem := false
 var _victim = null
 var _tick_t := 0.0
 var _ticks_left := 0
@@ -32,6 +33,7 @@ func skill_ai_range(kind: int) -> Vector2:
 
 func skill_start(_kind: int) -> void:
 	_stage = 0
+	_golem = false
 	_victim = null
 	f.holding = false
 
@@ -76,19 +78,26 @@ func _update_thrust(t: float, dur: float) -> void:
 
 # ---- S2: cengkeram + banting ----------------------------------------------
 func _update_grab(t: float, dur: float) -> void:
+	if not _golem and t >= 0.08:
+		_golem = true
+		var gt := fx_seq("HashiramaFounding_Skill2_Stage1_Golem_", 1, 11)
+		fx_play_tex(Vector2(f.position.x + f.facing * 50.0, f.position.y - 200.0 * 1.7 * 0.5 + 6.0), gt, {"fps": 9.0, "scale": 1.7, "flip": float(f.facing)})
+		fx_play_tex(Vector2(f.position.x + f.facing * 50.0, f.position.y - 40.0), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 2.4})
 	if _stage == 0 and t >= dur * 0.35:
 		_stage = 1
 		_victim = try_grab(float(f.stat("skill2_reach", 380.0)))
 		f.holding = _victim != null
 		if _victim != null:
 			fx_play_tex(_victim.position + Vector2(0, -90), fx_seq("Hashirama_Fx_Skill2_SmallHand_Buddha_", 5, 7), {"fps": 7.0, "scale": 2.6})
-	elif _stage == 1 and t >= dur * 0.85:
+	elif _stage == 1 and t >= dur * 0.62:
 		_stage = 2
 		if _victim != null and is_instance_valid(_victim) and _victim.is_grabbed():
 			var vp: Vector2 = _victim.position
 			fx_play_tex(vp + Vector2(0, -90), fx_seq("Hashirama_Fx_MiniUltimate_Slam_", 11, 16), {"fps": 20.0, "scale": 3.0})
 			fx_play_tex(vp + Vector2(0, -70), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 3.2})
 			fx_play_tex(vp + Vector2(0, -120), fx_seq("Hashirama_Fx_Skill2_SmallHand_Buddha_", 5, 7), {"fps": 9.0, "scale": 3.0})
+			fx_play_tex(Vector2(vp.x, f.position.y - 100.0), fx_seq("HashiramaFounding_Fx_Skill2_WoodGolem_", 4, 22), {"fps": 16.0, "scale": 2.2})
+			fx_play_tex(Vector2(vp.x, f.position.y - 25.0), fx_tex(["HashiramaFounding_Fx_Skill2_WoodGolem_024"]), {"duration": 1.0, "scale": 2.0})
 			_victim._drain(float(f.stat("skill2_slam_damage", 40.0)) * f.dmg_mult)
 			if not _victim.is_dead():
 				_victim.release_grab()
