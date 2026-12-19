@@ -4,10 +4,140 @@
 <dict>
 	<key>frames</key>
 	<dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_018.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1268,5403},{180,60}}</string>
+			<key>offset</key>
+			<string>{140,-99}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{306,198},{180,60}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_019.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{248,5403},{360,102}}</string>
+			<key>offset</key>
+			<string>{34,-78}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{110,156},{360,102}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_020.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{720,5269},{411,128}}</string>
+			<key>offset</key>
+			<string>{24.5,-65}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{75,130},{411,128}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_021.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{0,4626},{426,168}}</string>
+			<key>offset</key>
+			<string>{33,-45}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{76,90},{426,168}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_022.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{234,4964},{422,156}}</string>
+			<key>offset</key>
+			<string>{31,-51}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{76,102},{422,156}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_023.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1579,4441},{425,169}}</string>
+			<key>offset</key>
+			<string>{30.5,-44.5}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{74,89},{425,169}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_024.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{0,4441},{445,183}}</string>
+			<key>offset</key>
+			<string>{22.5,-37.5}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{56,75},{445,183}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_025.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{0,3372},{434,234}}</string>
+			<key>offset</key>
+			<string>{31,-12}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{70,24},{434,234}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_026.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1452,3121},{438,236}}</string>
+			<key>offset</key>
+			<string>{23,-6}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{60,17},{438,236}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
+		<key>HashiramaEdo_Fx_Skill1_WoodStyle_Hold_027.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{814,2854},{512,252}}</string>
+			<key>offset</key>
+			<string>{0,3}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{512,252}}</string>
+			<key>sourceSize</key>
+			<string>{512,258}</string>
+		</dict>
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_004.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{412,4795},{75,55}}</string>
+			<string>{{1450,5403},{75,55}}</string>
 			<key>offset</key>
 			<string>{-27.5,-58}</string>
 			<key>rotated</key>
@@ -20,7 +150,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{308,4795},{102,80}}</string>
+			<string>{{1164,5403},{102,80}}</string>
 			<key>offset</key>
 			<string>{-17,-57.5}</string>
 			<key>rotated</key>
@@ -33,7 +163,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{228,4795},{78,84}}</string>
+			<string>{{1084,5403},{78,84}}</string>
 			<key>offset</key>
 			<string>{1,-25.5}</string>
 			<key>rotated</key>
@@ -46,7 +176,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{489,4795},{114,47}}</string>
+			<string>{{1527,5403},{114,47}}</string>
 			<key>offset</key>
 			<string>{43,-22}</string>
 			<key>rotated</key>
@@ -59,7 +189,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_008.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4350},{192,162}}</string>
+			<string>{{982,4796},{192,162}}</string>
 			<key>offset</key>
 			<string>{-2,25.5}</string>
 			<key>rotated</key>
@@ -72,7 +202,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_009.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{845,3372},{238,219}}</string>
+			<string>{{0,3608},{238,219}}</string>
 			<key>offset</key>
 			<string>{9,12}</string>
 			<key>rotated</key>
@@ -85,7 +215,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_010.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1533,3598},{273,195}}</string>
+			<string>{{1298,4045},{273,195}}</string>
 			<key>offset</key>
 			<string>{6.5,-16.5}</string>
 			<key>rotated</key>
@@ -98,7 +228,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_011.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{286,3372},{284,224}}</string>
+			<string>{{1442,3372},{284,224}}</string>
 			<key>offset</key>
 			<string>{-9,-7}</string>
 			<key>rotated</key>
@@ -111,7 +241,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_012.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,3598},{283,207}}</string>
+			<string>{{845,3829},{283,207}}</string>
 			<key>offset</key>
 			<string>{8.5,-3.5}</string>
 			<key>rotated</key>
@@ -124,7 +254,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_013.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1427,3121},{256,232}}</string>
+			<string>{{436,3372},{256,232}}</string>
 			<key>offset</key>
 			<string>{-1,3}</string>
 			<key>rotated</key>
@@ -137,7 +267,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_014.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{285,3598},{237,206}}</string>
+			<string>{{1415,3829},{237,206}}</string>
 			<key>offset</key>
 			<string>{13.5,-13}</string>
 			<key>rotated</key>
@@ -150,7 +280,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_015.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1755,3807},{233,182}}</string>
+			<string>{{447,4441},{233,182}}</string>
 			<key>offset</key>
 			<string>{2.5,-29}</string>
 			<key>rotated</key>
@@ -163,7 +293,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_016.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1738,4661},{132,93}}</string>
+			<string>{{722,5403},{132,93}}</string>
 			<key>offset</key>
 			<string>{-26,-75}</string>
 			<key>rotated</key>
@@ -176,7 +306,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_017.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1004,4661},{170,114}}</string>
+			<string>{{1467,5269},{170,114}}</string>
 			<key>offset</key>
 			<string>{-25,-64.5}</string>
 			<key>rotated</key>
@@ -189,7 +319,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_018.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{831,4661},{171,120}}</string>
+			<string>{{1294,5269},{171,120}}</string>
 			<key>offset</key>
 			<string>{-9.5,-61.5}</string>
 			<key>rotated</key>
@@ -202,7 +332,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_019.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4661},{204,132}}</string>
+			<string>{{1650,5122},{204,132}}</string>
 			<key>offset</key>
 			<string>{4,-55.5}</string>
 			<key>rotated</key>
@@ -215,7 +345,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_020.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{438,3807},{228,192}}</string>
+			<string>{{214,4246},{228,192}}</string>
 			<key>offset</key>
 			<string>{-2,-25.5}</string>
 			<key>rotated</key>
@@ -228,7 +358,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_021.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1685,3121},{255,228}}</string>
+			<string>{{1185,3372},{255,228}}</string>
 			<key>offset</key>
 			<string>{-0.5,-7.5}</string>
 			<key>rotated</key>
@@ -241,7 +371,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_022.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{258,3121},{246,240}}</string>
+			<string>{{774,3121},{246,240}}</string>
 			<key>offset</key>
 			<string>{-5,-1.5}</string>
 			<key>rotated</key>
@@ -254,7 +384,7 @@
 		<key>HashiramaFounding_Fx_Skill2_WoodGolem_024.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{590,4350},{510,154}}</string>
+			<string>{{658,4964},{510,154}}</string>
 			<key>offset</key>
 			<string>{0,1}</string>
 			<key>rotated</key>
@@ -264,10 +394,62 @@
 			<key>sourceSize</key>
 			<string>{512,156}</string>
 		</dict>
+		<key>HashiramaFounding_Idle_Golem_001.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{0,4045},{193,199}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{193,199}}</string>
+			<key>sourceSize</key>
+			<string>{193,199}</string>
+		</dict>
+		<key>HashiramaFounding_Idle_Golem_002.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{195,4045},{193,199}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{193,199}}</string>
+			<key>sourceSize</key>
+			<string>{193,199}</string>
+		</dict>
+		<key>HashiramaFounding_Idle_Golem_003.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{390,4045},{193,199}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{193,199}}</string>
+			<key>sourceSize</key>
+			<string>{193,199}</string>
+		</dict>
+		<key>HashiramaFounding_Idle_Golem_004.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{585,4045},{193,199}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{193,199}}</string>
+			<key>sourceSize</key>
+			<string>{193,199}</string>
+		</dict>
 		<key>HashiramaFounding_Skill2_Stage1_Golem_001.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{957,3598},{157,196}}</string>
+			<string>{{997,4045},{157,196}}</string>
 			<key>offset</key>
 			<string>{-1.5,2}</string>
 			<key>rotated</key>
@@ -280,7 +462,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_002.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1116,3598},{140,196}}</string>
+			<string>{{1156,4045},{140,196}}</string>
 			<key>offset</key>
 			<string>{-15,2}</string>
 			<key>rotated</key>
@@ -293,7 +475,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_003.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,3807},{214,192}}</string>
+			<string>{{444,4246},{214,192}}</string>
 			<key>offset</key>
 			<string>{-42,0}</string>
 			<key>rotated</key>
@@ -306,7 +488,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_004.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1808,3598},{212,193}}</string>
+			<string>{{0,4246},{212,193}}</string>
 			<key>offset</key>
 			<string>{-1,-3.5}</string>
 			<key>rotated</key>
@@ -319,7 +501,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{216,3807},{220,192}}</string>
+			<string>{{660,4246},{220,192}}</string>
 			<key>offset</key>
 			<string>{39,-4}</string>
 			<key>rotated</key>
@@ -332,7 +514,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{477,4001},{175,175}}</string>
+			<string>{{1159,4441},{175,175}}</string>
 			<key>offset</key>
 			<string>{11.5,-9.5}</string>
 			<key>rotated</key>
@@ -345,7 +527,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1123,3807},{204,186}}</string>
+			<string>{{1337,4246},{204,186}}</string>
 			<key>offset</key>
 			<string>{26,-7}</string>
 			<key>rotated</key>
@@ -358,7 +540,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_008.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{194,4350},{160,158}}</string>
+			<string>{{1656,4796},{160,158}}</string>
 			<key>offset</key>
 			<string>{12,-21}</string>
 			<key>rotated</key>
@@ -371,7 +553,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_009.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{740,3598},{215,197}}</string>
+			<string>{{780,4045},{215,197}}</string>
 			<key>offset</key>
 			<string>{0,-1}</string>
 			<key>rotated</key>
@@ -384,7 +566,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_010.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{524,3598},{214,199}}</string>
+			<string>{{1654,3829},{214,199}}</string>
 			<key>offset</key>
 			<string>{-20.5,0}</string>
 			<key>rotated</key>
@@ -397,7 +579,7 @@
 		<key>HashiramaFounding_Skill2_Stage1_Golem_011.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1343,3372},{249,214}}</string>
+			<string>{{771,3608},{249,214}}</string>
 			<key>offset</key>
 			<string>{-26,0}</string>
 			<key>rotated</key>
@@ -407,10 +589,114 @@
 			<key>sourceSize</key>
 			<string>{301,214}</string>
 		</dict>
+		<key>HashiramaFounding_Walk_Golem_001.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1022,3608},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_002.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1234,3608},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_003.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1446,3608},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_004.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{1658,3608},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_005.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{0,3829},{207,214}}</string>
+			<key>offset</key>
+			<string>{1.5,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{3,0},{207,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_006.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{209,3829},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_007.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{421,3829},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
+		<key>HashiramaFounding_Walk_Golem_008.png</key>
+		<dict>
+			<key>frame</key>
+			<string>{{633,3829},{210,214}}</string>
+			<key>offset</key>
+			<string>{0,0}</string>
+			<key>rotated</key>
+			<false/>
+			<key>sourceColorRect</key>
+			<string>{{0,0},{210,214}}</string>
+			<key>sourceSize</key>
+			<string>{210,214}</string>
+		</dict>
 		<key>Hashirama_Fx_Buddha_Ultimate_End_004.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4795},{226,91}}</string>
+			<string>{{856,5403},{226,91}}</string>
 			<key>offset</key>
 			<string>{-4,-27}</string>
 			<key>rotated</key>
@@ -423,7 +709,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1378,4661},{246,102}}</string>
+			<string>{{0,5403},{246,102}}</string>
 			<key>offset</key>
 			<string>{1,-21.5}</string>
 			<key>rotated</key>
@@ -436,7 +722,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1650,4514},{254,132}}</string>
+			<string>{{0,5269},{254,132}}</string>
 			<key>offset</key>
 			<string>{-1,-6.5}</string>
 			<key>rotated</key>
@@ -449,7 +735,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1102,4350},{256,145}}</string>
+			<string>{{1170,4964},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -462,7 +748,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_008.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1360,4350},{256,145}}</string>
+			<string>{{1428,4964},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -475,7 +761,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_009.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1618,4350},{256,145}}</string>
+			<string>{{1686,4964},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -488,7 +774,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_010.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4514},{256,145}}</string>
+			<string>{{0,5122},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -501,7 +787,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_011.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{258,4514},{256,145}}</string>
+			<string>{{258,5122},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -514,7 +800,7 @@
 		<key>Hashirama_Fx_Buddha_Ultimate_End_012.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{516,4514},{256,145}}</string>
+			<string>{{516,5122},{256,145}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -527,7 +813,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_011.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{670,4661},{159,125}}</string>
+			<string>{{1133,5269},{159,125}}</string>
 			<key>offset</key>
 			<string>{-9.5,-27}</string>
 			<key>rotated</key>
@@ -540,7 +826,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_012.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{668,3807},{206,191}}</string>
+			<string>{{882,4246},{206,191}}</string>
 			<key>offset</key>
 			<string>{-9,0}</string>
 			<key>rotated</key>
@@ -553,7 +839,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_013.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{876,3807},{245,191}}</string>
+			<string>{{1090,4246},{245,191}}</string>
 			<key>offset</key>
 			<string>{5.5,0}</string>
 			<key>rotated</key>
@@ -566,7 +852,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_014.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4001},{225,179}}</string>
+			<string>{{682,4441},{225,179}}</string>
 			<key>offset</key>
 			<string>{-3.5,6}</string>
 			<key>rotated</key>
@@ -579,7 +865,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_015.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{654,4001},{241,174}}</string>
+			<string>{{1336,4441},{241,174}}</string>
 			<key>offset</key>
 			<string>{-3.5,3.5}</string>
 			<key>rotated</key>
@@ -592,7 +878,7 @@
 		<key>Hashirama_Fx_MiniUltimate_Slam_016.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{227,4001},{248,179}}</string>
+			<string>{{909,4441},{248,179}}</string>
 			<key>offset</key>
 			<string>{0,6}</string>
 			<key>rotated</key>
@@ -605,7 +891,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_001.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1176,4661},{200,104}}</string>
+			<string>{{1639,5269},{200,104}}</string>
 			<key>offset</key>
 			<string>{-144.5,-80.5}</string>
 			<key>rotated</key>
@@ -618,7 +904,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_002.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1329,3807},{424,185}}</string>
+			<string>{{1543,4246},{424,185}}</string>
 			<key>offset</key>
 			<string>{-32.5,-40}</string>
 			<key>rotated</key>
@@ -631,7 +917,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_003.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{936,3121},{489,232}}</string>
+			<string>{{694,3372},{489,232}}</string>
 			<key>offset</key>
 			<string>{0,-16.5}</string>
 			<key>rotated</key>
@@ -683,7 +969,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{506,3121},{428,236}}</string>
+			<string>{{1022,3121},{428,236}}</string>
 			<key>offset</key>
 			<string>{30.5,14.5}</string>
 			<key>rotated</key>
@@ -735,7 +1021,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_011.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{572,3372},{271,219}}</string>
+			<string>{{240,3608},{271,219}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -748,7 +1034,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_012.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{356,4350},{232,156}}</string>
+			<string>{{0,4964},{232,156}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -761,7 +1047,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_013.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{605,4795},{90,39}}</string>
+			<string>{{1643,5403},{90,39}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -774,7 +1060,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_014.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{897,4001},{252,166}}</string>
+			<string>{{428,4626},{252,166}}</string>
 			<key>offset</key>
 			<string>{-2,0}</string>
 			<key>rotated</key>
@@ -787,7 +1073,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_015.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{986,4182},{252,163}}</string>
+			<string>{{474,4796},{252,163}}</string>
 			<key>offset</key>
 			<string>{-2,-1.5}</string>
 			<key>rotated</key>
@@ -800,7 +1086,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_016.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1151,4001},{256,166}}</string>
+			<string>{{682,4626},{256,166}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -813,7 +1099,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_017.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1409,4001},{240,166}}</string>
+			<string>{{940,4626},{240,166}}</string>
 			<key>offset</key>
 			<string>{4,0}</string>
 			<key>rotated</key>
@@ -826,7 +1112,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_018.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1651,4001},{230,166}}</string>
+			<string>{{1182,4626},{230,166}}</string>
 			<key>offset</key>
 			<string>{5,0}</string>
 			<key>rotated</key>
@@ -839,7 +1125,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_019.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1494,4182},{238,162}}</string>
+			<string>{{1176,4796},{238,162}}</string>
 			<key>offset</key>
 			<string>{9,-2}</string>
 			<key>rotated</key>
@@ -852,7 +1138,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_020.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{774,4514},{214,138}}</string>
+			<string>{{774,5122},{214,138}}</string>
 			<key>offset</key>
 			<string>{21,-14}</string>
 			<key>rotated</key>
@@ -865,7 +1151,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_021.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{990,4514},{220,138}}</string>
+			<string>{{990,5122},{220,138}}</string>
 			<key>offset</key>
 			<string>{18,-14}</string>
 			<key>rotated</key>
@@ -878,7 +1164,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_022.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1626,4661},{110,94}}</string>
+			<string>{{610,5403},{110,94}}</string>
 			<key>offset</key>
 			<string>{3,-17}</string>
 			<key>rotated</key>
@@ -891,7 +1177,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_023.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{206,4661},{110,128}}</string>
+			<string>{{256,5269},{110,128}}</string>
 			<key>offset</key>
 			<string>{1,0}</string>
 			<key>rotated</key>
@@ -904,7 +1190,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_024.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{318,4661},{116,128}}</string>
+			<string>{{368,5269},{116,128}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -917,7 +1203,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_025.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{436,4661},{116,128}}</string>
+			<string>{{486,5269},{116,128}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -930,7 +1216,7 @@
 		<key>Hashirama_Fx_Skill1_WoodDragon_026.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{554,4661},{114,128}}</string>
+			<string>{{604,5269},{114,128}}</string>
 			<key>offset</key>
 			<string>{-1,0}</string>
 			<key>rotated</key>
@@ -943,7 +1229,7 @@
 		<key>Hashirama_Fx_Skill2_SmallHand_Buddha_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1258,3598},{273,195}}</string>
+			<string>{{1573,4045},{273,195}}</string>
 			<key>offset</key>
 			<string>{6.5,-16.5}</string>
 			<key>rotated</key>
@@ -956,7 +1242,7 @@
 		<key>Hashirama_Fx_Skill2_SmallHand_Buddha_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,3372},{284,224}}</string>
+			<string>{{1728,3372},{284,224}}</string>
 			<key>offset</key>
 			<string>{-9,-7}</string>
 			<key>rotated</key>
@@ -969,7 +1255,7 @@
 		<key>Hashirama_Fx_Skill2_SmallHand_Buddha_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1594,3372},{283,207}}</string>
+			<string>{{1130,3829},{283,207}}</string>
 			<key>offset</key>
 			<string>{8.5,-3.5}</string>
 			<key>rotated</key>
@@ -982,7 +1268,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_001.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,4182},{252,166}}</string>
+			<string>{{1414,4626},{252,166}}</string>
 			<key>offset</key>
 			<string>{-2,0}</string>
 			<key>rotated</key>
@@ -995,7 +1281,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_002.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1240,4182},{252,163}}</string>
+			<string>{{728,4796},{252,163}}</string>
 			<key>offset</key>
 			<string>{-2,-1.5}</string>
 			<key>rotated</key>
@@ -1008,7 +1294,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_003.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{254,4182},{256,166}}</string>
+			<string>{{1668,4626},{256,166}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1021,7 +1307,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_004.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{512,4182},{240,166}}</string>
+			<string>{{0,4796},{240,166}}</string>
 			<key>offset</key>
 			<string>{4,0}</string>
 			<key>rotated</key>
@@ -1034,7 +1320,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{754,4182},{230,166}}</string>
+			<string>{{242,4796},{230,166}}</string>
 			<key>offset</key>
 			<string>{5,0}</string>
 			<key>rotated</key>
@@ -1047,7 +1333,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1734,4182},{238,162}}</string>
+			<string>{{1416,4796},{238,162}}</string>
 			<key>offset</key>
 			<string>{9,-2}</string>
 			<key>rotated</key>
@@ -1060,7 +1346,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_007.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1212,4514},{214,138}}</string>
+			<string>{{1212,5122},{214,138}}</string>
 			<key>offset</key>
 			<string>{21,-14}</string>
 			<key>rotated</key>
@@ -1073,7 +1359,7 @@
 		<key>Hashirama_Fx_SmallHand_Dust_008.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1428,4514},{220,138}}</string>
+			<string>{{1428,5122},{220,138}}</string>
 			<key>offset</key>
 			<string>{18,-14}</string>
 			<key>rotated</key>
@@ -1138,7 +1424,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_001.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{814,2854},{256,249}}</string>
+			<string>{{1328,2854},{256,249}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1151,7 +1437,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_002.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1072,2854},{256,249}}</string>
+			<string>{{1586,2854},{256,249}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1164,7 +1450,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_003.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1330,2854},{256,249}}</string>
+			<string>{{0,3121},{256,249}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1177,7 +1463,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_004.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1588,2854},{256,249}}</string>
+			<string>{{258,3121},{256,249}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1190,7 +1476,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_005.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{0,3121},{256,249}}</string>
+			<string>{{516,3121},{256,249}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1203,7 +1489,7 @@
 		<key>Hashirama_Fx_Ultimate_Hit_006.png</key>
 		<dict>
 			<key>frame</key>
-			<string>{{1085,3372},{256,216}}</string>
+			<string>{{513,3608},{256,216}}</string>
 			<key>offset</key>
 			<string>{0,0}</string>
 			<key>rotated</key>
@@ -1325,7 +1611,7 @@
 		<key>realTextureFileName</key>
 		<string>HashiramaFx.png</string>
 		<key>size</key>
-		<string>{2048,4888}</string>
+		<string>{2048,5508}</string>
 		<key>textureFileName</key>
 		<string>HashiramaFx.png</string>
 	</dict>

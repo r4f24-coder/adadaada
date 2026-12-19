@@ -16,7 +16,7 @@
     "speed": 220,
     "nattack_damage": 20,
     "skill1_cost": 25,
-    "skill1_damage": 70,
+    "skill1_damage": 35,
     "skill1_reach": 480,
     "skill2_cost": 40,
     "skill2_reach": 380,
@@ -38,8 +38,11 @@
     "fx_plists": [
       "res://characters/hashirama/HashiramaFx.plist"
     ],
-    "skill1_duration": 1.4,
-    "skill2_duration": 1.5
+    "skill1_duration": 0.9,
+    "skill2_duration": 0.9,
+    "skill1_lock": 3.0,
+    "skill2_damage": 70,
+    "skill2_range": 800
   },
   "scale": 2.0,
   "anchor": [
@@ -67,46 +70,10 @@
       "prefix": "Hashirama_NAttack_"
     },
     "skill1": {
-      "frames": [
-        "Hashirama_Skill01_001.png",
-        "Hashirama_Skill01_002.png",
-        "Hashirama_Skill01_003.png",
-        "Hashirama_Skill01_01.png",
-        "Hashirama_Skill01_02.png",
-        "Hashirama_Skill01_03.png",
-        "Hashirama_Skill01_04.png",
-        "Hashirama_Skill01_05.png",
-        "Hashirama_Skill01_06.png",
-        "Hashirama_Skill01_07.png",
-        "Hashirama_Skill01_08.png",
-        "Hashirama_Skill01_09.png",
-        "Hashirama_Skill01_10.png",
-        "Hashirama_Skill01_11.png",
-        "Hashirama_Skill01_12.png"
-      ]
+      "prefix": "Hashirama_Skill04_"
     },
     "skill2": {
-      "frames": [
-        "Hashirama_Skill02_001.png",
-        "Hashirama_Skill02_002.png",
-        "Hashirama_Skill02_003.png",
-        "Hashirama_Skill02_004.png",
-        "Hashirama_Skill02_01.png",
-        "Hashirama_Skill02_02.png",
-        "Hashirama_Skill02_03.png",
-        "Hashirama_Skill02_04.png",
-        "Hashirama_Skill02_05.png",
-        "Hashirama_Skill02_06.png",
-        "Hashirama_Skill02_07.png",
-        "Hashirama_Skill02_08.png",
-        "Hashirama_Skill02_09.png",
-        "Hashirama_Skill02_10.png",
-        "Hashirama_Skill02_11.png",
-        "Hashirama_Skill02_12.png",
-        "Hashirama_Skill02_13.png",
-        "Hashirama_Skill02_14.png",
-        "Hashirama_Skill02_15.png"
-      ]
+      "prefix": "Hashirama_Skill04_"
     },
     "skill3": {
       "prefix": "Hashirama_Skill04_"

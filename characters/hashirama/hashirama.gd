@@ -1,14 +1,15 @@
 extends "res://scripts/moveset.gd"
 ## Jurus Hashirama (semua kode jurusnya ada di folder ini; angka di stats pada hashirama.json).
-##  S1 : naga kayu menukik ke musuh lalu meledak jadi batu dan debu
-##  S2 : golem kayu raksasa muncul, mencengkeram musuh lalu menghantamnya ke tanah
+##  S1 : naga kayu melingkar mengunci musuh beberapa detik
+##  S2 : panggil golem kayu; ia mengejar musuh terdekat lalu menghantamnya ke tanah
 ##  S3 : panggil gerbang kayu (Mon) yang mengikat musuh sehingga tidak bisa bergerak
 ##  ULT: patung raksasa muncul, petir cabang oranye menyambar musuh bertubi-tubi sampai mati
 
 const RootSummon = preload("res://scripts/root_summon.gd")
+const HoldFx = preload("res://scripts/hold_fx.gd")
+const GolemSummon = preload("res://scripts/golem_summon.gd")
 
 var _stage := 0
-var _golem := false
 var _victim = null
 var _tick_t := 0.0
 var _ticks_left := 0
@@ -28,12 +29,11 @@ func skill_duration(kind: int) -> float:
 
 
 func skill_ai_range(kind: int) -> Vector2:
-	return [Vector2.ZERO, Vector2(80.0, 330.0), Vector2(100.0, 380.0), Vector2(150.0, 700.0)][kind]
+	return [Vector2.ZERO, Vector2(80.0, 330.0), Vector2(100.0, 800.0), Vector2(150.0, 700.0)][kind]
 
 
 func skill_start(_kind: int) -> void:
 	_stage = 0
-	_golem = false
 	_victim = null
 	f.holding = false
 
@@ -51,64 +51,64 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 	return false
 
 
-# ---- S1: naga kayu menukik ---------------------------------------------------
-var _dragon_x := 0.0
-
-
-func _fx_scale_y(h: float, sc: float) -> float:
-	return f.position.y - h * sc * 0.5
-
-
+# ---- S1: lingkaran naga mengunci musuh ------------------------------------------
 func _update_thrust(t: float, dur: float) -> void:
-	if _stage == 0 and t >= dur * 0.12:
+	if _stage == 0 and t >= dur * 0.45:
 		_stage = 1
 		var e = nearest_enemy(float(f.stat("skill1_reach", 480.0)))
-		var dist := 320.0
+		var lock := float(f.stat("skill1_lock", 3.0))
+		var coil := fx_seq("HashiramaEdo_Fx_Skill1_WoodStyle_Hold_", 18, 27)
+		var h := HoldFx.new()
+		h.frames = coil
+		h.fps = 12.0
+		h.sprite_scale = 1.5
+		h.life = lock
 		if e != null:
-			dist = clampf(absf(e.position.x - f.position.x), 120.0, float(f.stat("skill1_reach", 480.0)))
-		_dragon_x = f.position.x + f.facing * dist
-		var tex := fx_seq("Hashirama_Fx_Skill1_WoodDragon_", 1, 13)
-		fx_play_tex(Vector2(_dragon_x - f.facing * 60.0, _fx_scale_y(265.0, 1.7)), tex, {"fps": 16.0, "scale": 1.7, "flip": float(f.facing)})
-	elif _stage == 1 and t >= dur * 0.12 + 13.0 / 16.0 * 0.78:
-		_stage = 2
-		f.do_hit(float(f.stat("skill1_damage", 70.0)), float(f.stat("skill1_reach", 480.0)) + 60.0, true)
-		var imp := fx_seq("Hashirama_Fx_Skill1_WoodDragon_", 14, 26)
-		fx_play_tex(Vector2(_dragon_x, f.position.y - 150.0), imp, {"fps": 18.0, "scale": 3.0, "flip": float(f.facing)})
+			e._drain(float(f.stat("skill1_damage", 35.0)) * f.dmg_mult)
+			e.root(lock)
+			h.target = e
+			h.offset = Vector2(0, -110.0)
+			h.position = e.position + h.offset
+		else:
+			h.position = f.position + Vector2(f.facing * 300.0, -110.0)
+		f.get_parent().add_child(h)
+		h.z_index = 20
 
 
-# ---- S2: cengkeram + banting ----------------------------------------------
+# ---- S2: golem kayu panggilan ---------------------------------------------------
 func _update_grab(t: float, dur: float) -> void:
-	if not _golem and t >= 0.08:
-		_golem = true
-		var gt := fx_seq("HashiramaFounding_Skill2_Stage1_Golem_", 1, 11)
-		fx_play_tex(Vector2(f.position.x + f.facing * 50.0, f.position.y - 200.0 * 1.7 * 0.5 + 6.0), gt, {"fps": 9.0, "scale": 1.7, "flip": float(f.facing)})
-		fx_play_tex(Vector2(f.position.x + f.facing * 50.0, f.position.y - 40.0), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 2.4})
-	if _stage == 0 and t >= dur * 0.35:
+	if _stage == 0 and t >= dur * 0.45:
 		_stage = 1
-		_victim = try_grab(float(f.stat("skill2_reach", 380.0)))
-		f.holding = _victim != null
-		if _victim != null:
-			fx_play_tex(_victim.position + Vector2(0, -90), fx_seq("Hashirama_Fx_Skill2_SmallHand_Buddha_", 5, 7), {"fps": 7.0, "scale": 2.6})
-	elif _stage == 1 and t >= dur * 0.62:
-		_stage = 2
-		if _victim != null and is_instance_valid(_victim) and _victim.is_grabbed():
-			var vp: Vector2 = _victim.position
-			fx_play_tex(vp + Vector2(0, -90), fx_seq("Hashirama_Fx_MiniUltimate_Slam_", 11, 16), {"fps": 20.0, "scale": 3.0})
-			fx_play_tex(vp + Vector2(0, -70), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 3.2})
-			fx_play_tex(vp + Vector2(0, -120), fx_seq("Hashirama_Fx_Skill2_SmallHand_Buddha_", 5, 7), {"fps": 9.0, "scale": 3.0})
-			fx_play_tex(Vector2(vp.x, f.position.y - 100.0), fx_seq("HashiramaFounding_Fx_Skill2_WoodGolem_", 4, 22), {"fps": 16.0, "scale": 2.2})
-			fx_play_tex(Vector2(vp.x, f.position.y - 25.0), fx_tex(["HashiramaFounding_Fx_Skill2_WoodGolem_024"]), {"duration": 1.0, "scale": 2.0})
-			_victim._drain(float(f.stat("skill2_slam_damage", 40.0)) * f.dmg_mult)
-			if not _victim.is_dead():
-				_victim.release_grab()
-				_victim.launch(Vector2(f.facing * 320.0, -300.0))
-		f.holding = false
+		var g := GolemSummon.new()
+		g.team = f.team
+		g.owner_f = f
+		g.idle_frames = fx_seq("HashiramaFounding_Idle_Golem_", 1, 4)
+		g.walk_frames = fx_seq("HashiramaFounding_Walk_Golem_", 1, 8)
+		g.attack_frames = fx_seq("HashiramaFounding_Skill2_Stage1_Golem_", 3, 11)
+		g.hit_index = 5
+		g.sprite_scale = float(f.stat("golem_scale", 1.7))
+		g.damage = float(f.stat("skill2_damage", 70.0)) * f.dmg_mult
+		g.face = f.facing
+		g.position = Vector2(clampf(f.position.x + f.facing * 160.0, 60.0, 1220.0), f.position.y)
+		g.on_hit = _golem_hit
+		f.get_parent().add_child(g)
+		g.z_index = 6
+		fx_play_tex(g.position + Vector2(0, -40.0), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 2.4})
+
+
+func _golem_hit(p: Vector2) -> void:
+	if f == null or not is_instance_valid(f):
+		return
+	fx_play_tex(p + Vector2(0, -90), fx_seq("Hashirama_Fx_MiniUltimate_Slam_", 11, 16), {"fps": 20.0, "scale": 3.0})
+	fx_play_tex(p + Vector2(0, -70), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 3.2})
+	fx_play_tex(Vector2(p.x, f.position.y - 100.0), fx_seq("HashiramaFounding_Fx_Skill2_WoodGolem_", 4, 22), {"fps": 16.0, "scale": 2.2})
+	fx_play_tex(Vector2(p.x, f.position.y - 25.0), fx_tex(["HashiramaFounding_Fx_Skill2_WoodGolem_024"]), {"duration": 1.0, "scale": 2.0})
 
 
 func grab_hold_position() -> Vector2:
 	if f.state == f.S.ULT:
 		return _ult_hold()
-	return f.position + Vector2(f.facing * float(f.stat("skill2_hold_distance", 230.0)), -float(f.stat("skill2_lift", 30.0)))
+	return f.position
 
 
 func grab_drain() -> float:
