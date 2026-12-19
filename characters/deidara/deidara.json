@@ -41,7 +41,8 @@
       "res://characters/deidara/Deidara_2.plist",
       "res://characters/deidara/Deidara_3.plist",
       "res://characters/deidara/Deidara_0.plist"
-    ]
+    ],
+    "attack_step": 0
   },
   "scale": 2.0,
   "anchor": [
@@ -102,47 +103,47 @@
       68.0
     ],
     "Deidara_NAttack01_001.png": [
-      53.5,
+      46.5,
       102
     ],
     "Deidara_NAttack01_002.png": [
-      53.5,
+      46.5,
       102
     ],
     "Deidara_NAttack01_003.png": [
-      53.5,
+      50.5,
       102
     ],
     "Deidara_NAttack01_004.png": [
-      53.5,
+      60.08,
       102
     ],
     "Deidara_NAttack01_005.png": [
-      53.5,
+      60.84,
       102
     ],
     "Deidara_NAttack01_006.png": [
-      53.5,
+      47.0,
       102
     ],
     "Deidara_NAttack01_007.png": [
-      53.5,
+      45.9,
       103
     ],
     "Deidara_NAttack01_008.png": [
-      53.5,
+      48.66,
       103
     ],
     "Deidara_NAttack01_009.png": [
-      53.5,
+      50.5,
       103
     ],
     "Deidara_NAttack01_010.png": [
-      53.5,
+      49.0,
       102
     ],
     "Deidara_NAttack01_011.png": [
-      53.5,
+      50.0,
       102
     ],
     "Deidara_Hurt_001.png": [
@@ -326,27 +327,27 @@
       109.0
     ],
     "Deidara_NAttack02_001.png": [
-      53.5,
+      44.0,
       101
     ],
     "Deidara_NAttack02_002.png": [
-      53.5,
+      39.5,
       101
     ],
     "Deidara_NAttack02_003.png": [
-      53.5,
+      40.5,
       101
     ],
     "Deidara_NAttack02_004.png": [
-      53.5,
+      38.28,
       102
     ],
     "Deidara_NAttack02_005.png": [
-      53.5,
+      37.14,
       102
     ],
     "Deidara_NAttack02_006.png": [
-      53.5,
+      37.14,
       102
     ]
   },

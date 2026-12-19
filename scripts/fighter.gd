@@ -299,7 +299,7 @@ func _update_state(delta: float) -> void:
 
 		S.ATTACK:
 			if on_ground():
-				velocity.x = facing * 70.0
+				velocity.x = facing * float(stats.get("attack_step", 70.0))
 			if intent.attack:
 				queued = true
 			if not hit_done and state_t >= ATK_HIT[atk_idx]:
