@@ -12,7 +12,7 @@
     "hp": 400,
     "speed": 220,
     "nattack_damage": 20,
-    "skill1_cost": 20,
+    "skill1_cost": 25,
     "skill1_distance": 520,
     "skill1_speed": 1800,
     "skill2_cost": 40,
@@ -22,14 +22,14 @@
     "skill2_kunai_damage": 25,
     "skill2_kunai_speed": 1100,
     "skill3_cost": 50,
-    "skill3_damage": 70,
+    "skill3_damage": 80,
     "skill3_range": 600,
     "ultimate_cost": 100,
-    "ultimate_duration": 1.8,
+    "ultimate_duration": 3.6,
     "ultimate_range": 700,
-    "ultimate_hits": 4,
-    "ultimate_hit_damage": 30,
-    "ultimate_final_damage": 90,
+    "ultimate_hits": 8,
+    "ultimate_hit_damage": 20,
+    "ultimate_final_damage": 120,
     "kunai_scale": 2.0,
     "fx_plist": "res://characters/minato/Minato_Skill.plist",
     "skill2_duration": 1.6,
@@ -51,7 +51,13 @@
         "pause": false,
         "hold": 0.5
       }
-    }
+    },
+    "skill1_damage": 60,
+    "skill1_count": 3,
+    "skill1_trigger": 100,
+    "skill1_life": 8,
+    "ultimate_lift": 150,
+    "ultimate_dark": 0.6
   },
   "scale": 2.0,
   "anchor": [
