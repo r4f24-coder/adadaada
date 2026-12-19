@@ -84,6 +84,21 @@ func fx_flash(pos: Vector2, prefix: String = "HiraishinEffect_") -> void:
 		load("res://scripts/fx.gd").play(f.get_parent(), pos + Vector2(0, -50), prefix, {"fps": 18.0, "scale": 2.4})
 
 
+## Putar efek dari atlas fx di `pos` (opts: fps, scale, duration, flip, tint).
+func fx_play(pos: Vector2, prefix: String, opts: Dictionary = {}) -> void:
+	load("res://scripts/fx.gd").play(f.get_parent(), pos, prefix, opts)
+
+
+## Sama seperti fx_play tetapi setelah `delay` detik.
+func fx_later(delay: float, pos: Vector2, prefix: String, opts: Dictionary = {}) -> void:
+	f.get_tree().create_timer(delay).timeout.connect(_fx_later_do.bind(pos, prefix, opts))
+
+
+func _fx_later_do(pos: Vector2, prefix: String, opts: Dictionary) -> void:
+	if f != null and is_instance_valid(f):
+		fx_play(pos, prefix, opts)
+
+
 ## Percikan saat memukul di posisi `pos` (prefix: "red_damge_", "blue_damge_", "bottom_damage_").
 func hit_fx(pos: Vector2, prefix: String = "red_damge_", sc: float = 2.0) -> void:
 	load("res://scripts/fx.gd").play(f.get_parent(), pos, prefix, {"fps": 24.0, "scale": sc})

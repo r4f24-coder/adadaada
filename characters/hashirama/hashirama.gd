@@ -54,6 +54,8 @@ func _update_thrust(t: float, dur: float) -> void:
 	if _stage == 0 and t >= dur * 0.55:
 		_stage = 1
 		f.do_hit(float(f.stat("skill1_damage", 60.0)), float(f.stat("skill1_reach", 330.0)), false)
+		for i in range(3):
+			fx_later(i * 0.08, f.position + Vector2(f.facing * (140.0 + i * 140.0), -40.0), "smk_", {"fps": 14.0, "scale": 2.0})
 
 
 # ---- S2: cengkeram + banting ----------------------------------------------
@@ -62,9 +64,13 @@ func _update_grab(t: float, dur: float) -> void:
 		_stage = 1
 		_victim = try_grab(float(f.stat("skill2_reach", 380.0)))
 		f.holding = _victim != null
+		if _victim != null:
+			fx_play(_victim.position + Vector2(0, -80), "Kagura_", {"fps": 14.0, "scale": 3.0})
 	elif _stage == 1 and t >= dur * 0.85:
 		_stage = 2
 		if _victim != null and is_instance_valid(_victim) and _victim.is_grabbed():
+			fx_play(_victim.position + Vector2(0, -20), "bottom_damage_", {"fps": 18.0, "scale": 2.4})
+			fx_play(_victim.position + Vector2(0, -30), "smk_", {"fps": 14.0, "scale": 2.2})
 			_victim._drain(float(f.stat("skill2_slam_damage", 40.0)) * f.dmg_mult)
 			if not _victim.is_dead():
 				_victim.release_grab()
@@ -101,6 +107,7 @@ func _update_gate(t: float, dur: float) -> void:
 		g.root_time = float(f.stat("skill3_root", 3.0))
 		g.position = Vector2(clampf(x, 80.0, 1200.0), y)
 		f.get_parent().add_child(g)
+		fx_later(0.3, g.position + Vector2(0, -50), "smk_", {"fps": 12.0, "scale": 3.4})
 
 
 # ---- ULTIMATE: pukulan maut ---------------------------------------------------
@@ -122,6 +129,7 @@ func ult_start() -> void:
 	_tick_t = 0.0
 	_ticks_left = 0
 	f.holding = false
+	fx_play(f.position + Vector2(0, -20), "Bagua", {"duration": ult_duration() * 0.8, "scale": 2.6})
 
 
 ## Fase: summon (0-38%) -> musuh dicengkeram -> pukulan bertubi (42-78%) -> pukulan terakhir mematikan.

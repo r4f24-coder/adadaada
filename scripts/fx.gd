@@ -53,6 +53,8 @@ static func play(parent: Node, pos: Vector2, prefix: String, opts: Dictionary = 
 	var n = (load("res://scripts/fx.gd") as GDScript).new()
 	n.frames = fr
 	n.fps = float(opts.get("fps", 20.0))
+	if opts.has("duration"):
+		n.fps = float(fr.size()) / maxf(float(opts["duration"]), 0.05)  # tahan satu gambar selama durasi ini
 	n.sprite_scale = float(opts.get("scale", 2.0))
 	n.flip = float(opts.get("flip", 1.0))
 	n.tint = opts.get("tint", Color.WHITE)

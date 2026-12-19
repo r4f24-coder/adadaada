@@ -97,6 +97,7 @@ func _summon_shuriken() -> void:
 		p.position = f.position + Vector2(f.facing * 30.0 + spread * 45.0, -120.0 - absf(spread) * 10.0)
 		p.hover_vel = Vector2(spread * 30.0, -50.0)
 		f.get_parent().add_child(p)
+		fx_play(p.position, "smk_", {"fps": 18.0, "scale": 1.2})
 
 
 ## S2: dinding pilar muncul berurutan dari depan karakter.
@@ -116,6 +117,7 @@ func _summon_wall() -> void:
 		p.hit_width = gap
 		p.position = Vector2(f.position.x + f.facing * (110.0 + i * gap), f.position.y)
 		f.get_parent().add_child(p)
+		fx_later(i * 0.1, p.position + Vector2(0, -30), "smk_", {"fps": 14.0, "scale": 2.0})
 
 
 ## S3: panggil monyet yang mengejar lalu mencengkeram musuh (tanpa damage).
@@ -132,6 +134,8 @@ func _summon_monkey() -> void:
 	m.dir = f.facing
 	m.position = f.position + Vector2(f.facing * 60.0, 0.0)
 	f.get_parent().add_child(m)
+	fx_play(m.position + Vector2(0, -4), "Kujiyose", {"duration": 0.9, "scale": 1.6})
+	fx_play(m.position + Vector2(0, -50), "smk_", {"fps": 12.0, "scale": 2.6})
 
 
 # ---------------------------------------------------------------- ultimate
@@ -191,6 +195,7 @@ func _try_grab() -> void:
 	if best != null:
 		_target = best
 		best.grab(f)
+		fx_play(best.position + Vector2(0, -80), "Kagura_", {"fps": 14.0, "scale": 3.0})
 
 
 ## Korban ditarik pelan-pelan dari jarak awal ke jarak dekat selama ultimate_pull_time detik.
