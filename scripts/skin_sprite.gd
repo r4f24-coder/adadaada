@@ -28,6 +28,11 @@ var offset := Vector2.ZERO
 var faces_right := true
 var display_height := 100.0
 var tex: Texture2D = null
+var use_offsets := true      # pakai geser 'offset' plist (efek jurus besar)
+var use_offset_y := false    # geser vertikal juga (default hanya horizontal)
+var extra := Vector2.ZERO
+var frame_anchors := {}      # nama frame -> [x, y] posisi badan (kaki) di dalam kanvas, piksel gambar
+var cur_anchor := Vector2(-1, -1)
 var error := ""
 var stats := {}  # dari blok "stats" di JSON (hp, speed, nattack_damage, ...)
 
@@ -56,6 +61,9 @@ func setup(path: String) -> bool:
 		return _fail(atlas.error if atlas.error != "" else "daftar 'sheets' kosong")
 
 	scale_f = float(cfg.get("scale", 2.0))
+	use_offsets = bool(cfg.get("use_plist_offset", false))
+	frame_anchors = cfg.get("frame_anchors", {})
+	use_offset_y = bool(cfg.get("plist_offset_y", false))
 	var an: Array = cfg.get("anchor", [0.5, 1.0])
 	anchor = Vector2(float(an[0]), float(an[1]))
 	var off: Array = cfg.get("offset", [0, 0])
@@ -116,9 +124,14 @@ func pose(anim_name: String, t: float, duration: float, facing: int, blink: bool
 	else:
 		idx = mini(int(t * a["fps"]), n - 1)
 	tex = atlas.get_texture(names[idx])
+	extra = atlas.get_extra(names[idx]) if use_offsets else Vector2.ZERO
+	cur_anchor = Vector2(-1, -1)
+	if frame_anchors.has(names[idx]):
+		var fa: Array = frame_anchors[names[idx]]
+		cur_anchor = Vector2(float(fa[0]), float(fa[1]))
 	scale.x = float(facing) * (1.0 if faces_right else -1.0)
 	modulate.a = 0.5 if blink else 1.0
-	if tex != null:
+	if tex != null and cur_anchor.x < 0.0:
 		display_height = tex.get_size().y * scale_f * anchor.y
 	queue_redraw()
 
@@ -127,4 +140,9 @@ func _draw() -> void:
 	if tex == null:
 		return
 	var s := tex.get_size() * scale_f
-	draw_texture_rect(tex, Rect2(-s.x * anchor.x + offset.x, -s.y * anchor.y + offset.y, s.x, s.y), false)
+	if cur_anchor.x >= 0.0:
+		# Titik badan karakter di kanvas (terukur dari piksel) dipasang tepat di kaki petarung.
+		draw_texture_rect(tex, Rect2(-cur_anchor.x * scale_f + offset.x, -cur_anchor.y * scale_f + offset.y, s.x, s.y), false)
+		return
+	var sh := Vector2(extra.x, extra.y if use_offset_y else 0.0) * scale_f
+	draw_texture_rect(tex, Rect2(-s.x * anchor.x + offset.x + sh.x, -s.y * anchor.y + offset.y + sh.y, s.x, s.y), false)

@@ -54,7 +54,18 @@ func load_sheet(plist_path: String, png_path: String = "") -> bool:
 		var sc := _nums(str(d.get("sourceColorRect", "")))
 		if sc.size() < 4:
 			sc = [0, 0, fr[2], fr[3]]
+		# Geser tambahan dari "offset" plist di luar trimming (titik asal karakter di dalam kanvas).
+		# Trimming biasa sudah ditangani sourceColorRect; selisihnya = geser khusus frame ini.
+		var of := _nums(str(d.get("offset", "{0,0}")))
+		var extra := Vector2.ZERO
+		if of.size() >= 2:
+			var exp_x: float = (sc[0] + sc[2] / 2.0) - ss[0] / 2.0
+			var exp_y: float = ss[1] / 2.0 - (sc[1] + sc[3] / 2.0)  # y ke atas
+			extra = Vector2(of[0] - exp_x, -(of[1] - exp_y))        # y ke bawah (layar)
+			if absf(extra.x) < 0.01 and absf(extra.y) < 0.01:
+				extra = Vector2.ZERO
 		frames[str(fname)] = {
+			"extra": extra,
 			"rect": Rect2i(int(fr[0]), int(fr[1]), int(fr[2]), int(fr[3])),
 			"rotated": bool(d.get("rotated", false)),
 			"src_pos": Vector2i(int(sc[0]), int(sc[1])),
@@ -83,6 +94,20 @@ func names_with_prefix(prefix: String) -> Array:
 			out.append(String(n))
 	out.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
 	return out
+
+
+## Geser tambahan frame (layar: x kanan, y bawah, dalam piksel gambar); nol bila tidak ada.
+func get_extra(fname: String) -> Vector2:
+	if frames.has(fname):
+		return frames[fname].extra
+	return Vector2.ZERO
+
+
+## Tinggi kanvas sumber sebuah frame.
+func source_height(fname: String) -> float:
+	if frames.has(fname):
+		return float(frames[fname].src_size.y)
+	return 0.0
 
 
 func get_texture(fname: String) -> Texture2D:
