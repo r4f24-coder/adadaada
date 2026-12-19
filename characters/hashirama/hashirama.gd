@@ -149,7 +149,7 @@ func ult_update(t: float, delta: float) -> bool:
 			if _tick_t <= 0.0 and _ticks_left > 0:
 				_tick_t = (0.78 - 0.42) * dur / float(maxi(int(f.stat("ultimate_hits", 12)), 1))
 				_ticks_left -= 1
-				fx_flash(_victim.position + Vector2(randf_range(-30.0, 30.0), randf_range(-60.0, 20.0)))
+				hit_fx(_victim.position + Vector2(randf_range(-30.0, 30.0), randf_range(-100.0, -20.0)), "red_damge_", 2.6)
 				# pukulan terakhir selalu mematikan
 				_victim._drain(9999.0 if _ticks_left == 0 else _per_hit)
 				if _ticks_left == 0:

@@ -77,6 +77,10 @@ func _flash(pos: Vector2) -> void:
 	fl.flash_only = true
 	fl.start = pos + Vector2(0, -40)
 	get_parent().add_child(fl)
+	var fx = load("res://scripts/fx.gd")
+	if fx.play_exists("HiraishinEffect_"):
+		fl.skip_circle = true
+		fx.play(get_parent(), pos + Vector2(0, -50), "HiraishinEffect_", {"fps": 18.0, "scale": 2.4})
 
 
 func _draw() -> void:

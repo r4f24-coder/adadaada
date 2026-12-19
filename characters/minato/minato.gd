@@ -132,7 +132,7 @@ func _live_victim():
 func _blink(pos: Vector2, face: int) -> void:
 	fx_flash(f.position)
 	f.teleport_to(pos, face)
-	fx_flash(f.position)
+	fx_flash(f.position, "Hiraishin2Effect_")
 
 
 func _update_slash(t: float, dur: float) -> void:
@@ -219,7 +219,7 @@ func ult_update(t: float, _delta: float) -> bool:
 		_stage = 1
 		_dim = DimScript.new()
 		f.get_parent().add_child(_dim)
-		_dim.target_alpha = float(f.stat("ultimate_dark", 0.6))
+		_dim.target_alpha = float(f.stat("ultimate_dark", 0.0))
 		_victim = nearest_enemy(float(f.stat("ultimate_range", 700.0)))
 		var e = _live_victim()
 		if e != null:
@@ -250,8 +250,8 @@ func ult_update(t: float, _delta: float) -> bool:
 				f.teleport_to(pos, int(1.0 if _anchor.x >= pos.x else -1.0))
 				if _dim != null:
 					_dim.streak(from + Vector2(0, -40), pos + Vector2(0, -40))
-				fx_flash(pos)
-				fx_flash(_anchor + Vector2(0, 40))
+				fx_flash(pos, "Hiraishin2Effect_")
+				hit_fx(_anchor + Vector2(randf_range(-20.0, 20.0), 30.0), "blue_damge_", 2.2)
 				e2._drain(float(f.stat("ultimate_hit_damage", 20.0)) * f.dmg_mult)
 				if e2.is_dead():
 					_stage = 3

@@ -10,6 +10,7 @@ const SkinScript = preload("res://scripts/skin_sprite.gd")
 const MovesetScript = preload("res://scripts/moveset.gd")
 const CutinScript = preload("res://scripts/cutin.gd")
 const Game = preload("res://scripts/game.gd")
+const FxScript = preload("res://scripts/fx.gd")
 
 enum S { IDLE, WALK, ATTACK, SKILL, HURT, DOWN, DEAD, ULT, GRABBED }
 
@@ -585,6 +586,8 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 		return  # kebal selama memakai jurus atau ultimate (tidak bisa dibatalkan)
 	hp -= dmg
 	queued = false
+	if dmg > 0.0:
+		FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
 	if hp <= 0.0:
 		hp = 0.0
 		_die(Vector2(dir * 300.0, -350.0), by)

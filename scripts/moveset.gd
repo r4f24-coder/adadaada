@@ -73,11 +73,20 @@ func try_grab(reach: float):
 
 
 ## Kilatan teleportasi di posisi `pos`.
-func fx_flash(pos: Vector2) -> void:
+func fx_flash(pos: Vector2, prefix: String = "HiraishinEffect_") -> void:
 	var fl = load("res://scripts/teleport_kunai.gd").new()
 	fl.flash_only = true
 	fl.start = pos + Vector2(0, -40)
 	f.get_parent().add_child(fl)
+	# efek kilat teleportasi dari atlas bersama (res://fx/); lingkaran bawaan tetap tampil bila gambar tidak ada
+	if load("res://scripts/fx.gd").play_exists(prefix):
+		fl.skip_circle = true
+		load("res://scripts/fx.gd").play(f.get_parent(), pos + Vector2(0, -50), prefix, {"fps": 18.0, "scale": 2.4})
+
+
+## Percikan saat memukul di posisi `pos` (prefix: "red_damge_", "blue_damge_", "bottom_damage_").
+func hit_fx(pos: Vector2, prefix: String = "red_damge_", sc: float = 2.0) -> void:
+	load("res://scripts/fx.gd").play(f.get_parent(), pos, prefix, {"fps": 24.0, "scale": sc})
 
 
 # ---------------------------------------------------------------- jurus S1 dan S2

@@ -57,7 +57,7 @@
     "skill1_trigger": 100,
     "skill1_life": 8,
     "ultimate_lift": 150,
-    "ultimate_dark": 0.6
+    "ultimate_dark": 0.0
   },
   "scale": 2.0,
   "anchor": [

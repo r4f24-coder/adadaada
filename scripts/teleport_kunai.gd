@@ -10,6 +10,7 @@ var land_pos := Vector2.ZERO    # posisi pemilik setelah teleportasi
 var speed := 1800.0
 var owner_f = null
 var flash_only := false
+var skip_circle := false       # efek gambar sudah tampil, jangan gambar lingkaran bawaan
 var mark_time := 0.3            # lama tanda tetap terlihat setelah mendarat
 
 var t := 0.0
@@ -56,6 +57,8 @@ func _draw() -> void:
 	if flash_only or landed:
 		var k := clampf(land_t / 0.25, 0.0, 1.0) if flash_only else 0.0
 		if flash_only:
+			if skip_circle:
+				return
 			draw_circle(Vector2.ZERO, 14.0 + 40.0 * k, Color(1, 0.95, 0.5, 0.55 * (1.0 - k)))
 			draw_arc(Vector2.ZERO, 20.0 + 50.0 * k, 0.0, TAU, 28, Color(1, 1, 1, 0.8 * (1.0 - k)), 3.0)
 			return
