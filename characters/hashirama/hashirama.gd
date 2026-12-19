@@ -9,6 +9,9 @@ const RootSummon = preload("res://scripts/root_summon.gd")
 
 var _stage := 0
 var _victim = null
+var _tick_t := 0.0
+var _ticks_left := 0
+var _per_hit := 0.0
 
 
 func skill_cost(kind: int) -> float:
@@ -70,6 +73,8 @@ func _update_grab(t: float, dur: float) -> void:
 
 
 func grab_hold_position() -> Vector2:
+	if f.state == f.S.ULT:
+		return _ult_hold()
 	return f.position + Vector2(f.facing * float(f.stat("skill2_hold_distance", 230.0)), -float(f.stat("skill2_lift", 30.0)))
 
 
@@ -87,9 +92,11 @@ func _update_gate(t: float, dur: float) -> void:
 		var g := RootSummon.new()
 		g.team = f.team
 		g.owner_f = f
-		g.textures = fx_prefix("Hashirama_Mon_")
+		g.textures = fx_prefix("Hashirama_Mon_").slice(3)  # lewati 3 frame awal (gerbang masih turun di udara)
 		g.sprite_scale = float(f.stat("gate_scale", 1.2))
 		g.width = float(f.stat("skill3_width", 260.0))
+		g.fps = float(f.stat("gate_fps", 16.0))
+		g.hit_frame = 1
 		g.root_time = float(f.stat("skill3_root", 3.0))
 		g.position = Vector2(clampf(x, 80.0, 1200.0), y)
 		f.get_parent().add_child(g)
@@ -110,11 +117,49 @@ func ult_ai_range() -> Vector2:
 
 func ult_start() -> void:
 	_stage = 0
+	_victim = null
+	_tick_t = 0.0
+	_ticks_left = 0
+	f.holding = false
 
 
-func ult_update(t: float, _delta: float) -> bool:
+## Fase: summon (0-38%) -> musuh dicengkeram -> pukulan bertubi (42-78%) -> pukulan terakhir mematikan.
+func ult_update(t: float, delta: float) -> bool:
 	f.velocity.x = 0.0
-	if _stage == 0 and t >= ult_duration() * 0.6:
+	var dur := ult_duration()
+	var k := t / dur
+	if _stage == 0 and k >= 0.38:
 		_stage = 1
-		f.do_hit(float(f.stat("ultimate_damage", 9999.0)), float(f.stat("ultimate_reach", 550.0)), true)
-	return t >= ult_duration()
+		_victim = try_grab(float(f.stat("ultimate_reach", 550.0)))
+		f.holding = _victim != null
+		if _victim == null:
+			# tidak ada yang bisa dicengkeram: pukulan biasa di jangkauan
+			f.do_hit(float(f.stat("ultimate_damage", 9999.0)), float(f.stat("ultimate_reach", 550.0)), true)
+			_stage = 3
+		else:
+			var n := int(f.stat("ultimate_hits", 12))
+			_ticks_left = n
+			_per_hit = maxf(_victim.hp, 1.0) / float(maxi(n - 1, 1))
+	if _stage == 1 and k >= 0.42:
+		if _victim == null or not is_instance_valid(_victim) or _victim.is_dead():
+			_stage = 3
+		else:
+			_tick_t -= delta
+			if _tick_t <= 0.0 and _ticks_left > 0:
+				_tick_t = (0.78 - 0.42) * dur / float(maxi(int(f.stat("ultimate_hits", 12)), 1))
+				_ticks_left -= 1
+				fx_flash(_victim.position + Vector2(randf_range(-30.0, 30.0), randf_range(-60.0, 20.0)))
+				# pukulan terakhir selalu mematikan
+				_victim._drain(9999.0 if _ticks_left == 0 else _per_hit)
+				if _ticks_left == 0:
+					_stage = 3
+	if k >= 1.0:
+		if _victim != null and is_instance_valid(_victim) and not _victim.is_dead() and _victim.is_grabbed():
+			_victim._drain(9999.0)
+		f.holding = false
+	return k >= 1.0
+
+
+## Selama ultimate korban ditahan di depan Hashirama (jarak kepalan raksasa).
+func _ult_hold() -> Vector2:
+	return f.position + Vector2(f.facing * float(f.stat("ultimate_hold_distance", 280.0)), -float(f.stat("ultimate_lift", 20.0)))
