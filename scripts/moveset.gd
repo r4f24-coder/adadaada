@@ -84,6 +84,55 @@ func fx_flash(pos: Vector2, prefix: String = "HiraishinEffect_") -> void:
 		load("res://scripts/fx.gd").play(f.get_parent(), pos + Vector2(0, -50), prefix, {"fps": 18.0, "scale": 2.4})
 
 
+## Semua atlas efek karakter: stats.fx_plist (satu) dan/atau stats.fx_plists (daftar).
+func _all_atlases() -> Array:
+	var paths: Array = []
+	var one := str(f.stat("fx_plist", ""))
+	if one != "":
+		paths.append(one)
+	for p in f.stat("fx_plists", []):
+		paths.append(str(p))
+	var out: Array = []
+	for path in paths:
+		if not _atlas_cache.has(path):
+			var at = _AtlasBase.new()
+			if not at.load_sheet(path):
+				push_warning("Efek jurus: " + at.error)
+			_atlas_cache[path] = at
+		out.append(_atlas_cache[path])
+	return out
+
+
+## Tekstur dari daftar nama frame (dicari di semua atlas efek). ".png" boleh dihilangkan.
+func fx_tex(names: Array) -> Array:
+	var out: Array = []
+	var ats := _all_atlases()
+	for n in names:
+		var key := str(n)
+		if not key.ends_with(".png"):
+			key += ".png"
+		for at in ats:
+			if at.has_frame(key):
+				var t = at.get_texture(key)
+				if t != null:
+					out.append(t)
+				break
+	return out
+
+
+## Tekstur berurutan: prefix + nomor 3 digit dari a sampai b, mis. fx_seq("Deidara_Skill01_", 1, 5).
+func fx_seq(prefix: String, a: int, b: int) -> Array:
+	var names: Array = []
+	for i in range(a, b + 1):
+		names.append("%s%03d" % [prefix, i])
+	return fx_tex(names)
+
+
+## Putar efek dari daftar tekstur di `pos` (opts: fps, scale, duration, flip, tint).
+func fx_play_tex(pos: Vector2, tex: Array, opts: Dictionary = {}) -> void:
+	load("res://scripts/fx.gd").play_tex(f.get_parent(), pos, tex, opts)
+
+
 ## Putar efek dari atlas fx di `pos` (opts: fps, scale, duration, flip, tint).
 func fx_play(pos: Vector2, prefix: String, opts: Dictionary = {}) -> void:
 	load("res://scripts/fx.gd").play(f.get_parent(), pos, prefix, opts)

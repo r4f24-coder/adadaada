@@ -1,0 +1,440 @@
+{
+  "name": "DEIDARA",
+  "desc": "Seniman ledakan",
+  "color": "#f4d03f",
+  "accent": "#8e1b1b",
+  "sheets": [
+    {
+      "plist": "res://characters/deidara/Deidara_1.plist"
+    },
+    {
+      "plist": "res://characters/deidara/Deidara_2.plist"
+    },
+    {
+      "plist": "res://characters/deidara/Deidara_3.plist"
+    },
+    {
+      "plist": "res://characters/deidara/Deidara_0.plist"
+    }
+  ],
+  "stats": {
+    "hp": 380,
+    "speed": 230,
+    "nattack_damage": 20,
+    "skill1_cost": 25,
+    "skill1_damage": 32,
+    "skill1_count": 3,
+    "skill2_cost": 35,
+    "skill2_damage": 40,
+    "skill2_count": 5,
+    "skill2_gap": 120,
+    "skill3_cost": 45,
+    "skill3_damage": 85,
+    "skill3_range": 900,
+    "ultimate_cost": 100,
+    "ultimate_duration": 2.8,
+    "ultimate_range": 900,
+    "ultimate_radius": 520,
+    "ultimate_damage": 9999,
+    "fx_plists": [
+      "res://characters/deidara/Deidara_1.plist",
+      "res://characters/deidara/Deidara_2.plist",
+      "res://characters/deidara/Deidara_3.plist",
+      "res://characters/deidara/Deidara_0.plist"
+    ]
+  },
+  "scale": 2.0,
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "display_height": 170,
+  "use_plist_offset": false,
+  "frame_anchors": {
+    "Deidara_Idle_001.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Idle_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Idle_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Idle_004.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Idle_005.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Walk_001.png": [
+      35.0,
+      66.0
+    ],
+    "Deidara_Walk_002.png": [
+      35.0,
+      67.0
+    ],
+    "Deidara_Walk_003.png": [
+      35.0,
+      68.0
+    ],
+    "Deidara_Walk_004.png": [
+      35.0,
+      66.0
+    ],
+    "Deidara_Walk_005.png": [
+      35.0,
+      67.0
+    ],
+    "Deidara_Walk_006.png": [
+      35.0,
+      68.0
+    ],
+    "Deidara_NAttack01_001.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_004.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_005.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_006.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_007.png": [
+      53.5,
+      103.0
+    ],
+    "Deidara_NAttack01_008.png": [
+      53.5,
+      103.0
+    ],
+    "Deidara_NAttack01_009.png": [
+      53.5,
+      103.0
+    ],
+    "Deidara_NAttack01_010.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_NAttack01_011.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Hurt_001.png": [
+      45.0,
+      85.0
+    ],
+    "Deidara_Hurt_002.png": [
+      45.0,
+      85.0
+    ],
+    "Deidara_KnockDown_001.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_KnockDown_002.png": [
+      45.0,
+      79.0
+    ],
+    "Deidara_KnockDown_003.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_KnockDown_004.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_KnockDown_005.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_KnockDown_006.png": [
+      45.0,
+      79.0
+    ],
+    "Deidara_KnockDown_007.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_Dead_001.png": [
+      45.0,
+      85.0
+    ],
+    "Deidara_Dead_002.png": [
+      45.0,
+      85.0
+    ],
+    "Deidara_Dead_003.png": [
+      45.0,
+      79.0
+    ],
+    "Deidara_Dead_004.png": [
+      45.0,
+      80.0
+    ],
+    "Deidara_Ultimate03_001.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate03_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate03_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate03_004.png": [
+      53.5,
+      99.0
+    ],
+    "Deidara_Ultimate03_005.png": [
+      53.5,
+      101.0
+    ],
+    "Deidara_Ultimate03_006.png": [
+      53.5,
+      101.0
+    ],
+    "Deidara_Ultimate03_007.png": [
+      53.5,
+      103.0
+    ],
+    "Deidara_Skill03_001.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_004.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_005.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_006.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Skill03_007.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_001.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_004.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_005.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_006.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate_007.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_002.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_003.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_004.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_005.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_006.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_029.png": [
+      53.5,
+      101.0
+    ],
+    "Deidara_Ultimate02_030.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_032.png": [
+      53.5,
+      102.0
+    ],
+    "Deidara_Ultimate02_033.png": [
+      53.5,
+      109.0
+    ],
+    "Deidara_Ultimate02_034.png": [
+      53.5,
+      109.0
+    ],
+    "Deidara_Ultimate02_035.png": [
+      53.5,
+      109.0
+    ]
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "Deidara_Idle_001.png",
+        "Deidara_Idle_002.png",
+        "Deidara_Idle_003.png",
+        "Deidara_Idle_004.png",
+        "Deidara_Idle_005.png"
+      ],
+      "fps": 6
+    },
+    "walk": {
+      "frames": [
+        "Deidara_Walk_001.png",
+        "Deidara_Walk_002.png",
+        "Deidara_Walk_003.png",
+        "Deidara_Walk_004.png",
+        "Deidara_Walk_005.png",
+        "Deidara_Walk_006.png"
+      ],
+      "fps": 10
+    },
+    "attack1": {
+      "frames": [
+        "Deidara_NAttack01_001.png",
+        "Deidara_NAttack01_002.png",
+        "Deidara_NAttack01_003.png",
+        "Deidara_NAttack01_004.png",
+        "Deidara_NAttack01_005.png",
+        "Deidara_NAttack01_006.png",
+        "Deidara_NAttack01_007.png",
+        "Deidara_NAttack01_008.png",
+        "Deidara_NAttack01_009.png",
+        "Deidara_NAttack01_010.png",
+        "Deidara_NAttack01_011.png"
+      ]
+    },
+    "hurt": {
+      "frames": [
+        "Deidara_Hurt_001.png",
+        "Deidara_Hurt_002.png"
+      ]
+    },
+    "down": {
+      "frames": [
+        "Deidara_KnockDown_001.png",
+        "Deidara_KnockDown_002.png",
+        "Deidara_KnockDown_003.png",
+        "Deidara_KnockDown_004.png",
+        "Deidara_KnockDown_005.png",
+        "Deidara_KnockDown_006.png",
+        "Deidara_KnockDown_007.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "Deidara_Dead_001.png",
+        "Deidara_Dead_002.png",
+        "Deidara_Dead_003.png",
+        "Deidara_Dead_004.png"
+      ]
+    },
+    "skill1": {
+      "frames": [
+        "Deidara_Ultimate03_001.png",
+        "Deidara_Ultimate03_002.png",
+        "Deidara_Ultimate03_003.png",
+        "Deidara_Ultimate03_004.png",
+        "Deidara_Ultimate03_005.png",
+        "Deidara_Ultimate03_006.png",
+        "Deidara_Ultimate03_007.png"
+      ]
+    },
+    "skill2": {
+      "frames": [
+        "Deidara_Skill03_001.png",
+        "Deidara_Skill03_002.png",
+        "Deidara_Skill03_003.png",
+        "Deidara_Skill03_004.png",
+        "Deidara_Skill03_005.png",
+        "Deidara_Skill03_006.png",
+        "Deidara_Skill03_007.png"
+      ]
+    },
+    "skill3": {
+      "frames": [
+        "Deidara_Ultimate_001.png",
+        "Deidara_Ultimate_002.png",
+        "Deidara_Ultimate_003.png",
+        "Deidara_Ultimate_004.png",
+        "Deidara_Ultimate_005.png",
+        "Deidara_Ultimate_006.png",
+        "Deidara_Ultimate_007.png"
+      ]
+    },
+    "ultimate": {
+      "frames": [
+        "Deidara_Ultimate02_002.png",
+        "Deidara_Ultimate02_003.png",
+        "Deidara_Ultimate02_004.png",
+        "Deidara_Ultimate02_005.png",
+        "Deidara_Ultimate02_006.png",
+        "Deidara_Ultimate02_029.png",
+        "Deidara_Ultimate02_030.png",
+        "Deidara_Ultimate02_032.png",
+        "Deidara_Ultimate02_033.png",
+        "Deidara_Ultimate02_034.png",
+        "Deidara_Ultimate02_035.png"
+      ]
+    }
+  }
+}

@@ -19,6 +19,10 @@ var face_velocity := false   # gambar searah arah terbang (mis. kunai)
 var teleport_owner := false # pemilik berteleportasi ke posisi proyektil saat mengenai musuh
 var owner_f = null       # petarung pemilik (untuk kredit kill)
 var hover_vel := Vector2(0.0, -60.0)
+var flip_by_dir := false     # cermikan gambar mengikuti arah terbang kiri/kanan (tanpa memutar)
+var hit_tex: Array = []      # efek yang diputar saat mengenai musuh (opsional)
+var hit_fx_scale := 1.0
+var hit_fx_fps := 18.0
 
 var t := 0.0
 var vel := Vector2.ZERO
@@ -50,6 +54,8 @@ func _process(delta: float) -> void:
 			if position.distance_to(aim) <= hit_radius:
 				var d := 1 if vel.x >= 0.0 else -1
 				target.take_hit(damage, d, knockdown, owner_f)
+				if not hit_tex.is_empty():
+					load("res://scripts/fx.gd").play_tex(get_parent(), position, hit_tex, {"fps": hit_fx_fps, "scale": hit_fx_scale})
 				if teleport_owner and owner_f != null and is_instance_valid(owner_f) and not owner_f.is_dead():
 					owner_f.teleport_to(position + Vector2(-d * 40.0, 0.0), d)
 				queue_free()
@@ -87,5 +93,9 @@ func _draw() -> void:
 	var tex: Texture2D = textures[int(t * fps) % textures.size()]
 	var sz: Vector2 = tex.get_size() * sprite_scale
 	var ang := vel.angle() if face_velocity else t * spin
-	draw_set_transform(Vector2.ZERO, ang, Vector2.ONE)
+	var fl := 1.0
+	if flip_by_dir:
+		ang = 0.0
+		fl = 1.0 if vel.x >= 0.0 else -1.0
+	draw_set_transform(Vector2.ZERO, ang, Vector2(fl, 1.0))
 	draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false)

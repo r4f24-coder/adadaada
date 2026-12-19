@@ -45,10 +45,12 @@ static func play_exists(prefix: String) -> bool:
 
 ## opts: fps, scale, flip (1/-1), tint
 static func play(parent: Node, pos: Vector2, prefix: String, opts: Dictionary = {}) -> void:
-	if parent == null:
-		return
-	var fr := _frames(prefix)
-	if fr.is_empty():
+	play_tex(parent, pos, _frames(prefix), opts)
+
+
+## Sama seperti play, tetapi memakai daftar tekstur yang sudah disiapkan (mis. dari atlas karakter).
+static func play_tex(parent: Node, pos: Vector2, fr: Array, opts: Dictionary = {}) -> void:
+	if parent == null or fr.is_empty():
 		return
 	var n = (load("res://scripts/fx.gd") as GDScript).new()
 	n.frames = fr

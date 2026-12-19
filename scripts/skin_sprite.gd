@@ -31,6 +31,7 @@ var tex: Texture2D = null
 var use_offsets := true      # pakai geser 'offset' plist (efek jurus besar)
 var use_offset_y := false    # geser vertikal juga (default hanya horizontal)
 var extra := Vector2.ZERO
+var fixed_height := -1.0     # tinggi tetap untuk bar HP (JSON: display_height); -1 = ikut ukuran frame
 var frame_anchors := {}      # nama frame -> [x, y] posisi badan (kaki) di dalam kanvas, piksel gambar
 var cur_anchor := Vector2(-1, -1)
 var error := ""
@@ -63,6 +64,9 @@ func setup(path: String) -> bool:
 	scale_f = float(cfg.get("scale", 2.0))
 	use_offsets = bool(cfg.get("use_plist_offset", false))
 	frame_anchors = cfg.get("frame_anchors", {})
+	fixed_height = float(cfg.get("display_height", -1.0))
+	if fixed_height >= 0.0:
+		display_height = fixed_height
 	use_offset_y = bool(cfg.get("plist_offset_y", false))
 	var an: Array = cfg.get("anchor", [0.5, 1.0])
 	anchor = Vector2(float(an[0]), float(an[1]))
@@ -131,7 +135,7 @@ func pose(anim_name: String, t: float, duration: float, facing: int, blink: bool
 		cur_anchor = Vector2(float(fa[0]), float(fa[1]))
 	scale.x = float(facing) * (1.0 if faces_right else -1.0)
 	modulate.a = 0.5 if blink else 1.0
-	if tex != null and cur_anchor.x < 0.0:
+	if tex != null and cur_anchor.x < 0.0 and fixed_height < 0.0:
 		display_height = tex.get_size().y * scale_f * anchor.y
 	queue_redraw()
 
