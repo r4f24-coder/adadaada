@@ -62,7 +62,7 @@ func _update_thrust(t: float, dur: float) -> void:
 		h.frames = coil
 		h.fps = 12.0
 		h.sprite_scale = 1.5
-		h.life = lock
+		h.life = float(coil.size()) / h.fps + 0.5  # cincin memudar setelah animasi; kuncian tetap `lock` detik
 		if e != null:
 			e._drain(float(f.stat("skill1_damage", 35.0)) * f.dmg_mult)
 			e.root(lock)
@@ -101,8 +101,7 @@ func _golem_hit(p: Vector2) -> void:
 		return
 	fx_play_tex(p + Vector2(0, -90), fx_seq("Hashirama_Fx_MiniUltimate_Slam_", 11, 16), {"fps": 20.0, "scale": 3.0})
 	fx_play_tex(p + Vector2(0, -70), fx_seq("Hashirama_Fx_SmallHand_Dust_", 1, 8), {"fps": 14.0, "scale": 3.2})
-	fx_play_tex(Vector2(p.x, f.position.y - 100.0), fx_seq("HashiramaFounding_Fx_Skill2_WoodGolem_", 4, 22), {"fps": 16.0, "scale": 2.2})
-	fx_play_tex(Vector2(p.x, f.position.y - 25.0), fx_tex(["HashiramaFounding_Fx_Skill2_WoodGolem_024"]), {"duration": 1.0, "scale": 2.0})
+	fx_play_tex(Vector2(p.x, f.position.y - 100.0), fx_seq("HashiramaFounding_Fx_Skill2_WoodGolem_", 4, 22), {"fps": 16.0, "scale": 1.8})
 
 
 func grab_hold_position() -> Vector2:
