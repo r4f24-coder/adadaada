@@ -57,7 +57,7 @@ func _update_thrust(t: float, dur: float) -> void:
 		_stage = 1
 		var e = nearest_enemy(float(f.stat("skill1_reach", 480.0)))
 		var lock := float(f.stat("skill1_lock", 3.0))
-		var coil := fx_seq("HashiramaEdo_Fx_Skill1_WoodStyle_Hold_", 18, 27)
+		var coil := fx_seq("HashiramaEdo_Fx_Skill1_WoodStyle_Hold_", 18, 25)
 		var h := HoldFx.new()
 		h.frames = coil
 		h.fps = 12.0
