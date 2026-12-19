@@ -103,47 +103,47 @@
     ],
     "Deidara_NAttack01_001.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_002.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_003.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_004.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_005.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_006.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_007.png": [
       53.5,
-      103.0
+      103
     ],
     "Deidara_NAttack01_008.png": [
       53.5,
-      103.0
+      103
     ],
     "Deidara_NAttack01_009.png": [
       53.5,
-      103.0
+      103
     ],
     "Deidara_NAttack01_010.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_NAttack01_011.png": [
       53.5,
-      102.0
+      102
     ],
     "Deidara_Hurt_001.png": [
       45.0,
@@ -324,6 +324,30 @@
     "Deidara_Ultimate02_035.png": [
       53.5,
       109.0
+    ],
+    "Deidara_NAttack02_001.png": [
+      53.5,
+      101
+    ],
+    "Deidara_NAttack02_002.png": [
+      53.5,
+      101
+    ],
+    "Deidara_NAttack02_003.png": [
+      53.5,
+      101
+    ],
+    "Deidara_NAttack02_004.png": [
+      53.5,
+      102
+    ],
+    "Deidara_NAttack02_005.png": [
+      53.5,
+      102
+    ],
+    "Deidara_NAttack02_006.png": [
+      53.5,
+      102
     ]
   },
   "animations": {
@@ -335,7 +359,8 @@
         "Deidara_Idle_004.png",
         "Deidara_Idle_005.png"
       ],
-      "fps": 6
+      "fps": 6,
+      "loop": true
     },
     "walk": {
       "frames": [
@@ -346,7 +371,8 @@
         "Deidara_Walk_005.png",
         "Deidara_Walk_006.png"
       ],
-      "fps": 10
+      "fps": 12,
+      "loop": true
     },
     "attack1": {
       "frames": [
@@ -355,12 +381,7 @@
         "Deidara_NAttack01_003.png",
         "Deidara_NAttack01_004.png",
         "Deidara_NAttack01_005.png",
-        "Deidara_NAttack01_006.png",
-        "Deidara_NAttack01_007.png",
-        "Deidara_NAttack01_008.png",
-        "Deidara_NAttack01_009.png",
-        "Deidara_NAttack01_010.png",
-        "Deidara_NAttack01_011.png"
+        "Deidara_NAttack01_006.png"
       ]
     },
     "hurt": {
@@ -434,6 +455,25 @@
         "Deidara_Ultimate02_033.png",
         "Deidara_Ultimate02_034.png",
         "Deidara_Ultimate02_035.png"
+      ]
+    },
+    "attack2": {
+      "frames": [
+        "Deidara_NAttack01_007.png",
+        "Deidara_NAttack01_008.png",
+        "Deidara_NAttack01_009.png",
+        "Deidara_NAttack01_010.png",
+        "Deidara_NAttack01_011.png"
+      ]
+    },
+    "attack3": {
+      "frames": [
+        "Deidara_NAttack02_001.png",
+        "Deidara_NAttack02_002.png",
+        "Deidara_NAttack02_003.png",
+        "Deidara_NAttack02_004.png",
+        "Deidara_NAttack02_005.png",
+        "Deidara_NAttack02_006.png"
       ]
     }
   }
