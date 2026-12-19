@@ -10,6 +10,7 @@ var hit_frame := 3        # frame saat musuh mulai terikat
 var width := 260.0        # lebar jangkauan ikatan
 var root_time := 3.0      # lama musuh terikat
 var owner_f = null
+var sink := 0.0           # turunkan gambar (px) supaya dasar gerbang menempel di tanah
 
 var t := 0.0
 var applied := false
@@ -38,4 +39,4 @@ func _draw() -> void:
 		return
 	var tex: Texture2D = textures[mini(int(t * fps), textures.size() - 1)]
 	var sz: Vector2 = tex.get_size() * sprite_scale
-	draw_texture_rect(tex, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), false)
+	draw_texture_rect(tex, Rect2(Vector2(-sz.x / 2.0, -sz.y + sink), sz), false)
