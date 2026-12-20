@@ -88,3 +88,13 @@ func _draw() -> void:
 		draw_texture_rect(_tex, Rect2(Vector2(-sz.x * 0.5, -sz.y + 30.0), sz), false, col)
 	else:
 		draw_rect(Rect2(-90, -300, 180, 330), Color("8b2e2e"))
+	# HP tower: bar kecil oranye di bawah tower
+	if not dead:
+		var frac := clampf(hp / max_hp, 0.0, 1.0)
+		draw_rect(Rect2(-78, 36, 156, 16), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(-76, 38, 152.0 * frac, 12), Color("f2a33a") if frac > 0.3 else Color("e63946"))
+		draw_rect(Rect2(-78, 36, 156, 16), Color(1, 1, 1, 0.5), false, 1.5)
+		var font := ThemeDB.fallback_font
+		var txt := "%d / %d" % [int(hp), int(max_hp)]
+		draw_string_outline(font, Vector2(-78, 49), txt, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, 4, Color.BLACK)
+		draw_string(font, Vector2(-78, 49), txt, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, Color.WHITE)

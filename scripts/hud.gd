@@ -9,6 +9,8 @@ var fingers := {}
 var pressed := {}
 var show_touch := true
 var coin_tex := {}
+var avatar_tex: Texture2D = null
+var avatar_for := "__none__"
 var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
 var stick_idx := -1
 var stick_vec := Vector2.ZERO
@@ -274,25 +276,20 @@ func _draw() -> void:
 		return
 	var p = main.player
 
-	# HP & energi
-	draw_rect(Rect2(20, 20, 304, 26), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(22, 22, 300.0 * p.hp / p.max_hp, 22), Color("e63946"))
-	draw_rect(Rect2(20, 52, 304, 18), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(22, 54, 300.0 * p.energy / p.max_energy, 14), Color("3fa7ff"))
-	draw_string(font, Vector2(30, 40), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	var tower_ui: bool = "kills" in main
+	if not tower_ui:
+		draw_rect(Rect2(20, 20, 304, 26), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(22, 22, 300.0 * p.hp / p.max_hp, 22), Color("e63946"))
+		draw_rect(Rect2(20, 52, 304, 18), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(22, 54, 300.0 * p.energy / p.max_energy, 14), Color("3fa7ff"))
+		draw_string(font, Vector2(30, 40), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	if Game.skin_error != "":
-		draw_string(font, Vector2(20, 130), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
+		draw_string(font, Vector2(20, 150), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
 
-	_draw_team(p, 20.0, 78.0, false)
-	if "kills" in main:
-		draw_string(font, Vector2(1000, 40), main.nick_label(), HORIZONTAL_ALIGNMENT_LEFT, 190, 24)
-		draw_string(font, Vector2(1000, 72), "KILL %d" % main.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-		# level & XP (di bawah ikon tim / bar energi)
-		var xp_in: int = Game.xp % Game.XP_PER_LEVEL
-		draw_string(font, Vector2(20, 104), "LV %d" % Game.level(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffd166"))
-		draw_rect(Rect2(80, 88, 200, 14), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(82, 90, 196.0 * float(xp_in) / float(Game.XP_PER_LEVEL), 10), Color("7bd88f"))
-		draw_string(font, Vector2(288, 102), "%d/%d XP" % [xp_in, Game.XP_PER_LEVEL], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.8))
+	if not tower_ui:
+		_draw_team(p, 20.0, 78.0, false)
+	if tower_ui:
+		_draw_tower_hud(p, font)
 		draw_circle(PAUSE_C, 26.0, Color(0, 0, 0, 0.45))
 		draw_arc(PAUSE_C, 26.0, 0.0, TAU, 24, Color(1, 1, 1, 0.8), 3.0)
 		draw_rect(Rect2(PAUSE_C.x - 9, PAUSE_C.y - 10, 6, 20), Color.WHITE)
@@ -314,17 +311,13 @@ func _draw() -> void:
 
 	if "boss" in main and main.boss != null and is_instance_valid(main.boss) and not main.boss.is_dead():
 		var bb = main.boss
-		draw_rect(Rect2(448, 78, 384, 18), Color(0, 0, 0, 0.65))
-		draw_rect(Rect2(450, 80, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 14), Color("b23a8e"))
-		draw_string(font, Vector2(448, 112), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
+		draw_rect(Rect2(448, 14, 384, 20), Color(0, 0, 0, 0.65))
+		draw_rect(Rect2(450, 16, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 16), Color("b23a8e"))
+		draw_string_outline(font, Vector2(448, 52), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, 5, Color.BLACK)
+		draw_string(font, Vector2(448, 52), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
 
 	if "tower" in main and main.tower != null:
 		_draw_wallet(font)
-		var t = main.tower
-		var frac := clampf(t.hp / t.max_hp, 0.0, 1.0)
-		draw_rect(Rect2(448, 14, 384, 30), Color(0, 0, 0, 0.65))
-		draw_rect(Rect2(452, 18, 376.0 * frac, 22), Color("f2a33a") if frac > 0.3 else Color("e63946"))
-		draw_string(font, Vector2(448, 66), "TOWER  %d / %d" % [int(t.hp), int(t.max_hp)], HORIZONTAL_ALIGNMENT_CENTER, 384, 20)
 
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
@@ -347,17 +340,90 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, 300), msg, HORIZONTAL_ALIGNMENT_CENTER, 1280, 56)
 
 
-## Jumlah koin (tersimpan di HP) di pojok kanan atas.
+## Angka dengan pemisah ribuan: 87798 -> 87,798
+func _fmt(n: int) -> String:
+	var t := str(absi(n))
+	var out := ""
+	for i in t.length():
+		if i > 0 and (t.length() - i) % 3 == 0:
+			out += ","
+		out += t[i]
+	return out
+
+
+## Teks dengan garis tepi hitam supaya terbaca di atas peta.
+func _text(font, pos: Vector2, text: String, size: int, col: Color, width: float = -1.0, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string_outline(font, pos, text, align, width, size, 5, Color(0, 0, 0, 0.9))
+	draw_string(font, pos, text, align, width, size, col)
+
+
+## Jumlah koin (tersimpan di HP) di kanan atas, dengan latar gelap supaya angkanya terlihat.
 func _draw_wallet(font) -> void:
 	var w: Dictionary = Game.wallet()
 	var kinds := ["shadow", "jounin", "kage"]
+	draw_rect(Rect2(980, 10, 216, 104), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(980, 10, 216, 104), Color(1, 1, 1, 0.35), false, 2.0)
 	for i in kinds.size():
 		var k: String = kinds[i]
-		var y := 90.0 + i * 30.0
+		var y := 16.0 + i * 32.0
 		if not coin_tex.has(k):
 			var path := "res://modes/tower/images/%scoin.png" % k
 			coin_tex[k] = load(path) if ResourceLoader.exists(path) else null
 		var t = coin_tex[k]
 		if t != null:
-			draw_texture_rect(t, Rect2(1060, y - 2.0, 24, 24), false)
-		draw_string(font, Vector2(1092, y + 18.0), str(int(w.get(k, 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe27a"))
+			draw_texture_rect(t, Rect2(992, y, 26, 26), false)
+		_text(font, Vector2(1028, y + 21.0), _fmt(int(w.get(k, 0))), 22, Color("ffe27a"), 160.0)
+
+
+## Panel kiri atas mode tower: bulatan ikon, HP, chakra, nama, level + XP.
+func _draw_tower_hud(p, font) -> void:
+	var c := Vector2(52, 56)
+	_draw_avatar(c, 40.0, p)
+	var hp_frac := clampf(p.hp / maxf(p.max_hp, 1.0), 0.0, 1.0)
+	var en_frac := clampf(p.energy / maxf(p.max_energy, 1.0), 0.0, 1.0)
+	# HP (merah)
+	draw_rect(Rect2(100, 16, 260, 26), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(102, 18, 256.0 * hp_frac, 22), Color("e63946"))
+	draw_rect(Rect2(102, 18, 256.0 * hp_frac, 8), Color(1, 1, 1, 0.18))
+	draw_rect(Rect2(100, 16, 260, 26), Color(1, 1, 1, 0.5), false, 2.0)
+	_text(font, Vector2(100, 36), "%d / %d" % [int(p.hp), int(p.max_hp)], 16, Color.WHITE, 260.0, HORIZONTAL_ALIGNMENT_CENTER)
+	# Chakra (biru muda)
+	draw_rect(Rect2(100, 48, 220, 18), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(102, 50, 216.0 * en_frac, 14), Color("5fd0ff"))
+	draw_rect(Rect2(102, 50, 216.0 * en_frac, 5), Color(1, 1, 1, 0.25))
+	draw_rect(Rect2(100, 48, 220, 18), Color(1, 1, 1, 0.5), false, 2.0)
+	# Nama (di atas XP)
+	_text(font, Vector2(100, 90), main.nick_label(), 22, Color.WHITE, 260.0)
+	# Level + XP (hijau)
+	var xp_in: int = Game.xp % Game.XP_PER_LEVEL
+	_text(font, Vector2(100, 116), "LV %d" % Game.level(), 18, Color("ffd166"), 50.0)
+	draw_rect(Rect2(150, 100, 170, 18), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(152, 102, 166.0 * float(xp_in) / float(Game.XP_PER_LEVEL), 14), Color("43d94a"))
+	draw_rect(Rect2(150, 100, 170, 18), Color(1, 1, 1, 0.5), false, 2.0)
+	_text(font, Vector2(150, 115), "%d/%d XP" % [xp_in, Game.XP_PER_LEVEL], 13, Color.WHITE, 170.0, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## Bulatan ikon pemain. Taruh gambar di modes/tower/images/avatar_<id karakter>.png
+## (mis. avatar_hiruzen.png) atau avatar.png untuk semua karakter. Tanpa gambar: warna karakter + inisial.
+func _draw_avatar(c: Vector2, r: float, p) -> void:
+	if avatar_for != Game.char_id:
+		avatar_for = Game.char_id
+		avatar_tex = null
+		for path in ["res://modes/tower/images/avatar_%s.png" % Game.char_id, "res://modes/tower/images/avatar.png"]:
+			if ResourceLoader.exists(path):
+				avatar_tex = load(path)
+				break
+	draw_circle(c, r + 4.0, Color(0, 0, 0, 0.7))
+	if avatar_tex != null:
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 48:
+			var a := TAU * float(i) / 48.0
+			pts.append(c + Vector2(cos(a), sin(a)) * r)
+			uvs.append(Vector2(0.5 + cos(a) * 0.5, 0.5 + sin(a) * 0.5))
+		draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, avatar_tex)
+	else:
+		draw_circle(c, r, p.body_color)
+		var ini: String = Game.char_id.substr(0, 1).to_upper() if Game.char_id != "" else "?"
+		_text(ThemeDB.fallback_font, c + Vector2(-r, 14.0), ini, 40, Color.WHITE, r * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_arc(c, r + 2.0, 0.0, TAU, 48, Color("ffd166"), 4.0)

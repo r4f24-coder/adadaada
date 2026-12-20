@@ -30,3 +30,8 @@ Taruh gambar baru mode ini di `images/`.
 
 ## Prioritas AUTO (melindungi tower)
 1. HP di bawah 35%: pulih di area tower. 2. Musuh yang menempel dihadapi dulu. 3. Musuh yang paling dekat ke tower (dalam 480 px) dikejar lebih dulu. 4. Koin hanya diambil di sekitar tower saat aman. 5. Selain itu berjaga di sisi tower tempat musuh datang.
+
+## Tampilan (HUD)
+- Kiri atas: bulatan ikon, bar HP (merah), chakra (biru muda), nama, lalu level + XP (hijau).
+- Ikon pemain: taruh gambar di `images/avatar_<id karakter>.png` (mis. `avatar_hiruzen.png`) atau `images/avatar.png` untuk semua. Tanpa gambar: warna karakter + huruf awal.
+- Kanan atas: jumlah koin dengan latar gelap. HP tower: bar kecil oranye di bawah tower.
