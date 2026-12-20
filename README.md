@@ -6,7 +6,7 @@ Semua visual digambar lewat kode, jadi tidak butuh aset gambar.
 ## Mode
 - **1 vs 1**: gaya MUGEN, ronde terbaik dari 3, timer 60 detik, lawan CPU
   (3 tingkat kesulitan).
-- **Survival**: lawan musuh per wave, bos tiap 5 wave.
+- **Lindungi Tower**: satu tower ber-HP di tengah arena. Musuh datang per wave dari kiri dan kanan menuju tower; pemain bergerak bebas (analog 4 arah, naik/turun di lantai) dan harus menjaganya. Bos tiap 5 wave. Gambar: `assets/tower_map.png` (peta) dan `assets/tower.png` (tower).
 
 ## Karakter
 - HERO: karakter uji coba (satu-satunya karakter)

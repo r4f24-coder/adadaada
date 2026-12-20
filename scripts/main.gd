@@ -1,9 +1,15 @@
 extends Node2D
-## Game loop: arena, wave musuh, skor, game over.
+## Mode Lindungi Tower: satu tower ber-HP di tengah, musuh datang bergelombang
+## menuju tower. Pemain bergerak bebas kiri/kanan/atas/bawah (analog) di lantai arena.
 
 const FighterScript = preload("res://scripts/fighter.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const Game = preload("res://scripts/game.gd")
+const TowerScript = preload("res://scripts/tower.gd")
+
+const MAP_PATH := "res://assets/tower_map.png"
+const LANE_MIN := 590.0
+const LANE_MAX := 700.0
 
 const ENEMY_COLORS := [Color("a23b3b"), Color("3ba25a"), Color("7b3ba2"), Color("a27b3b"), Color("3b8fa2")]
 
@@ -12,11 +18,19 @@ var wave := 0
 var score := 0
 var game_over := false
 var banner_t := 0.0
+var tower = null
+var over_msg := ""
+var map_tex: Texture2D = null
 
 
 func _ready() -> void:
 	Game.setup_input()
-	player = _spawn(0, Vector2(300, 600), true, Color("3b6ea5"), Color("f2c14e"))
+	if ResourceLoader.exists(MAP_PATH):
+		map_tex = load(MAP_PATH)
+	tower = TowerScript.new()
+	tower.destroyed.connect(_on_tower_destroyed)
+	add_child(tower)
+	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
 	player.set_team(Game.player_team())
 
 	var layer := CanvasLayer.new()
@@ -37,24 +51,6 @@ func _input(e: InputEvent) -> void:
 		get_tree().reload_current_scene()
 
 
-func _setup_input() -> void:
-	var map := {
-		"left": [KEY_A, KEY_LEFT],
-		"right": [KEY_D, KEY_RIGHT],
-		"attack": [KEY_J, KEY_Z],
-		"skill1": [KEY_K, KEY_X],
-		"skill2": [KEY_L, KEY_C],
-		"skill3": [KEY_SEMICOLON, KEY_B],
-	}
-	for a in map:
-		if not InputMap.has_action(a):
-			InputMap.add_action(a)
-		for k in map[a]:
-			var ev := InputEventKey.new()
-			ev.physical_keycode = k
-			InputMap.action_add_event(a, ev)
-
-
 func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 	var f = FighterScript.new()
 	f.team = team
@@ -62,6 +58,12 @@ func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 	f.body_color = col
 	f.accent = acc
 	f.position = pos
+	f.lane_min = LANE_MIN
+	f.lane_max = LANE_MAX
+	f.ground_y = clampf(pos.y, LANE_MIN, LANE_MAX)
+	f.position.y = f.ground_y
+	if team == 1:
+		f.objective = tower
 	add_child(f)
 	f.died.connect(_on_died)
 	return f
@@ -76,18 +78,21 @@ func _next_wave() -> void:
 		player.hp = minf(player.max_hp, player.hp + 25.0)
 		player.energy = player.max_energy
 
+	if tower and not tower.is_dead():
+		tower.hp = minf(tower.max_hp, tower.hp + tower.max_hp * 0.08)
+
 	if wave % 5 == 0:
-		var boss = _spawn(1, Vector2(1100, 300), false, Color("2b2b2b"), Color("e63946"))
+		var boss = _spawn(1, Vector2(1200, randf_range(LANE_MIN, LANE_MAX)), false, Color("2b2b2b"), Color("e63946"))
 		boss.max_hp = 350.0 + wave * 20.0
 		boss.hp = boss.max_hp
 		boss.dmg_mult = 1.0
 		boss.speed = 170.0
 		boss.scale = Vector2(1.4, 1.4)
 	else:
-		var n := mini(1 + wave, 5)
+		var n := mini(2 + wave, 7)
 		for i in n:
-			var x := 1100.0 if i % 2 == 0 else 160.0
-			var e = _spawn(1, Vector2(x + randf_range(-40, 40), 300), false, ENEMY_COLORS[randi() % ENEMY_COLORS.size()], Color("dddddd"))
+			var x := 1230.0 if i % 2 == 0 else 50.0
+			var e = _spawn(1, Vector2(x + randf_range(-30, 30), randf_range(LANE_MIN, LANE_MAX)), false, ENEMY_COLORS[randi() % ENEMY_COLORS.size()], Color("dddddd"))
 			e.max_hp = 45.0 + wave * 8.0
 			e.hp = e.max_hp
 			e.speed = minf(130.0 + wave * 8.0, 230.0)
@@ -102,24 +107,29 @@ func _alive_enemies() -> int:
 	return n
 
 
+func _on_tower_destroyed() -> void:
+	if not game_over:
+		game_over = true
+		over_msg = "TOWER HANCUR"
+
+
 func _on_died(f) -> void:
 	if f == player:
-		game_over = true
+		if not game_over:
+			game_over = true
+			over_msg = "PAHLAWAN GUGUR"
 		return
 	score += 100 * (5 if f.scale.x > 1.0 else 1)
-	if _alive_enemies() == 0:
+	if _alive_enemies() == 0 and not game_over:
 		await get_tree().create_timer(1.5).timeout
 		_next_wave()
 
 
 func _draw() -> void:
-	# langit bergradasi sederhana
-	for i in 12:
-		var c := Color("1b1f3b").lerp(Color("e07a5f"), float(i) / 11.0)
-		draw_rect(Rect2(0, i * 50, 1280, 51), c)
-	draw_circle(Vector2(980, 170), 60.0, Color("f4f1de"))
-	# siluet gunung
-	draw_colored_polygon(PackedVector2Array([Vector2(0, 600), Vector2(160, 420), Vector2(320, 560), Vector2(520, 380), Vector2(760, 580), Vector2(980, 440), Vector2(1280, 600)]), Color("2d2a4a"))
-	# tanah
-	draw_rect(Rect2(0, 600, 1280, 120), Color("3d2c2e"))
-	draw_rect(Rect2(0, 600, 1280, 8), Color("6b4f4f"))
+	if map_tex != null:
+		# gambar peta menutupi layar 1280x720 (dipotong sedikit di kiri-kanan)
+		var h := 720.0
+		var w := map_tex.get_size().x * h / map_tex.get_size().y
+		draw_texture_rect(map_tex, Rect2((1280.0 - w) * 0.5, 0, w, h), false)
+	else:
+		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))

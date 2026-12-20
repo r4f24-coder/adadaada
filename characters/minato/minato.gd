@@ -245,7 +245,7 @@ func ult_update(t: float, _delta: float) -> bool:
 				var from: Vector2 = f.position
 				var ang: float = [PI, 0.0, -PI / 2.0, PI * 0.75, PI * 0.25, -PI * 0.25, -PI * 0.75, PI / 2.0][i % 8]
 				var pos := Vector2(_anchor.x, _anchor.y) + Vector2(cos(ang), sin(ang)) * 120.0
-				pos.y = minf(pos.y, f.GROUND_Y)
+				pos.y = minf(pos.y, f.ground_y)
 				pos.x = clampf(pos.x, 50.0, 1230.0)
 				f.teleport_to(pos, int(1.0 if _anchor.x >= pos.x else -1.0))
 				if _dim != null:
@@ -263,7 +263,7 @@ func ult_update(t: float, _delta: float) -> bool:
 		_stage = 3
 		var e3 = _live_victim()
 		if e3 != null:
-			e3.position = Vector2(_anchor.x, f.GROUND_Y)
+			e3.position = Vector2(_anchor.x, f.ground_y)
 			e3.release_grab()
 			f.holding = false
 			var side3 := 1.0 if e3.position.x >= f.position.x else -1.0
@@ -275,7 +275,7 @@ func ult_update(t: float, _delta: float) -> bool:
 		f.holding = false
 		var e5 = _live_victim()
 		if e5 != null and e5.is_grabbed():
-			e5.position.y = f.GROUND_Y
+			e5.position.y = f.ground_y
 			e5.release_grab()
 		_ult_cleanup()
 	return k >= 1.0

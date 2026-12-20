@@ -74,7 +74,7 @@ membunuh lawan dengan serangan apa pun (kombo, jurus, ultimate).
   (keyboard E/Tab, jeda 1,5 detik, hanya saat tidak memakai jurus). CPU menukar karakter yang HP-nya rendah.
 - Tiap anggota menyimpan HP sendiri; energi dipakai bersama. Bila waktu habis, pemenang ditentukan
   dari sisa kesehatan seluruh tim. Ikon tim (kotak warna) tampil di bawah nama; bingkai putih = aktif, X = gugur.
-- Survival: pemain memakai tim yang sama, musuh tetap petarung tunggal.
+- Lindungi Tower: pemain memakai tim yang sama, musuh tetap petarung tunggal.
 
 ## Contoh karakter kedua: Minato
 `characters/minato/` memakai mesin yang sama dengan jurus berbeda: teleportasi (`f.teleport_to`),

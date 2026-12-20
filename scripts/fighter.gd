@@ -55,6 +55,7 @@ var target = null
 var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
+var ai_retarget := 0.0
 var ai_mult := 1.0  # skala agresivitas CPU (0.5 mudah, 1.8 sulit)
 
 var skin = null       # node skin_sprite.gd bila memakai sprite atlas
@@ -70,6 +71,10 @@ var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
 var pending_swap := false  # karakter aktif gugur, anggota tim berikutnya akan masuk
 var swap_cd := 0.0
+var ground_y := 600.0     # tinggi lantai lane saat ini (mode tower: bisa naik/turun)
+var lane_min := 600.0     # batas lane atas (sama dengan lane_max = tidak ada gerak vertikal)
+var lane_max := 600.0
+var objective = null      # target utama CPU (mis. tower); null = kejar petarung lawan
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
 
@@ -91,7 +96,7 @@ func is_grabbed() -> bool:
 
 
 func on_ground() -> bool:
-	return position.y >= GROUND_Y - 1.0
+	return position.y >= ground_y - 1.0
 
 
 ## Baca angka dari blok "stats" JSON karakter (dipakai oleh skrip jurus).
@@ -149,7 +154,7 @@ func _skin_anim() -> Array:
 
 
 func _reset_intent() -> void:
-	intent = {"move": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "skill3": false, "ult": false, "swap": false}
+	intent = {"move": 0.0, "move_y": 0.0, "face": 0, "attack": false, "skill1": false, "skill2": false, "skill3": false, "ult": false, "swap": false}
 
 
 func _set_state(s: int) -> void:
@@ -185,11 +190,13 @@ func _physics_process(delta: float) -> void:
 	if not on_ground() or velocity.y < 0.0:
 		velocity.y += GRAVITY * delta
 	position += velocity * delta
-	if position.y >= GROUND_Y:
-		position.y = GROUND_Y
+	if position.y >= ground_y:
+		position.y = ground_y
 		if velocity.y > 0.0:
 			velocity.y = 0.0
 	position.x = clampf(position.x, 40.0, 1240.0)
+	if lane_max > lane_min:
+		z_index = clampi(int((ground_y - 400.0) / 12.0), 1, 19)  # makin ke bawah makin depan
 	if skin != null:
 		var a := _skin_anim()
 		skin.pose(a[0], a[1], a[2], facing, invuln > 0.0 and int(anim_t * 20.0) % 2 == 0)
@@ -202,6 +209,7 @@ func _physics_process(delta: float) -> void:
 
 func _gather_player_input() -> void:
 	intent.move = Input.get_axis("left", "right")
+	intent.move_y = Input.get_axis("up", "down")
 	intent.attack = Input.is_action_just_pressed("attack")
 	intent.skill1 = Input.is_action_just_pressed("skill1")
 	intent.skill2 = Input.is_action_just_pressed("skill2")
@@ -223,18 +231,32 @@ func _can_ult() -> bool:
 
 
 func _gather_ai(delta: float) -> void:
-	if target == null or not is_instance_valid(target) or target.is_dead():
+	# Pilih sasaran: petarung lawan terdekat yang cukup dekat, kalau tidak ada dan ada objective -> objective
+	if target == null or not is_instance_valid(target) or target.is_dead() or (objective != null and ai_retarget <= 0.0):
 		target = null
+		ai_retarget = 0.5
+		var best := 1.0e9
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if f.team != team and not f.is_dead():
-				target = f
-				break
+				var d: float = absf(f.position.x - position.x) + absf(f.ground_y - ground_y)
+				if objective == null:
+					target = f
+					break
+				if d < best and d < 320.0:
+					best = d
+					target = f
+		if target == null and objective != null and is_instance_valid(objective) and not objective.is_dead():
+			target = objective
 		if target == null:
 			return
+	ai_retarget = maxf(0.0, ai_retarget - delta)
 
+	var on_tower: bool = target.is_in_group("towers")
+	var tx: float = target.edge_x(position.x) if on_tower else target.position.x
+	var ty: float = target.ground_y
 	ai_atk_cd = maxf(0.0, ai_atk_cd - delta)
 	ai_t -= delta
-	var dx: float = target.position.x - position.x
+	var dx: float = tx - position.x
 	var dist := absf(dx)
 	var dir := 1.0 if dx > 0.0 else -1.0
 
@@ -242,14 +264,23 @@ func _gather_ai(delta: float) -> void:
 		ai_t = randf_range(0.25, 0.6)
 		if dist > 80.0:
 			ai_dir = dir
-		elif dist < 35.0:
+		elif dist < 35.0 and not on_tower:
 			ai_dir = -dir if randf() < 0.5 else 0.0
 		else:
 			ai_dir = 0.0
 
 	intent.move = ai_dir
+	if lane_max > lane_min:
+		var dy: float = ty - ground_y
+		intent.move_y = 0.0 if absf(dy) < 18.0 else (1.0 if dy > 0.0 else -1.0)
 	if ai_dir == 0.0:
 		intent.face = int(dir)
+
+	if on_tower:
+		if dist <= 90.0 and ai_atk_cd <= 0.0 and absf(ty - ground_y) < 60.0 and randf() < 0.12 * ai_mult:
+			intent.attack = true
+			ai_atk_cd = randf_range(0.5, 1.0)
+		return
 
 	if dist <= 90.0 and ai_atk_cd <= 0.0 and randf() < 0.08 * ai_mult:
 		intent.attack = true
@@ -281,7 +312,13 @@ func _update_state(delta: float) -> void:
 				facing = 1 if m > 0.0 else -1
 			elif intent.face != 0:
 				facing = intent.face
-			var ns := S.WALK if (m != 0.0 and on_ground()) else S.IDLE
+			var my: float = 0.0 if root_t > 0.0 else float(intent.move_y)
+			if my != 0.0 and lane_max > lane_min:
+				var was_ground := on_ground()
+				ground_y = clampf(ground_y + my * speed * 0.6 * delta, lane_min, lane_max)
+				if was_ground:
+					position.y = ground_y
+			var ns := S.WALK if ((m != 0.0 or (my != 0.0 and lane_max > lane_min)) and on_ground()) else S.IDLE
 			if ns != state:
 				state = ns
 			if intent.swap and swap_cd <= 0.0 and _next_alive() >= 0:
@@ -402,6 +439,14 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
 			f.take_hit(dmg * dmg_mult, facing, knockdown, self)
 			energy = minf(max_energy, energy + 4.0)
 			victims.append(f)
+	if team != 0:
+		for t in get_tree().get_nodes_in_group("towers"):
+			if t.is_dead():
+				continue
+			var tdx: float = (t.edge_x(position.x) - position.x) * facing
+			if tdx > -15.0 and tdx < reach and absf(t.ground_y - ground_y) < 90.0:
+				t.take_damage(dmg * dmg_mult)
+				energy = minf(max_energy, energy + 2.0)
 	return victims
 
 
@@ -427,7 +472,7 @@ func launch(vel: Vector2) -> void:
 
 ## Pindah seketika ke `pos` (teleportasi). face_dir 1/-1 mengubah arah hadap, 0 = tetap.
 func teleport_to(pos: Vector2, face_dir: int = 0) -> void:
-	position = Vector2(clampf(pos.x, 40.0, 1240.0), minf(pos.y, GROUND_Y))
+	position = Vector2(clampf(pos.x, 40.0, 1240.0), minf(pos.y, ground_y))
 	velocity = Vector2.ZERO
 	if face_dir != 0:
 		facing = face_dir

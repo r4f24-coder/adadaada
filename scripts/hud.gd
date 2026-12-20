@@ -8,6 +8,11 @@ var buttons := {}
 var fingers := {}
 var pressed := {}
 var show_touch := true
+var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
+var stick_idx := -1
+var stick_vec := Vector2.ZERO
+const STICK_C := Vector2(180, 590)
+const STICK_R := 100.0
 
 
 func _ready() -> void:
@@ -26,6 +31,35 @@ func _ready() -> void:
 		"ult": [Vector2(815, 625), 58.0, "ULT"],
 		"swap": [Vector2(815, 500), 46.0, "GANTI"],
 	}
+	stick_on = main != null and "tower" in main
+	if stick_on:
+		buttons.erase("left")
+		buttons.erase("right")
+
+
+func _exit_tree() -> void:
+	for a in ["left", "right", "up", "down"]:
+		Input.action_release(a)
+	for a in pressed:
+		Input.action_release(a)
+
+
+func _stick_update(pos: Vector2) -> void:
+	var v := (pos - STICK_C) / STICK_R
+	if v.length() > 1.0:
+		v = v.normalized()
+	stick_vec = v
+	_stick_apply()
+
+
+func _stick_apply() -> void:
+	var dirs := {"left": maxf(-stick_vec.x, 0.0), "right": maxf(stick_vec.x, 0.0), "up": maxf(-stick_vec.y, 0.0), "down": maxf(stick_vec.y, 0.0)}
+	for a in dirs:
+		var st: float = dirs[a]
+		if st > 0.25:
+			Input.action_press(a, st)
+		else:
+			Input.action_release(a)
 
 
 func _process(_delta: float) -> void:
@@ -46,7 +80,7 @@ func _hit(pos: Vector2) -> String:
 	return best
 
 
-## Pemain yang dikendalikan (mode Survival: player, mode 1 vs 1: p1).
+## Pemain yang dikendalikan (mode Tower: player, mode 1 vs 1: p1).
 func _me():
 	if "player" in main:
 		return main.player
@@ -149,6 +183,20 @@ func _release(idx: int) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if stick_on:
+		if e is InputEventScreenTouch:
+			if e.pressed and stick_idx < 0 and e.position.x < 520.0 and e.position.y > 300.0:
+				stick_idx = e.index
+				_stick_update(e.position)
+				return
+			if not e.pressed and e.index == stick_idx:
+				stick_idx = -1
+				stick_vec = Vector2.ZERO
+				_stick_apply()
+				return
+		elif e is InputEventScreenDrag and e.index == stick_idx:
+			_stick_update(e.position)
+			return
 	if e is InputEventScreenTouch:
 		if e.pressed:
 			var a := _hit(e.position)
@@ -186,10 +234,21 @@ func _draw() -> void:
 
 	if show_touch:
 		_draw_buttons()
+		if stick_on:
+			draw_circle(STICK_C, STICK_R, Color(0, 0, 0, 0.28))
+			draw_arc(STICK_C, STICK_R, 0.0, TAU, 48, Color(1, 1, 1, 0.55), 3.0)
+			draw_circle(STICK_C + stick_vec * STICK_R * 0.7, 42.0, Color(1, 1, 1, 0.45 if stick_idx >= 0 else 0.25))
+
+	if "tower" in main and main.tower != null:
+		var t = main.tower
+		var frac := clampf(t.hp / t.max_hp, 0.0, 1.0)
+		draw_rect(Rect2(448, 14, 384, 30), Color(0, 0, 0, 0.65))
+		draw_rect(Rect2(452, 18, 376.0 * frac, 22), Color("f2a33a") if frac > 0.3 else Color("e63946"))
+		draw_string(font, Vector2(448, 66), "TOWER  %d / %d" % [int(t.hp), int(t.max_hp)], HORIZONTAL_ALIGNMENT_CENTER, 384, 20)
 
 	if main.game_over:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.6))
-		draw_string(font, Vector2(0, 340), "GAME OVER", HORIZONTAL_ALIGNMENT_CENTER, 1280, 64)
+		draw_string(font, Vector2(0, 340), main.over_msg if "over_msg" in main and main.over_msg != "" else "GAME OVER", HORIZONTAL_ALIGNMENT_CENTER, 1280, 64)
 		draw_string(font, Vector2(0, 400), "Skor %d  |  Wave %d" % [main.score, main.wave], HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
 		draw_string(font, Vector2(0, 450), "Sentuh layar / tekan tombol apa saja untuk main lagi", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22)
 	elif main.banner_t > 0.0:

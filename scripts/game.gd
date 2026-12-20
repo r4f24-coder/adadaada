@@ -119,6 +119,8 @@ static func setup_input() -> void:
 	var map := {
 		"left": [KEY_A, KEY_LEFT],
 		"right": [KEY_D, KEY_RIGHT],
+		"up": [KEY_W, KEY_UP],
+		"down": [KEY_S, KEY_DOWN],
 		"attack": [KEY_J, KEY_Z],
 		"skill1": [KEY_K, KEY_X],
 		"skill2": [KEY_L, KEY_C],
