@@ -134,6 +134,7 @@ static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
 static var kills := 0
 static var xp := 0              # XP total pemain mode survival (100 XP = 1 level)
 static var char_id := ""        # karakter yang dipilih pemain di mode survival
+static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
 static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
 
 const XP_PER_LEVEL := 100

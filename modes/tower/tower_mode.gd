@@ -57,6 +57,7 @@ func _ready() -> void:
 	var ci := Game.char_index_by_id(Game.char_id)
 	player.set_team([maxi(ci, 0)])
 	_base_hp = player.max_hp
+	player.auto_attack = Game.auto_attack
 	_apply_level(true)
 
 	var layer := CanvasLayer.new()
@@ -181,6 +182,12 @@ func _apply_level(first: bool) -> void:
 		Game.save_profile()
 	else:
 		player.hp = player.max_hp * ratio
+
+
+func toggle_auto() -> void:
+	Game.auto_attack = not Game.auto_attack
+	if player != null and is_instance_valid(player):
+		player.auto_attack = Game.auto_attack
 
 
 func nick_label() -> String:

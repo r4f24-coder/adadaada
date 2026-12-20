@@ -74,6 +74,7 @@ var swap_cd := 0.0
 var ground_y := 600.0     # tinggi lantai lane saat ini (mode tower: bisa naik/turun)
 var lane_min := 600.0     # batas lane atas (sama dengan lane_max = tidak ada gerak vertikal)
 var lane_max := 600.0
+var auto_attack := false  # serang otomatis bila ada musuh dekat (mode survival)
 var objective = null      # target utama CPU (mis. tower); null = kejar petarung lawan
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
@@ -216,6 +217,19 @@ func _gather_player_input() -> void:
 	intent.skill3 = Input.is_action_just_pressed("skill3")
 	intent.swap = Input.is_action_just_pressed("swap")
 	intent.ult = Input.is_action_just_pressed("ult")
+	if auto_attack and state != S.DEAD and root_t <= 0.0:
+		var near = null
+		var best := 1.0e9
+		for f in get_tree().get_nodes_in_group("fighters"):
+			if f.team != team and not f.is_dead():
+				var d := absf(f.position.x - position.x)
+				if d < best and absf(f.ground_y - ground_y) < 60.0:
+					best = d
+					near = f
+		if near != null and best <= 100.0:
+			intent.attack = true
+			if intent.move == 0.0:
+				intent.face = 1 if near.position.x > position.x else -1
 
 
 func _in_range(d: float, r: Vector2) -> bool:

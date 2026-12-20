@@ -15,6 +15,7 @@ var stick_vec := Vector2.ZERO
 const STICK_C := Vector2(180, 590)
 const STICK_R := 100.0
 const PAUSE_C := Vector2(1236, 40)
+const AUTO_C := Vector2(1236, 110)
 const RESUME_RECT := Rect2(490, 290, 300, 70)
 const EXIT_RECT := Rect2(490, 385, 300, 70)
 
@@ -195,6 +196,9 @@ func _pause_tap(pos: Vector2) -> bool:
 		elif EXIT_RECT.has_point(pos):
 			main.exit_to_menu()
 		return true
+	if not main.game_over and main.has_method("toggle_auto") and pos.distance_to(AUTO_C) <= 36.0:
+		main.toggle_auto()
+		return true
 	if not main.game_over and pos.distance_to(PAUSE_C) <= 40.0:
 		_release_stick()
 		main.set_pause(true)
@@ -278,6 +282,10 @@ func _draw() -> void:
 		draw_arc(PAUSE_C, 26.0, 0.0, TAU, 24, Color(1, 1, 1, 0.8), 3.0)
 		draw_rect(Rect2(PAUSE_C.x - 9, PAUSE_C.y - 10, 6, 20), Color.WHITE)
 		draw_rect(Rect2(PAUSE_C.x + 3, PAUSE_C.y - 10, 6, 20), Color.WHITE)
+		var au: bool = Game.auto_attack
+		draw_circle(AUTO_C, 30.0, Color(0.2, 0.7, 0.3, 0.55) if au else Color(0, 0, 0, 0.45))
+		draw_arc(AUTO_C, 30.0, 0.0, TAU, 24, Color(1, 1, 1, 0.8 if au else 0.4), 3.0)
+		draw_string(font, Vector2(AUTO_C.x - 30, AUTO_C.y + 6), "AUTO", HORIZONTAL_ALIGNMENT_CENTER, 60, 17, Color(1, 1, 1, 1.0 if au else 0.5))
 	else:
 		draw_string(font, Vector2(1060, 40), "WAVE %d" % main.wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
 		draw_string(font, Vector2(1060, 72), "SKOR %d" % main.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
