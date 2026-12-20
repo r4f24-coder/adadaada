@@ -19,7 +19,7 @@ const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
-const DROP_BOSS := {"shadow": 100.0, "jounin": 5.1, "kage": 0.6}
+const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
 
 var player = null
 var wave := 0
