@@ -163,7 +163,17 @@ static func _safe(n: String) -> String:
 	return out
 
 
+## Folder savedata tiap pemain: user://players/<nickname>/
+static func profile_dir(n: String) -> String:
+	return "%s/%s" % [PLAYER_DIR, _safe(n)]
+
+
 static func profile_path(n: String) -> String:
+	return "%s/save.json" % profile_dir(n)
+
+
+## Lokasi lama (versi sebelumnya): user://players/<nickname>.json
+static func _old_path(n: String) -> String:
 	return "%s/%s.json" % [PLAYER_DIR, _safe(n)]
 
 
@@ -175,8 +185,12 @@ static func last_nick() -> String:
 
 ## Baca profil tersimpan (koin) tanpa masuk. Kosong bila belum ada.
 static func peek_profile(n: String) -> Dictionary:
+	if _safe(n) == "":
+		return {}
 	var path := profile_path(n)
-	if _safe(n) != "" and FileAccess.file_exists(path):
+	if not FileAccess.file_exists(path):
+		path = _old_path(n)  # data dari versi lama tetap terbaca
+	if FileAccess.file_exists(path):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if typeof(d) == TYPE_DICTIONARY:
 			return d
@@ -201,7 +215,7 @@ static func login(n: String) -> void:
 static func save_profile() -> void:
 	if _safe(nick) == "":
 		return
-	DirAccess.make_dir_recursive_absolute(PLAYER_DIR)
+	DirAccess.make_dir_recursive_absolute(profile_dir(nick))
 	var f := FileAccess.open(profile_path(nick), FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id}))

@@ -14,7 +14,7 @@ Taruh gambar baru mode ini di `images/`.
 - Peluang drop ada di konstanta `DROP_MONSTER` dan `DROP_BOSS` di `tower_mode.gd`.
 
 ## Mode MMO (tanpa wave)
-- `nickname.tscn`: layar nickname sebelum masuk. Data tiap nickname ada di `user://players/<nickname>.json` (koin, kill).
+- `nickname.tscn`: layar nickname sebelum masuk. Data tiap nickname ada di `user://players/<nickname>/save.json` (koin, kill, level/XP, karakter).
 - Musuh muncul terus di lapangan (maks. 7 monster). Tombol II / Esc = menu jeda (Lanjut, Simpan & Keluar).
 - Auto-save tiap 10 detik, tiap ambil koin, saat jeda, saat gugur, dan saat aplikasi ditutup.
 
