@@ -19,7 +19,9 @@ const STICK_R := 100.0
 const PAUSE_C := Vector2(1236, 40)
 const AUTO_C := Vector2(1236, 110)
 const RESUME_RECT := Rect2(490, 290, 300, 70)
-const EXIT_RECT := Rect2(490, 385, 300, 70)
+const COPY_RECT := Rect2(490, 385, 300, 70)
+const EXIT_RECT := Rect2(490, 480, 300, 70)
+var copy_msg_t := 0.0
 
 
 func _ready() -> void:
@@ -69,7 +71,8 @@ func _stick_apply() -> void:
 			Input.action_release(a)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	copy_msg_t = maxf(0.0, copy_msg_t - delta)
 	queue_redraw()
 
 
@@ -207,6 +210,9 @@ func _pause_tap(pos: Vector2) -> bool:
 	if main.paused_menu:
 		if RESUME_RECT.has_point(pos):
 			main.set_pause(false)
+		elif COPY_RECT.has_point(pos):
+			DisplayServer.clipboard_set(Game.export_code())
+			copy_msg_t = 3.0
 		elif EXIT_RECT.has_point(pos):
 			main.exit_to_menu()
 		return true
@@ -322,12 +328,12 @@ func _draw() -> void:
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
 		draw_string(font, Vector2(0, 250), "JEDA", HORIZONTAL_ALIGNMENT_CENTER, 1280, 52)
-		for pair in [[RESUME_RECT, "LANJUT"], [EXIT_RECT, "SIMPAN & KELUAR"]]:
+		for pair in [[RESUME_RECT, "LANJUT"], [COPY_RECT, "SALIN KODE SAVE"], [EXIT_RECT, "SIMPAN & KELUAR"]]:
 			var r: Rect2 = pair[0]
 			draw_rect(r, Color(0.15, 0.15, 0.2, 0.95))
 			draw_rect(r, Color(1, 1, 1, 0.8), false, 3.0)
 			draw_string(font, Vector2(r.position.x, r.position.y + 46), pair[1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28)
-		draw_string(font, Vector2(0, 500), "Data & koin sudah tersimpan otomatis", HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color(1, 1, 1, 0.7))
+		draw_string(font, Vector2(0, 590), "Kode save disalin! Simpan di catatan / chat." if copy_msg_t > 0.0 else "Data & koin sudah tersimpan otomatis", HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color("7bd88f") if copy_msg_t > 0.0 else Color(1, 1, 1, 0.7))
 	elif main.game_over:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.6))
 		draw_string(font, Vector2(0, 340), main.over_msg if "over_msg" in main and main.over_msg != "" else "GAME OVER", HORIZONTAL_ALIGNMENT_CENTER, 1280, 64)

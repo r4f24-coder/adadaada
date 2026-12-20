@@ -238,13 +238,66 @@ static func login(n: String) -> void:
 	save_profile()
 
 
-static func save_profile() -> void:
-	if _safe(nick) == "":
+static func _profile_dict() -> Dictionary:
+	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id}
+
+
+static func _write_profile(n: String, d: Dictionary) -> void:
+	if _safe(n) == "":
 		return
-	DirAccess.make_dir_recursive_absolute(profile_dir(nick))
-	var f := FileAccess.open(profile_path(nick), FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(profile_dir(n))
+	var f := FileAccess.open(profile_path(n), FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id}))
+		f.store_string(JSON.stringify(d))
+
+
+static func save_profile() -> void:
+	_write_profile(nick, _profile_dict())
+
+
+# ---------------------------------------------------------------- kode save (cadangan manual)
+
+## Ubah data profil jadi satu teks: "SB1-<base64>-<cek>". Bisa disalin dan dipulihkan di HP mana pun.
+static func make_code(d: Dictionary) -> String:
+	var clean := {
+		"nickname": str(d.get("nickname", "")),
+		"shadow": int(d.get("shadow", 0)), "jounin": int(d.get("jounin", 0)), "kage": int(d.get("kage", 0)),
+		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
+	}
+	var json: String = JSON.stringify(clean)
+	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
+
+
+## Kode save profil yang sedang dimainkan.
+static func export_code() -> String:
+	return make_code(_profile_dict())
+
+
+## Baca kode save. Mengembalikan {} bila kode salah/rusak (salah ketik, terpotong).
+static func decode_code(code: String) -> Dictionary:
+	var t: String = code.strip_edges().replace("\n", "").replace("\r", "").replace(" ", "")
+	var parts: PackedStringArray = t.split("-")
+	if parts.size() != 3 or parts[0] != "SB1":
+		return {}
+	var json: String = Marshalls.base64_to_utf8(parts[1])
+	if json == "" or json.sha256_text().substr(0, 6) != parts[2]:
+		return {}
+	var d = JSON.parse_string(json)
+	if typeof(d) != TYPE_DICTIONARY:
+		return {}
+	var n: String = str(d.get("nickname", "")).strip_edges().substr(0, 16)
+	if _safe(n) == "":
+		return {}
+	return {
+		"nickname": n,
+		"shadow": maxi(0, int(d.get("shadow", 0))), "jounin": maxi(0, int(d.get("jounin", 0))), "kage": maxi(0, int(d.get("kage", 0))),
+		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
+	}
+
+
+## Tulis data dari kode ke profil nickname-nya (menimpa data lokal nickname itu).
+static func import_profile(d: Dictionary) -> void:
+	_write_profile(str(d.get("nickname", "")), d)
 
 
 static func wallet() -> Dictionary:

@@ -39,3 +39,8 @@ Taruh gambar baru mode ini di `images/`.
 ## Tabel XP per level
 Naik dari level n ke n+1 butuh: 0->1 100, 1->2 100, 2->3 200, 3->4 300, ... 9->10 900, 10->11 1000, lalu tetap 1000 XP.
 Total XP sampai level 10 = 4600. Fungsinya ada di `scripts/game.gd` (`xp_needed`, `level_of`).
+
+## Kode save (cadangan manual)
+Layar nickname: **SALIN KODE SAVE** menyalin profil nickname yang diketik; **MASUKKAN KODE SAVE** memulihkannya
+(juga setelah hapus data / ganti HP). Menu jeda punya tombol salin juga. Format: `SB1-<base64 json>-<cek 6 hex>`.
+Bukan anti-curang (kode bisa diedit); ini hanya cadangan.

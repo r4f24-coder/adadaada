@@ -6,6 +6,11 @@ const Game = preload("res://scripts/game.gd")
 var edit: LineEdit
 var info: Label
 var start_btn: Button
+var note: Label
+var popup: Control
+var code_edit: TextEdit
+var popup_msg: Label
+var pending_overwrite := false
 
 
 func _ready() -> void:
@@ -44,6 +49,28 @@ func _ready() -> void:
 	start_btn.add_theme_font_size_override("font_size", 32)
 	start_btn.pressed.connect(_start)
 	add_child(start_btn)
+
+	var copy_btn := Button.new()
+	copy_btn.text = "SALIN KODE SAVE"
+	copy_btn.position = Vector2(290, 610)
+	copy_btn.size = Vector2(320, 64)
+	copy_btn.add_theme_font_size_override("font_size", 22)
+	copy_btn.pressed.connect(_copy_code)
+	add_child(copy_btn)
+	var paste_btn := Button.new()
+	paste_btn.text = "MASUKKAN KODE SAVE"
+	paste_btn.position = Vector2(670, 610)
+	paste_btn.size = Vector2(320, 64)
+	paste_btn.add_theme_font_size_override("font_size", 22)
+	paste_btn.pressed.connect(_open_popup)
+	add_child(paste_btn)
+	note = Label.new()
+	note.position = Vector2(0, 580)
+	note.size = Vector2(1280, 28)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_font_size_override("font_size", 18)
+	note.add_theme_color_override("font_color", Color("7bd88f"))
+	add_child(note)
 
 	var back := Button.new()
 	back.text = "KEMBALI"
@@ -93,3 +120,93 @@ func _start() -> void:
 
 func _back() -> void:
 	get_tree().change_scene_to_file("res://mode_select.tscn")
+
+
+# ---------------------------------------------------------------- kode save
+
+func _copy_code() -> void:
+	var d: Dictionary = Game.peek_profile(edit.text)
+	if d.is_empty():
+		note.text = "Belum ada data untuk nickname ini"
+		return
+	d["nickname"] = edit.text.strip_edges()
+	DisplayServer.clipboard_set(Game.make_code(d))
+	note.text = "Kode save disalin. Simpan di catatan / chat."
+
+
+func _open_popup() -> void:
+	if popup != null:
+		return
+	pending_overwrite = false
+	popup = Control.new()
+	popup.size = Vector2(1280, 720)
+	add_child(popup)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.8)
+	dim.size = Vector2(1280, 720)
+	popup.add_child(dim)
+	var t := Label.new()
+	t.text = "Tempel kode save di bawah"
+	t.position = Vector2(0, 90)
+	t.size = Vector2(1280, 40)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 30)
+	popup.add_child(t)
+	code_edit = TextEdit.new()
+	code_edit.position = Vector2(240, 150)
+	code_edit.size = Vector2(800, 220)
+	code_edit.placeholder_text = "SB1-..."
+	code_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	code_edit.add_theme_font_size_override("font_size", 20)
+	popup.add_child(code_edit)
+	popup_msg = Label.new()
+	popup_msg.position = Vector2(140, 385)
+	popup_msg.size = Vector2(1000, 60)
+	popup_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	popup_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	popup_msg.add_theme_font_size_override("font_size", 22)
+	popup_msg.add_theme_color_override("font_color", Color("ffd166"))
+	popup.add_child(popup_msg)
+	_popup_button("TEMPEL", Vector2(240, 470), _paste_clip)
+	_popup_button("PULIHKAN", Vector2(500, 470), _restore)
+	_popup_button("BATAL", Vector2(760, 470), _close_popup)
+
+
+func _popup_button(text: String, pos: Vector2, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.size = Vector2(280, 70)
+	b.add_theme_font_size_override("font_size", 26)
+	b.pressed.connect(cb)
+	popup.add_child(b)
+
+
+func _paste_clip() -> void:
+	code_edit.text = DisplayServer.clipboard_get()
+	pending_overwrite = false
+	popup_msg.text = "Kode ditempel. Tekan PULIHKAN."
+
+
+func _restore() -> void:
+	var d: Dictionary = Game.decode_code(code_edit.text)
+	if d.is_empty():
+		popup_msg.text = "Kode tidak valid (salah ketik atau terpotong). Salin ulang kodenya."
+		pending_overwrite = false
+		return
+	var local: Dictionary = Game.peek_profile(str(d.nickname))
+	if not local.is_empty() and int(local.get("xp", 0)) > int(d.xp) and not pending_overwrite:
+		pending_overwrite = true
+		popup_msg.text = "Data di HP ini lebih baru (LV %d). Tekan PULIHKAN lagi untuk menimpa." % Game.level_of(int(local.get("xp", 0)))
+		return
+	Game.import_profile(d)
+	edit.text = str(d.nickname)
+	_on_changed(edit.text)
+	_close_popup()
+	note.text = "Data %s dipulihkan (LV %d). Tekan MASUK." % [d.nickname, Game.level_of(int(d.xp))]
+
+
+func _close_popup() -> void:
+	if popup != null:
+		popup.queue_free()
+		popup = null
