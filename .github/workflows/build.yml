@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
   GODOT_VERSION: 4.2.2
 
@@ -47,12 +50,29 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
 
+      - name: Tulis nomor build
+        shell: bash
+        run: |
+          echo '{"build": ${{ github.run_number }}}' > build_info.json
+
       - name: Import dan export APK
         shell: bash
         run: |
           mkdir -p build
           godot --headless --import || true
           godot --headless --verbose --export-debug "Android" build/ShadowBrawl.apk 2>&1 | tee export.log
+
+      - name: Buat paket pembaruan (.pck) dan terbitkan ke Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          godot --headless --export-pack "Android" build/update.pck
+          SHA=$(sha256sum build/update.pck | cut -d' ' -f1)
+          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\"}" > build/build_info_remote.json
+          cat build/build_info_remote.json
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Pembaruan terbaru" --notes "Paket pembaruan otomatis untuk game (jangan dihapus)."
+          gh release upload latest build/update.pck build/build_info_remote.json --clobber
 
       - name: Tampilkan penyebab error ekspor
         if: failure()

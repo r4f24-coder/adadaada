@@ -3,6 +3,9 @@ extends Control
 
 
 func _ready() -> void:
+	# sampai di menu = boot berhasil (hapus penanda mode aman pembaruan)
+	if FileAccess.file_exists("user://boot_pending"):
+		DirAccess.remove_absolute("user://boot_pending")
 	size = Vector2(1280, 720)
 	var bg := ColorRect.new()
 	bg.color = Color("14182b")
