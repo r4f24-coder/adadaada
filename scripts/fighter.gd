@@ -391,6 +391,26 @@ func _gather_ai(delta: float) -> void:
 			ai_atk_cd = randf_range(0.5, 1.0)
 		return
 
+	if is_player:
+		# AUTO pemain: agresif. Skill dipakai begitu siap, selain itu memukul TERUS tanpa jeda
+		# (tombol serang ditekan tiap frame, jadi kombo 3 pukulan nyambung).
+		if _can_skill(1) and _in_range(dist, moveset.skill_ai_range(1)) and randf() < 0.06:
+			intent.face = int(dir)
+			intent.skill1 = true
+		elif _can_skill(2) and _in_range(dist, moveset.skill_ai_range(2)) and randf() < 0.05:
+			intent.face = int(dir)
+			intent.skill2 = true
+		elif _can_skill(3) and _in_range(dist, moveset.skill_ai_range(3)) and randf() < 0.05:
+			intent.face = int(dir)
+			intent.skill3 = true
+		elif _can_ult() and _in_range(dist, moveset.ult_ai_range()) and randf() < 0.04:
+			intent.face = int(dir)
+			intent.ult = true
+		elif dist <= 110.0 and absf(ty - ground_y) < 55.0:
+			intent.attack = true
+			intent.face = int(dir)
+		return
+
 	if dist <= 90.0 and ai_atk_cd <= 0.0 and randf() < 0.08 * ai_mult:
 		intent.attack = true
 		ai_atk_cd = randf_range(0.5, 1.2)
