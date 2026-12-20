@@ -204,9 +204,6 @@ func ult_update(t: float, delta: float) -> bool:
 						ev._drain(9999.0 if _ticks_left == 0 else _per_hit * f.dmg_mult)
 				if _ticks_left == 0:
 					_stage = 3
-					var dp: Vector2 = _victim.position
-					fx_play_tex(dp + Vector2(0, -100), fx_seq("Hashirama_Fx_Buddha_Ultimate_End_", 4, 12), {"fps": 14.0, "scale": 3.0})
-					fx_play_tex(dp + Vector2(0, -110), fx_seq("Hashirama_Fx_MiniUltimate_Slam_", 11, 16), {"fps": 18.0, "scale": 4.0})
 	if k >= 1.0:
 		if _victim != null and is_instance_valid(_victim) and not _victim.is_dead() and _victim.is_grabbed():
 			_victim._drain(9999.0)

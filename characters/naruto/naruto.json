@@ -1,0 +1,95 @@
+{
+  "name": "NARUTO",
+  "desc": "Pukulan angin dan bayangan",
+  "color": "#f28c28",
+  "accent": "#3b6ea5",
+  "sheets": [
+    {
+      "plist": "res://characters/naruto/Naruto.plist"
+    }
+  ],
+  "stats": {
+    "hp": 420,
+    "speed": 230,
+    "nattack_damage": 20,
+    "skill1_cost": 25,
+    "skill1_duration": 0.9,
+    "skill1_damage": 55,
+    "skill1_aoe": 220,
+    "skill1_dash": 900,
+    "skill2_cost": 40,
+    "skill2_duration": 1.9,
+    "skill2_damage": 22,
+    "skill2_hits": 4,
+    "skill2_aoe": 260,
+    "skill3_cost": 50,
+    "skill3_duration": 1.5,
+    "skill3_damage": 85,
+    "skill3_aoe": 300,
+    "skill3_range": 650,
+    "ultimate_cost": 100,
+    "ultimate_duration": 3.0,
+    "ultimate_damage": 140,
+    "ultimate_aoe": 420,
+    "ultimate_range": 700,
+    "fx_plist": "res://characters/naruto/Naruto_Skill.plist"
+  },
+  "scale": 2.0,
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "animations": {
+    "idle": {
+      "prefix": "Naruto_Idle_",
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "prefix": "Naruto_Walk_",
+      "fps": 12,
+      "loop": true
+    },
+    "attack1": {
+      "prefix": "Naruto_NAttack_"
+    },
+    "skill1": {
+      "prefix": "Naruto_Skill01_"
+    },
+    "skill2": {
+      "prefix": "Naruto_Skill03_"
+    },
+    "skill3": {
+      "prefix": "Naruto_Skill04_"
+    },
+    "ultimate": {
+      "prefix": "Naruto_Skill05_"
+    },
+    "hurt": {
+      "prefix": "Naruto_Hurt_"
+    },
+    "down": {
+      "frames": [
+        "Naruto_KnockDown_01.png",
+        "Naruto_KnockDown_02.png",
+        "Naruto_KnockDown_03.png",
+        "Naruto_KnockDown_04.png",
+        "Naruto_KnockDown_05.png",
+        "Naruto_KnockDown_06.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "Naruto_KnockDown_01.png",
+        "Naruto_KnockDown_02.png",
+        "Naruto_KnockDown_03.png"
+      ]
+    }
+  }
+}

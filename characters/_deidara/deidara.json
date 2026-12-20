@@ -34,8 +34,8 @@
     "ultimate_cost": 100,
     "ultimate_duration": 2.8,
     "ultimate_range": 900,
-    "ultimate_radius": 520,
-    "ultimate_damage": 9999,
+    "ultimate_radius": 380,
+    "ultimate_damage": 110,
     "fx_plists": [
       "res://characters/_deidara/Deidara_1.plist",
       "res://characters/_deidara/Deidara_2.plist",

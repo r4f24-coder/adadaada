@@ -3,7 +3,7 @@ extends "res://scripts/moveset.gd"
 ##  S1 : tiga burung tanah liat mengejar musuh dan meledak
 ##  S2 : ranjau ledak beruntun di depan (meledak satu per satu)
 ##  S3 : naga tanah liat terbang mengejar musuh lalu meledak besar
-##  ULT: ledakan raksasa yang mematikan semua musuh di jangkauan
+##  ULT: ledakan raksasa AOE (tidak langsung mematikan)
 
 const Homing = preload("res://scripts/homing_projectile.gd")
 const PillarScript = preload("res://scripts/pillar.gd")
@@ -154,5 +154,5 @@ func ult_update(t: float, _delta: float) -> bool:
 				continue
 			var dx: float = e.position.x - _spot.x
 			if absf(dx) <= radius and absf(e.position.y - _spot.y) < 200.0:
-				e.take_hit(float(f.stat("ultimate_damage", 9999.0)), 1 if dx >= 0.0 else -1, true, f)
+				e.take_hit(float(f.stat("ultimate_damage", 110.0)) * f.dmg_mult, 1 if dx >= 0.0 else -1, true, f)
 	return k >= 1.0
