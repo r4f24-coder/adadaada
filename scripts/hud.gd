@@ -392,16 +392,21 @@ func _draw_tower_hud(p, font) -> void:
 	draw_rect(Rect2(102, 50, 216.0 * en_frac, 14), Color("5fd0ff"))
 	draw_rect(Rect2(102, 50, 216.0 * en_frac, 5), Color(1, 1, 1, 0.25))
 	draw_rect(Rect2(100, 48, 220, 18), Color(1, 1, 1, 0.5), false, 2.0)
-	# Nama (di atas XP)
-	_text(font, Vector2(100, 90), main.nick_label(), 22, Color.WHITE, 260.0)
-	# Level + XP (hijau)
+	# Level + XP (hijau), tepat di bawah chakra
 	var xp_in: int = Game.xp_in_level()
 	var xp_need: int = Game.xp_to_next()
-	_text(font, Vector2(100, 116), "LV %d" % Game.level(), 18, Color("ffd166"), 50.0)
-	draw_rect(Rect2(150, 100, 170, 18), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(152, 102, 166.0 * float(xp_in) / float(xp_need), 14), Color("43d94a"))
-	draw_rect(Rect2(150, 100, 170, 18), Color(1, 1, 1, 0.5), false, 2.0)
-	_text(font, Vector2(150, 115), "%d/%d XP" % [xp_in, xp_need], 13, Color.WHITE, 170.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(font, Vector2(100, 88), "LV %d" % Game.level(), 18, Color("ffd166"), 50.0)
+	draw_rect(Rect2(150, 72, 170, 18), Color(0, 0, 0, 0.7))
+	draw_rect(Rect2(152, 74, 166.0 * float(xp_in) / float(xp_need), 14), Color("43d94a"))
+	draw_rect(Rect2(150, 72, 170, 18), Color(1, 1, 1, 0.5), false, 2.0)
+	_text(font, Vector2(150, 87), "%d/%d XP" % [xp_in, xp_need], 13, Color.WHITE, 170.0, HORIZONTAL_ALIGNMENT_CENTER)
+	# Nama di bawah ikon (diperkecil otomatis bila panjang)
+	var nm: String = main.nick_label()
+	var fs := 20
+	while fs > 12 and font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 170.0:
+		fs -= 1
+	var tw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	_text(font, Vector2(maxf(52.0 - tw * 0.5, 4.0), 124.0), nm, fs, Color.WHITE)
 
 
 ## Bulatan ikon pemain. Taruh gambar di modes/tower/images/avatar_<id karakter>.png
