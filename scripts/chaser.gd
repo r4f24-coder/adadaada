@@ -20,6 +20,7 @@ var t := 0.0
 var mode := "appear"  # appear, chase, hold
 var mode_t := 0.0
 var target = null
+var fixed_target = null   # sasaran khusus (AOE: tiap monyet mengejar musuh berbeda)
 var dir := 1
 
 
@@ -85,6 +86,9 @@ func _release() -> void:
 
 
 func _acquire() -> void:
+	if fixed_target != null and is_instance_valid(fixed_target) and not fixed_target.is_dead():
+		target = fixed_target
+		return
 	if target != null and is_instance_valid(target) and not target.is_dead():
 		return
 	target = null

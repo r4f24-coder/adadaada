@@ -85,3 +85,6 @@ dengan `teleport_owner`). Taruh `Minato.plist`, `Minato.png`, `Minato_Skill.plis
 `characters/hashirama/`: tusukan jarak jauh, cengkeram + banting (`try_grab`, `f.holding`), gerbang pengikat
 (`scripts/root_summon.gd`, `musuh.root(detik)` = tidak bisa berjalan), dan pukulan maut. Taruh `Hashirama.plist`,
 `Hashirama.png`, `Hashirama_Skill.plist`, `Hashirama_Skill.png` di folder itu.
+
+## Skill AOE
+Skill karakter kini mengenai semua musuh di sekitar sasaran. Helper: `f.enemies_around(x, lane_y, radius)` dan `f.do_hit_radius(damage, radius, knockdown, vx, vy)`. Radius diatur lewat stats (`skill1_aoe`, `skill2_aoe`, `skill3_aoe`, `ultimate_aoe`, ...).

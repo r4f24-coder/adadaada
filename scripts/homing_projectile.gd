@@ -4,6 +4,7 @@ extends Node2D
 ## Tekstur diisi pemanggil (dari atlas sprite karakter), tidak ada gambar yang ditanam di sini.
 
 var team := 0
+var aoe_radius := 0.0   # > 0: ledakan, semua musuh dalam radius dari sasaran ikut terkena
 var damage := 20.0
 var textures: Array = []   # Texture2D tiap frame
 var fps := 12.0
@@ -53,7 +54,12 @@ func _process(delta: float) -> void:
 			position += vel * delta
 			if position.distance_to(aim) <= hit_radius:
 				var d := 1 if vel.x >= 0.0 else -1
-				target.take_hit(damage, d, knockdown, owner_f)
+				if aoe_radius > 0.0:
+					for e in get_tree().get_nodes_in_group("fighters"):
+						if e.team != team and not e.is_dead() and (e == target or (absf(e.position.x - target.position.x) <= aoe_radius and absf(e.ground_y - target.ground_y) <= 140.0)):
+							e.take_hit(damage, d, knockdown, owner_f)
+				else:
+					target.take_hit(damage, d, knockdown, owner_f)
 				if not hit_tex.is_empty():
 					load("res://scripts/fx.gd").play_tex(get_parent(), position, hit_tex, {"fps": hit_fx_fps, "scale": hit_fx_scale})
 				if teleport_owner and owner_f != null and is_instance_valid(owner_f) and not owner_f.is_dead():

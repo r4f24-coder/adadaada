@@ -13,6 +13,7 @@ static var _fx_path := ""
 
 var _hit_done := false
 var _target = null  # korban ultimate
+var _pulse := 0.0
 
 
 func _fx_atlas_get():
@@ -92,6 +93,7 @@ func _summon_shuriken() -> void:
 		p.sprite_scale = float(f.stat("shuriken_scale", 1.0))
 		p.spin = float(f.stat("shuriken_spin", 14.0))
 		p.speed = float(f.stat("skill1_speed", 620.0))
+		p.aoe_radius = float(f.stat("skill1_aoe", 220.0))
 		p.hover_time = float(f.stat("skill1_hover", 0.45)) + i * 0.15
 		var spread := float(i) - float(n - 1) / 2.0
 		p.position = f.position + Vector2(f.facing * 30.0 + spread * 45.0, -120.0 - absf(spread) * 10.0)
@@ -122,7 +124,23 @@ func _summon_wall() -> void:
 
 ## S3: panggil monyet yang mengejar lalu mencengkeram musuh (tanpa damage).
 func _summon_monkey() -> void:
+	# AOE: satu monyet untuk setiap musuh dalam jangkauan (maks. 4), semuanya mencengkeram
+	var foes: Array = []
+	for e in f.get_tree().get_nodes_in_group("fighters"):
+		if e.team != f.team and not e.is_dead() and absf(e.position.x - f.position.x) <= float(f.stat("skill3_range", 800.0)):
+			foes.append(e)
+	foes.sort_custom(_by_dist)
+	for i in maxi(mini(foes.size(), 4), 1):
+		_summon_one_monkey(foes[i] if i < foes.size() else null, i)
+
+
+func _by_dist(a, b) -> bool:
+	return absf(a.position.x - f.position.x) < absf(b.position.x - f.position.x)
+
+
+func _summon_one_monkey(foe, idx: int) -> void:
 	var m := ChaserScript.new()
+	m.fixed_target = foe
 	m.team = f.team
 	m.idle_tex = _tex_prefix("Monkey_Idle_")
 	m.walk_tex = _tex_prefix("Monkey_Walk_")
@@ -132,7 +150,7 @@ func _summon_monkey() -> void:
 	m.speed = float(f.stat("monkey_speed", 380.0))
 	m.hold_time = float(f.stat("skill3_hold", 3.0))
 	m.dir = f.facing
-	m.position = f.position + Vector2(f.facing * 60.0, 0.0)
+	m.position = f.position + Vector2(f.facing * (60.0 + idx * 50.0), 0.0)
 	f.get_parent().add_child(m)
 	fx_play(m.position + Vector2(0, -4), "Kujiyose", {"duration": 0.9, "scale": 1.6})
 	fx_play(m.position + Vector2(0, -50), "smk_", {"fps": 12.0, "scale": 2.6})
@@ -162,7 +180,16 @@ func on_kill(_victim) -> void:
 	f.play_cutin("kill")
 
 
-func ult_update(t: float, _delta: float) -> bool:
+func ult_update(t: float, delta: float) -> bool:
+	# AOE: selama korban utama ditahan, musuh lain di sekitar ikut terikat dan terkuras
+	if _target != null and is_instance_valid(_target) and _target.is_grabbed():
+		_pulse -= delta
+		if _pulse <= 0.0:
+			_pulse = 0.5
+			for e in f.enemies_around(_target.position.x, _target.ground_y, float(f.stat("ultimate_aoe_radius", 320.0))):
+				if e != _target:
+					e._drain(float(f.stat("ultimate_aoe_damage", 18.0)) * f.dmg_mult)
+					e.root(0.8)
 	# Lengan sudah terjulur penuh: coba cengkeram musuh di depan.
 	if not _hit_done and t >= ult_duration() * 0.95:
 		_hit_done = true

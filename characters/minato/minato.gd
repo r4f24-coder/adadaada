@@ -97,7 +97,7 @@ func _update_rasengan(t: float, dur: float) -> void:
 				f.teleport_to(Vector2(_victim.position.x - side * 70.0, _victim.position.y), int(side))
 		_kunai = null
 		# rasengan: musuh terlempar ke depan dan masih bisa dipukul
-		f.do_hit_launch(float(f.stat("skill2_damage", 70.0)), 130.0,
+		f.do_hit_radius(float(f.stat("skill2_damage", 70.0)), float(f.stat("skill2_aoe", 260.0)), true,
 				float(f.stat("skill2_launch_x", 520.0)), float(f.stat("skill2_launch_y", -380.0)))
 
 
@@ -107,6 +107,7 @@ func _spawn_chasing_kunai(victim):
 	p.owner_f = f
 	p.target = victim
 	p.damage = float(f.stat("skill2_kunai_damage", 25.0)) * f.dmg_mult
+	p.aoe_radius = float(f.stat("skill2_aoe", 260.0))
 	p.textures = fx_prefix("SpcKunai_Move_")
 	p.sprite_scale = float(f.stat("kunai_scale", 2.0))
 	p.face_velocity = true
@@ -145,7 +146,7 @@ func _update_slash(t: float, dur: float) -> void:
 			# 1) muncul di belakang musuh lalu tebas
 			var behind: float = e.position.x - e.facing * 80.0
 			_blink(Vector2(behind, e.position.y), int(e.facing))
-			f.do_hit(float(f.stat("skill3_damage", 70.0)) * 0.5, 140.0, false)
+			f.do_hit_radius(float(f.stat("skill3_damage", 70.0)) * 0.5, float(f.stat("skill3_aoe", 260.0)), false)
 	elif _stage == 1 and k >= 0.42:
 		_stage = 2
 		var e2 = _live_victim()
@@ -153,7 +154,7 @@ func _update_slash(t: float, dur: float) -> void:
 			# 2) menghilang, muncul dari depan, tebas kedua
 			var front: float = e2.position.x + e2.facing * 80.0
 			_blink(Vector2(front, e2.position.y), int(-e2.facing))
-			f.do_hit(float(f.stat("skill3_damage", 70.0)) * 0.5, 140.0, false)
+			f.do_hit_radius(float(f.stat("skill3_damage", 70.0)) * 0.5, float(f.stat("skill3_aoe", 260.0)), false)
 	elif _stage == 2 and k >= 0.62:
 		_stage = 3
 		var e3 = _live_victim()
@@ -167,7 +168,7 @@ func _update_slash(t: float, dur: float) -> void:
 			# 3b) tendang dari atas: mendarat di samping musuh, musuh terlempar
 			var side := 1.0 if e4.position.x >= f.position.x else -1.0
 			_blink(Vector2(e4.position.x - side * 70.0, e4.position.y), int(side))
-			f.do_hit_launch(float(f.stat("skill3_damage", 70.0)), 140.0, 420.0, -380.0)
+			f.do_hit_radius(float(f.stat("skill3_damage", 70.0)), float(f.stat("skill3_aoe", 260.0)), true, 420.0, -380.0)
 
 
 # ---- ULTIMATE ------------------------------------------------------------
@@ -252,7 +253,8 @@ func ult_update(t: float, _delta: float) -> bool:
 					_dim.streak(from + Vector2(0, -40), pos + Vector2(0, -40))
 				fx_flash(pos, "Hiraishin2Effect_")
 				hit_fx(_anchor + Vector2(randf_range(-20.0, 20.0), 30.0), "blue_damge_", 2.2)
-				e2._drain(float(f.stat("ultimate_hit_damage", 20.0)) * f.dmg_mult)
+				for ev in f.enemies_around(_anchor.x, e2.ground_y, float(f.stat("ultimate_aoe", 320.0))):
+					ev._drain(float(f.stat("ultimate_hit_damage", 20.0)) * f.dmg_mult)
 				if e2.is_dead():
 					_stage = 3
 					break
@@ -270,7 +272,7 @@ func ult_update(t: float, _delta: float) -> bool:
 			fx_flash(f.position)
 			f.teleport_to(Vector2(e3.position.x - side3 * 80.0, e3.position.y), int(side3))
 			e3.state_t = 0.0
-			f.do_hit_launch(float(f.stat("ultimate_final_damage", 120.0)), 170.0, 650.0, -450.0)
+			f.do_hit_radius(float(f.stat("ultimate_final_damage", 120.0)), float(f.stat("ultimate_aoe", 320.0)), true, 650.0, -450.0)
 	if k >= 1.0:
 		f.holding = false
 		var e5 = _live_victim()

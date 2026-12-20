@@ -22,6 +22,7 @@ var state := 0              # 0 idle/kejar, 1 serang, 2 pergi
 var target = null
 var hit_done := false
 var attack_fps := 10.0
+var aoe_radius := 260.0   # AOE: semua musuh sekitar sasaran ikut terhantam
 
 
 func _nearest():
@@ -59,9 +60,13 @@ func _process(delta: float) -> void:
 			hit_done = true
 			if target != null and is_instance_valid(target) and not target.is_dead():
 				if absf(target.position.x - position.x) <= reach + 120.0:
-					target._drain(damage)
-					if not target.is_dead():
-						target.launch(Vector2(face * 140.0, -120.0))
+					for e in get_tree().get_nodes_in_group("fighters"):
+						if e.team == team or e.is_dead():
+							continue
+						if e == target or (absf(e.position.x - target.position.x) <= aoe_radius and absf(e.ground_y - target.ground_y) <= 140.0):
+							e._drain(damage)
+							if not e.is_dead():
+								e.launch(Vector2(face * 140.0, -120.0))
 					if on_hit.is_valid():
 						on_hit.call(target.position)
 		if st_t * attack_fps >= float(attack_frames.size()):

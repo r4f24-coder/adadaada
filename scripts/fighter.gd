@@ -523,6 +523,31 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
 	return victims
 
 
+## Semua musuh hidup dalam radius horizontal `radius` dari x `cx` pada lane yang sama (+-140).
+func enemies_around(cx: float, lane_y: float, radius: float) -> Array:
+	var out: Array = []
+	for e in get_tree().get_nodes_in_group("fighters"):
+		if e.team == team or e.is_dead():
+			continue
+		if absf(e.position.x - cx) <= radius and absf(e.ground_y - lane_y) <= 140.0:
+			out.append(e)
+	return out
+
+
+## Serangan AOE: kena SEMUA musuh dalam `radius` dari titik tengah (bukan hanya di depan).
+## vx/vy bukan nol = korban yang selamat terlempar menjauhi titik tengah.
+func do_hit_radius(dmg: float, radius: float, knockdown: bool, vx: float = 0.0, vy: float = 0.0, cx: float = 1.0e9) -> Array:
+	var center: float = position.x if cx > 1.0e8 else cx
+	var victims := enemies_around(center, ground_y, radius)
+	for v in victims:
+		var d: int = 1 if v.position.x >= center else -1
+		v.take_hit(dmg * dmg_mult, d, knockdown, self)
+		energy = minf(max_energy, energy + 4.0)
+		if (vx != 0.0 or vy != 0.0) and not v.is_dead() and v.state == S.DOWN:
+			v.launch(Vector2(d * vx, vy))
+	return victims
+
+
 ## Seperti do_hit, tetapi korban yang selamat terlempar ke depan dan masih bisa dipukul lagi.
 func do_hit_launch(dmg: float, reach: float, vx: float, vy: float) -> Array:
 	var victims := do_hit(dmg, reach, true)

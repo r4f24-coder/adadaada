@@ -55,24 +55,32 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 func _update_thrust(t: float, dur: float) -> void:
 	if _stage == 0 and t >= dur * 0.45:
 		_stage = 1
-		var e = nearest_enemy(float(f.stat("skill1_reach", 480.0)))
+		# AOE: semua musuh dalam jangkauan (di kedua sisi) dikunci cincin naga
 		var lock := float(f.stat("skill1_lock", 3.0))
 		var coil := fx_seq("HashiramaEdo_Fx_Skill1_WoodStyle_Hold_", 18, 25)
-		var h := HoldFx.new()
-		h.frames = coil
-		h.fps = 12.0
-		h.sprite_scale = 1.5
-		h.life = lock  # frame terakhir cincin ditahan selama musuh terkunci
-		if e != null:
+		var foes: Array = f.enemies_around(f.position.x, f.ground_y, float(f.stat("skill1_reach", 480.0)) + 120.0)
+		if foes.is_empty():
+			var h0 := HoldFx.new()
+			h0.frames = coil
+			h0.fps = 12.0
+			h0.sprite_scale = 1.5
+			h0.life = lock
+			h0.position = f.position + Vector2(f.facing * 300.0, -110.0)
+			f.get_parent().add_child(h0)
+			h0.z_index = 20
+		for e in foes:
+			var h := HoldFx.new()
+			h.frames = coil
+			h.fps = 12.0
+			h.sprite_scale = 1.5
+			h.life = lock  # frame terakhir cincin ditahan selama musuh terkunci
 			e._drain(float(f.stat("skill1_damage", 35.0)) * f.dmg_mult)
 			e.root(lock)
 			h.target = e
 			h.offset = Vector2(0, -110.0)
 			h.position = e.position + h.offset
-		else:
-			h.position = f.position + Vector2(f.facing * 300.0, -110.0)
-		f.get_parent().add_child(h)
-		h.z_index = 20
+			f.get_parent().add_child(h)
+			h.z_index = 20
 
 
 # ---- S2: golem kayu panggilan ---------------------------------------------------
@@ -190,6 +198,10 @@ func ult_update(t: float, delta: float) -> bool:
 					fx_play_tex(_victim.position + Vector2(0, -230.0), fx_seq("Hashirama_Fx_Ultimate_Fx_", 24, 27), {"fps": 14.0, "scale": 0.9, "tint": Color(1, 1, 1, 0.9)})
 				# pukulan terakhir selalu mematikan
 				_victim._drain(9999.0 if _ticks_left == 0 else _per_hit)
+				# AOE: musuh lain di sekitar korban ikut tersambar
+				for ev in f.enemies_around(_victim.position.x, _victim.ground_y, float(f.stat("ultimate_aoe", 300.0))):
+					if ev != _victim:
+						ev._drain(9999.0 if _ticks_left == 0 else _per_hit * f.dmg_mult)
 				if _ticks_left == 0:
 					_stage = 3
 					var dp: Vector2 = _victim.position
