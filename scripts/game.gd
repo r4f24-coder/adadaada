@@ -127,28 +127,73 @@ static func apply_entry(f, c: Dictionary) -> void:
 
 # ---------------------------------------------------------------- koin (disimpan di HP)
 
-const WALLET_PATH := "user://wallet.json"
+const PLAYER_DIR := "user://players"
+const LAST_NICK := "user://last_nick.txt"
+static var nick := ""
 static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
-static var _wallet_loaded := false
+static var kills := 0
+
+
+## Nama file aman dari nickname (huruf/angka/_/-).
+static func _safe(n: String) -> String:
+	var out := ""
+	for ch in n.strip_edges().to_lower():
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-":
+			out += ch
+		elif ch == " ":
+			out += "_"
+	return out
+
+
+static func profile_path(n: String) -> String:
+	return "%s/%s.json" % [PLAYER_DIR, _safe(n)]
+
+
+static func last_nick() -> String:
+	if FileAccess.file_exists(LAST_NICK):
+		return FileAccess.get_file_as_string(LAST_NICK).strip_edges()
+	return ""
+
+
+## Baca profil tersimpan (koin) tanpa masuk. Kosong bila belum ada.
+static func peek_profile(n: String) -> Dictionary:
+	var path := profile_path(n)
+	if _safe(n) != "" and FileAccess.file_exists(path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if typeof(d) == TYPE_DICTIONARY:
+			return d
+	return {}
+
+
+## Masuk dengan nickname: muat koin milik nickname itu (atau mulai dari 0).
+static func login(n: String) -> void:
+	nick = n.strip_edges()
+	var d := peek_profile(nick)
+	for k in coins:
+		coins[k] = int(d.get(k, 0))
+	kills = int(d.get("kills", 0))
+	var f := FileAccess.open(LAST_NICK, FileAccess.WRITE)
+	if f != null:
+		f.store_string(nick)
+	save_profile()
+
+
+static func save_profile() -> void:
+	if _safe(nick) == "":
+		return
+	DirAccess.make_dir_recursive_absolute(PLAYER_DIR)
+	var f := FileAccess.open(profile_path(nick), FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills}))
 
 
 static func wallet() -> Dictionary:
-	if not _wallet_loaded:
-		_wallet_loaded = true
-		if FileAccess.file_exists(WALLET_PATH):
-			var d = JSON.parse_string(FileAccess.get_file_as_string(WALLET_PATH))
-			if typeof(d) == TYPE_DICTIONARY:
-				for k in coins:
-					coins[k] = int(d.get(k, 0))
 	return coins
 
 
 static func add_coin(kind: String, amount: int) -> void:
-	var w := wallet()
-	w[kind] = int(w.get(kind, 0)) + amount
-	var f := FileAccess.open(WALLET_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(w))
+	coins[kind] = int(coins.get(kind, 0)) + amount
+	save_profile()
 
 
 static func setup_input() -> void:

@@ -12,3 +12,8 @@ Taruh gambar baru mode ini di `images/`.
 - Bos: Deidara (folder `characters/_deidara/`, disembunyikan dari menu pilih karakter). Muncul di waktu acak.
 - `coin_drop.gd`: koin yang jatuh. Jumlah koin tersimpan di HP (`user://wallet.json`).
 - Peluang drop ada di konstanta `DROP_MONSTER` dan `DROP_BOSS` di `tower_mode.gd`.
+
+## Mode MMO (tanpa wave)
+- `nickname.tscn`: layar nickname sebelum masuk. Data tiap nickname ada di `user://players/<nickname>.json` (koin, kill).
+- Musuh muncul terus di lapangan (maks. 7 monster). Tombol II / Esc = menu jeda (Lanjut, Simpan & Keluar).
+- Auto-save tiap 10 detik, tiap ambil koin, saat jeda, saat gugur, dan saat aplikasi ditutup.

@@ -59,7 +59,7 @@ func _ready() -> void:
 	var vs := _make_button("MULAI 1 vs 1", Vector2(330, 560), Vector2(300, 80))
 	vs.pressed.connect(func(): get_tree().change_scene_to_file("res://versus.tscn"))
 	var sv := _make_button("LINDUNGI TOWER", Vector2(650, 560), Vector2(300, 80))
-	sv.pressed.connect(func(): get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn"))
+	sv.pressed.connect(func(): get_tree().change_scene_to_file("res://modes/tower/nickname.tscn"))
 	_show_only(cur)
 
 

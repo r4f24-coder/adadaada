@@ -14,6 +14,9 @@ var stick_idx := -1
 var stick_vec := Vector2.ZERO
 const STICK_C := Vector2(180, 590)
 const STICK_R := 100.0
+const PAUSE_C := Vector2(1236, 40)
+const RESUME_RECT := Rect2(490, 290, 300, 70)
+const EXIT_RECT := Rect2(490, 385, 300, 70)
 
 
 func _ready() -> void:
@@ -183,7 +186,39 @@ func _release(idx: int) -> void:
 		Input.action_release(a)
 
 
+func _pause_tap(pos: Vector2) -> bool:
+	if main == null or not ("paused_menu" in main):
+		return false
+	if main.paused_menu:
+		if RESUME_RECT.has_point(pos):
+			main.set_pause(false)
+		elif EXIT_RECT.has_point(pos):
+			main.exit_to_menu()
+		return true
+	if not main.game_over and pos.distance_to(PAUSE_C) <= 40.0:
+		_release_stick()
+		main.set_pause(true)
+		return true
+	return false
+
+
+func _release_stick() -> void:
+	stick_idx = -1
+	stick_vec = Vector2.ZERO
+	_stick_apply()
+
+
 func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and main != null and "paused_menu" in main and not main.game_over:
+		_release_stick()
+		main.set_pause(not main.paused_menu)
+		return
+	if e is InputEventScreenTouch and e.pressed and _pause_tap(e.position):
+		return
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not show_touch and _pause_tap(e.position):
+		return
+	if main != null and "paused_menu" in main and main.paused_menu:
+		return
 	if stick_on:
 		if e is InputEventScreenTouch:
 			if e.pressed and stick_idx < 0 and e.position.x < 520.0 and e.position.y > 300.0:
@@ -230,8 +265,16 @@ func _draw() -> void:
 		draw_string(font, Vector2(20, 102), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
 
 	_draw_team(p, 20.0, 78.0, false)
-	draw_string(font, Vector2(1060, 40), "WAVE %d" % main.wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
-	draw_string(font, Vector2(1060, 72), "SKOR %d" % main.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	if "kills" in main:
+		draw_string(font, Vector2(1000, 40), main.nick_label(), HORIZONTAL_ALIGNMENT_LEFT, 190, 24)
+		draw_string(font, Vector2(1000, 72), "KILL %d" % main.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+		draw_circle(PAUSE_C, 26.0, Color(0, 0, 0, 0.45))
+		draw_arc(PAUSE_C, 26.0, 0.0, TAU, 24, Color(1, 1, 1, 0.8), 3.0)
+		draw_rect(Rect2(PAUSE_C.x - 9, PAUSE_C.y - 10, 6, 20), Color.WHITE)
+		draw_rect(Rect2(PAUSE_C.x + 3, PAUSE_C.y - 10, 6, 20), Color.WHITE)
+	else:
+		draw_string(font, Vector2(1060, 40), "WAVE %d" % main.wave, HORIZONTAL_ALIGNMENT_LEFT, -1, 26)
+		draw_string(font, Vector2(1060, 72), "SKOR %d" % main.score, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
 
 	if show_touch:
 		_draw_buttons()
@@ -254,13 +297,22 @@ func _draw() -> void:
 		draw_rect(Rect2(452, 18, 376.0 * frac, 22), Color("f2a33a") if frac > 0.3 else Color("e63946"))
 		draw_string(font, Vector2(448, 66), "TOWER  %d / %d" % [int(t.hp), int(t.max_hp)], HORIZONTAL_ALIGNMENT_CENTER, 384, 20)
 
-	if main.game_over:
+	if "paused_menu" in main and main.paused_menu:
+		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
+		draw_string(font, Vector2(0, 250), "JEDA", HORIZONTAL_ALIGNMENT_CENTER, 1280, 52)
+		for pair in [[RESUME_RECT, "LANJUT"], [EXIT_RECT, "SIMPAN & KELUAR"]]:
+			var r: Rect2 = pair[0]
+			draw_rect(r, Color(0.15, 0.15, 0.2, 0.95))
+			draw_rect(r, Color(1, 1, 1, 0.8), false, 3.0)
+			draw_string(font, Vector2(r.position.x, r.position.y + 46), pair[1], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28)
+		draw_string(font, Vector2(0, 500), "Data & koin sudah tersimpan otomatis", HORIZONTAL_ALIGNMENT_CENTER, 1280, 20, Color(1, 1, 1, 0.7))
+	elif main.game_over:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.6))
 		draw_string(font, Vector2(0, 340), main.over_msg if "over_msg" in main and main.over_msg != "" else "GAME OVER", HORIZONTAL_ALIGNMENT_CENTER, 1280, 64)
-		draw_string(font, Vector2(0, 400), "Skor %d  |  Wave %d" % [main.score, main.wave], HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
+		draw_string(font, Vector2(0, 400), ("Kill %d" % main.kills) if "kills" in main else ("Skor %d  |  Wave %d" % [main.score, main.wave]), HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
 		draw_string(font, Vector2(0, 450), "Sentuh layar / tekan tombol apa saja untuk main lagi", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22)
 	elif main.banner_t > 0.0:
-		var msg: String = "WAVE %d" % main.wave
+		var msg: String = "" if "kills" in main else "WAVE %d" % main.wave
 		if "banner_msg" in main and main.banner_msg != "":
 			msg = main.banner_msg
 		draw_string(font, Vector2(0, 300), msg, HORIZONTAL_ALIGNMENT_CENTER, 1280, 56)
