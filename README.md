@@ -6,7 +6,7 @@ Semua visual digambar lewat kode, jadi tidak butuh aset gambar.
 ## Mode
 - **1 vs 1**: gaya MUGEN, ronde terbaik dari 3, timer 60 detik, lawan CPU
   (3 tingkat kesulitan).
-- **Lindungi Tower**: satu tower ber-HP di tengah arena. Musuh datang per wave dari kiri dan kanan menuju tower; pemain bergerak bebas (analog 4 arah, naik/turun di lantai) dan harus menjaganya. Bos tiap 5 wave. Semua file mode ini ada di folder `modes/tower/` (gambar di `modes/tower/images/`).
+- **Lindungi Tower**: satu tower ber-HP di tengah arena. Musuh datang per wave dari kiri dan kanan menuju tower; pemain bergerak bebas (analog 4 arah, naik/turun di lantai) dan harus menjaganya. Musuh berupa monster kecil; bos Deidara muncul di waktu acak. Musuh menjatuhkan shadowcoin, jounincoin, kagecoin. Semua file mode ini ada di folder `modes/tower/` (gambar di `modes/tower/images/`).
 
 ## Karakter
 - HERO: karakter uji coba (satu-satunya karakter)

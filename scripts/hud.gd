@@ -8,6 +8,7 @@ var buttons := {}
 var fingers := {}
 var pressed := {}
 var show_touch := true
+var coin_tex := {}
 var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
 var stick_idx := -1
 var stick_vec := Vector2.ZERO
@@ -239,7 +240,14 @@ func _draw() -> void:
 			draw_arc(STICK_C, STICK_R, 0.0, TAU, 48, Color(1, 1, 1, 0.55), 3.0)
 			draw_circle(STICK_C + stick_vec * STICK_R * 0.7, 42.0, Color(1, 1, 1, 0.45 if stick_idx >= 0 else 0.25))
 
+	if "boss" in main and main.boss != null and is_instance_valid(main.boss) and not main.boss.is_dead():
+		var bb = main.boss
+		draw_rect(Rect2(448, 78, 384, 18), Color(0, 0, 0, 0.65))
+		draw_rect(Rect2(450, 80, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 14), Color("b23a8e"))
+		draw_string(font, Vector2(448, 112), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
+
 	if "tower" in main and main.tower != null:
+		_draw_wallet(font)
 		var t = main.tower
 		var frac := clampf(t.hp / t.max_hp, 0.0, 1.0)
 		draw_rect(Rect2(448, 14, 384, 30), Color(0, 0, 0, 0.65))
@@ -252,4 +260,23 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, 400), "Skor %d  |  Wave %d" % [main.score, main.wave], HORIZONTAL_ALIGNMENT_CENTER, 1280, 28)
 		draw_string(font, Vector2(0, 450), "Sentuh layar / tekan tombol apa saja untuk main lagi", HORIZONTAL_ALIGNMENT_CENTER, 1280, 22)
 	elif main.banner_t > 0.0:
-		draw_string(font, Vector2(0, 300), "WAVE %d" % main.wave, HORIZONTAL_ALIGNMENT_CENTER, 1280, 56)
+		var msg: String = "WAVE %d" % main.wave
+		if "banner_msg" in main and main.banner_msg != "":
+			msg = main.banner_msg
+		draw_string(font, Vector2(0, 300), msg, HORIZONTAL_ALIGNMENT_CENTER, 1280, 56)
+
+
+## Jumlah koin (tersimpan di HP) di pojok kanan atas.
+func _draw_wallet(font) -> void:
+	var w: Dictionary = Game.wallet()
+	var kinds := ["shadow", "jounin", "kage"]
+	for i in kinds.size():
+		var k: String = kinds[i]
+		var y := 90.0 + i * 30.0
+		if not coin_tex.has(k):
+			var path := "res://modes/tower/images/%scoin.png" % k
+			coin_tex[k] = load(path) if ResourceLoader.exists(path) else null
+		var t = coin_tex[k]
+		if t != null:
+			draw_texture_rect(t, Rect2(1060, y - 2.0, 24, 24), false)
+		draw_string(font, Vector2(1092, y + 18.0), str(int(w.get(k, 0))), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffe27a"))

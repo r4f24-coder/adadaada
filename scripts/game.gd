@@ -91,6 +91,16 @@ static func apply(f, idx: int) -> void:
 	var list := chars()
 	var c: Dictionary = list[clampi(idx, 0, list.size() - 1)]
 	f.char_idx = clampi(idx, 0, list.size() - 1)
+	apply_entry(f, c)
+
+
+## Muat satu karakter dari folder mana pun (mis. monster/bos yang tidak ada di menu pilih karakter).
+## json_path: file .json; gd_path: file jurus (kosong = tanpa jurus).
+static func load_entry(id: String, json_path: String, gd_path: String = "") -> Dictionary:
+	return _make_entry(id, json_path, gd_path)
+
+
+static func apply_entry(f, c: Dictionary) -> void:
 	f.body_color = c.color
 	f.accent = c.accent
 	f.apply_stats(c.stats)
@@ -113,6 +123,32 @@ static func apply(f, idx: int) -> void:
 	var ok: bool = f.set_skin(c.json)
 	if f.is_player and (not ok or f.skin_msg != ""):
 		skin_error = "SKIN %s %s: %s" % [c.name, "GAGAL" if not ok else "peringatan", f.skin_msg]
+
+
+# ---------------------------------------------------------------- koin (disimpan di HP)
+
+const WALLET_PATH := "user://wallet.json"
+static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
+static var _wallet_loaded := false
+
+
+static func wallet() -> Dictionary:
+	if not _wallet_loaded:
+		_wallet_loaded = true
+		if FileAccess.file_exists(WALLET_PATH):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(WALLET_PATH))
+			if typeof(d) == TYPE_DICTIONARY:
+				for k in coins:
+					coins[k] = int(d.get(k, 0))
+	return coins
+
+
+static func add_coin(kind: String, amount: int) -> void:
+	var w := wallet()
+	w[kind] = int(w.get(kind, 0)) + amount
+	var f := FileAccess.open(WALLET_PATH, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(w))
 
 
 static func setup_input() -> void:

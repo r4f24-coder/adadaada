@@ -1,0 +1,81 @@
+{
+ "name": "MONSTER 3",
+ "color": "#9a9a9a",
+ "accent": "#222222",
+ "sheets": [
+  {
+   "plist": "res://modes/tower/monsters/monster_3/monster_3.plist",
+   "png": "res://modes/tower/monsters/monster_3/monster_3.png"
+  }
+ ],
+ "stats": {
+  "hp": 40,
+  "speed": 120,
+  "nattack_damage": 8
+ },
+ "scale": 2.0,
+ "anchor": [
+  0.5,
+  1.0
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "faces_right": true,
+ "rotate_back": "ccw",
+ "display_height": 90,
+ "animations": {
+  "idle": {
+   "frames": [
+    "KakashiFlog_Idle_01.png"
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    "KakashiFlog_Walk_01.png",
+    "KakashiFlog_Walk_02.png",
+    "KakashiFlog_Walk_03.png",
+    "KakashiFlog_Walk_02.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "KakashiFlog_NAttack_01.png",
+    "KakashiFlog_NAttack_02.png",
+    "KakashiFlog_NAttack_03.png",
+    "KakashiFlog_NAttack_04.png"
+   ]
+  },
+  "jump": {
+   "frames": [
+    "KakashiFlog_Float_01.png"
+   ]
+  },
+  "hurt": {
+   "frames": [
+    "KakashiFlog_KnockDown_01.png"
+   ]
+  },
+  "down": {
+   "frames": [
+    "KakashiFlog_KnockDown_01.png",
+    "KakashiFlog_KnockDown_02.png",
+    "KakashiFlog_KnockDown_03.png",
+    "KakashiFlog_KnockDown_04.png"
+   ]
+  },
+  "dead": {
+   "frames": [
+    "KakashiFlog_KnockDown_01.png",
+    "KakashiFlog_KnockDown_02.png",
+    "KakashiFlog_KnockDown_03.png",
+    "KakashiFlog_KnockDown_04.png"
+   ]
+  }
+ }
+}

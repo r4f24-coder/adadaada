@@ -1,0 +1,81 @@
+{
+ "name": "MONSTER 1",
+ "color": "#d9534f",
+ "accent": "#222222",
+ "sheets": [
+  {
+   "plist": "res://modes/tower/monsters/monster_1/monster_1.plist",
+   "png": "res://modes/tower/monsters/monster_1/monster_1.png"
+  }
+ ],
+ "stats": {
+  "hp": 40,
+  "speed": 120,
+  "nattack_damage": 8
+ },
+ "scale": 2.0,
+ "anchor": [
+  0.5,
+  1.0
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "faces_right": true,
+ "rotate_back": "ccw",
+ "display_height": 90,
+ "animations": {
+  "idle": {
+   "frames": [
+    "FemalePainFlog_Idle_01.png"
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    "FemalePainFlog_Walk_01.png",
+    "FemalePainFlog_Walk_02.png",
+    "FemalePainFlog_Walk_03.png",
+    "FemalePainFlog_Walk_02.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "FemalePainFlog_NAttack_01.png",
+    "FemalePainFlog_NAttack_02.png",
+    "FemalePainFlog_NAttack_03.png",
+    "FemalePainFlog_NAttack_04.png"
+   ]
+  },
+  "jump": {
+   "frames": [
+    "FemalePainFlog_Float_01.png"
+   ]
+  },
+  "hurt": {
+   "frames": [
+    "FemalePainFlog_KnockDown_01.png"
+   ]
+  },
+  "down": {
+   "frames": [
+    "FemalePainFlog_KnockDown_01.png",
+    "FemalePainFlog_KnockDown_02.png",
+    "FemalePainFlog_KnockDown_03.png",
+    "FemalePainFlog_KnockDown_04.png"
+   ]
+  },
+  "dead": {
+   "frames": [
+    "FemalePainFlog_KnockDown_01.png",
+    "FemalePainFlog_KnockDown_02.png",
+    "FemalePainFlog_KnockDown_03.png",
+    "FemalePainFlog_KnockDown_04.png"
+   ]
+  }
+ }
+}

@@ -1,0 +1,78 @@
+extends Node2D
+## Koin yang jatuh dari musuh. Dekati untuk mengambil (koin langka tertarik dari jauh).
+
+const IMG_DIR := "res://modes/tower/images/"
+const Game = preload("res://scripts/game.gd")
+
+var kind := "shadow"        # shadow / jounin / kage
+var amount := 1
+var picker = null           # petarung pemain
+var ground_y := 650.0
+var vel := Vector2.ZERO
+var air := true
+var life := 30.0
+var t := 0.0
+var _tex: Texture2D = null
+var _done := false
+
+
+func _ready() -> void:
+	var path: String = IMG_DIR + kind + "coin.png"
+	if ResourceLoader.exists(path):
+		_tex = load(path)
+	vel = Vector2(randf_range(-90.0, 90.0), randf_range(-340.0, -220.0))
+	z_index = clampi(int((ground_y - 400.0) / 12.0), 1, 19)
+
+
+func _process(delta: float) -> void:
+	t += delta
+	life -= delta
+	if air:
+		vel.y += 1200.0 * delta
+		position += vel * delta
+		if position.y >= ground_y:
+			position.y = ground_y
+			air = false
+	elif picker != null and is_instance_valid(picker) and not picker.is_dead():
+		var to: Vector2 = picker.position - position
+		var mag := 300.0 if kind != "shadow" else 170.0
+		if absf(to.x) < 44.0 and absf(picker.ground_y - ground_y) < 55.0:
+			_collect()
+			return
+		if to.length() < mag:
+			position += to.normalized() * 520.0 * delta
+			ground_y = position.y
+	if life <= 0.0:
+		queue_free()
+	queue_redraw()
+
+
+func _collect() -> void:
+	if _done:
+		return
+	_done = true
+	Game.add_coin(kind, amount)
+	var lab := Label.new()
+	lab.text = "+%d %s" % [amount, kind.to_upper() + "COIN"]
+	lab.add_theme_font_size_override("font_size", 22)
+	lab.add_theme_color_override("font_color", Color("ffe27a"))
+	lab.add_theme_constant_override("outline_size", 6)
+	lab.add_theme_color_override("font_outline_color", Color.BLACK)
+	lab.position = position + Vector2(-40, -90)
+	lab.z_index = 30
+	get_parent().add_child(lab)
+	var tw := lab.create_tween()
+	tw.tween_property(lab, "position:y", lab.position.y - 50.0, 0.8)
+	tw.tween_callback(lab.queue_free)
+	queue_free()
+
+
+func _draw() -> void:
+	if life < 5.0 and int(t * 8.0) % 2 == 0:
+		return
+	var bob := 0.0 if air else sin(t * 5.0) * 4.0
+	if _tex != null:
+		var sz := _tex.get_size() * 0.9
+		draw_texture_rect(_tex, Rect2(-sz.x * 0.5, -sz.y - 10.0 + bob, sz.x, sz.y), false)
+	else:
+		draw_circle(Vector2(0, -20.0 + bob), 12.0, Color("ffd54f"))

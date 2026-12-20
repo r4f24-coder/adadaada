@@ -1,0 +1,81 @@
+{
+ "name": "MONSTER 2",
+ "color": "#4f9ed9",
+ "accent": "#222222",
+ "sheets": [
+  {
+   "plist": "res://modes/tower/monsters/monster_2/monster_2.plist",
+   "png": "res://modes/tower/monsters/monster_2/monster_2.png"
+  }
+ ],
+ "stats": {
+  "hp": 40,
+  "speed": 120,
+  "nattack_damage": 8
+ },
+ "scale": 2.0,
+ "anchor": [
+  0.5,
+  1.0
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "faces_right": true,
+ "rotate_back": "ccw",
+ "display_height": 90,
+ "animations": {
+  "idle": {
+   "frames": [
+    "IzumoFlog_Idle_01.png"
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    "IzumoFlog_Walk_01.png",
+    "IzumoFlog_Walk_02.png",
+    "IzumoFlog_Walk_03.png",
+    "IzumoFlog_Walk_02.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "IzumoFlog_NAttack_01.png",
+    "IzumoFlog_NAttack_02.png",
+    "IzumoFlog_NAttack_03.png",
+    "IzumoFlog_NAttack_04.png"
+   ]
+  },
+  "jump": {
+   "frames": [
+    "IzumoFlog_Float_01.png"
+   ]
+  },
+  "hurt": {
+   "frames": [
+    "IzumoFlog_KnockDown_01.png"
+   ]
+  },
+  "down": {
+   "frames": [
+    "IzumoFlog_KnockDown_01.png",
+    "IzumoFlog_KnockDown_02.png",
+    "IzumoFlog_KnockDown_03.png",
+    "IzumoFlog_KnockDown_04.png"
+   ]
+  },
+  "dead": {
+   "frames": [
+    "IzumoFlog_KnockDown_01.png",
+    "IzumoFlog_KnockDown_02.png",
+    "IzumoFlog_KnockDown_03.png",
+    "IzumoFlog_KnockDown_04.png"
+   ]
+  }
+ }
+}

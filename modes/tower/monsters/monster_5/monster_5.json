@@ -1,0 +1,81 @@
+{
+ "name": "MONSTER 5",
+ "color": "#e08a2e",
+ "accent": "#222222",
+ "sheets": [
+  {
+   "plist": "res://modes/tower/monsters/monster_5/monster_5.plist",
+   "png": "res://modes/tower/monsters/monster_5/monster_5.png"
+  }
+ ],
+ "stats": {
+  "hp": 40,
+  "speed": 120,
+  "nattack_damage": 8
+ },
+ "scale": 2.0,
+ "anchor": [
+  0.5,
+  1.0
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "faces_right": true,
+ "rotate_back": "ccw",
+ "display_height": 90,
+ "animations": {
+  "idle": {
+   "frames": [
+    "ObitoFlog_Idle_01.png"
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    "ObitoFlog_Walk_01.png",
+    "ObitoFlog_Walk_02.png",
+    "ObitoFlog_Walk_03.png",
+    "ObitoFlog_Walk_02.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "ObitoFlog_NAttack_01.png",
+    "ObitoFlog_NAttack_02.png",
+    "ObitoFlog_NAttack_03.png",
+    "ObitoFlog_NAttack_04.png"
+   ]
+  },
+  "jump": {
+   "frames": [
+    "ObitoFlog_Float_01.png"
+   ]
+  },
+  "hurt": {
+   "frames": [
+    "ObitoFlog_KnockDown_01.png"
+   ]
+  },
+  "down": {
+   "frames": [
+    "ObitoFlog_KnockDown_01.png",
+    "ObitoFlog_KnockDown_02.png",
+    "ObitoFlog_KnockDown_03.png",
+    "ObitoFlog_KnockDown_04.png"
+   ]
+  },
+  "dead": {
+   "frames": [
+    "ObitoFlog_KnockDown_01.png",
+    "ObitoFlog_KnockDown_02.png",
+    "ObitoFlog_KnockDown_03.png",
+    "ObitoFlog_KnockDown_04.png"
+   ]
+  }
+ }
+}

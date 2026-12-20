@@ -1,0 +1,81 @@
+{
+ "name": "MONSTER 6",
+ "color": "#e05a2e",
+ "accent": "#222222",
+ "sheets": [
+  {
+   "plist": "res://modes/tower/monsters/monster_6/monster_6.plist",
+   "png": "res://modes/tower/monsters/monster_6/monster_6.png"
+  }
+ ],
+ "stats": {
+  "hp": 40,
+  "speed": 120,
+  "nattack_damage": 8
+ },
+ "scale": 2.0,
+ "anchor": [
+  0.5,
+  1.0
+ ],
+ "offset": [
+  0,
+  0
+ ],
+ "faces_right": true,
+ "rotate_back": "ccw",
+ "display_height": 90,
+ "animations": {
+  "idle": {
+   "frames": [
+    "PainFlog_Idle_01.png"
+   ],
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "frames": [
+    "PainFlog_Walk_01.png",
+    "PainFlog_Walk_02.png",
+    "PainFlog_Walk_03.png",
+    "PainFlog_Walk_02.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "PainFlog_NAttack_01.png",
+    "PainFlog_NAttack_02.png",
+    "PainFlog_NAttack_03.png",
+    "PainFlog_NAttack_04.png"
+   ]
+  },
+  "jump": {
+   "frames": [
+    "PainFlog_Float_01.png"
+   ]
+  },
+  "hurt": {
+   "frames": [
+    "PainFlog_KnockDown_01.png"
+   ]
+  },
+  "down": {
+   "frames": [
+    "PainFlog_KnockDown_01.png",
+    "PainFlog_KnockDown_02.png",
+    "PainFlog_KnockDown_03.png",
+    "PainFlog_KnockDown_04.png"
+   ]
+  },
+  "dead": {
+   "frames": [
+    "PainFlog_KnockDown_01.png",
+    "PainFlog_KnockDown_02.png",
+    "PainFlog_KnockDown_03.png",
+    "PainFlog_KnockDown_04.png"
+   ]
+  }
+ }
+}

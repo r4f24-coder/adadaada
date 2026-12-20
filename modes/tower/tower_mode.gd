@@ -11,7 +11,15 @@ const MAP_PATH := "res://modes/tower/images/map.png"
 const LANE_MIN := 590.0
 const LANE_MAX := 700.0
 
-const ENEMY_COLORS := [Color("a23b3b"), Color("3ba25a"), Color("7b3ba2"), Color("a27b3b"), Color("3b8fa2")]
+const CoinScript = preload("res://modes/tower/coin_drop.gd")
+const MONSTER_DIR := "res://modes/tower/monsters"
+const MONSTER_COUNT := 6
+const BOSS_JSON := "res://characters/_deidara/deidara.json"
+const BOSS_GD := "res://characters/_deidara/deidara.gd"
+
+# Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
+const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
+const DROP_BOSS := {"shadow": 100.0, "jounin": 5.1, "kage": 0.6}
 
 var player = null
 var wave := 0
@@ -21,6 +29,11 @@ var banner_t := 0.0
 var tower = null
 var over_msg := ""
 var map_tex: Texture2D = null
+var boss = null
+var boss_name := ""
+var boss_timer := 0.0
+var banner_msg := ""
+var monster_entries: Array = []
 
 
 func _ready() -> void:
@@ -39,11 +52,29 @@ func _ready() -> void:
 	hud.main = self
 	layer.add_child(hud)
 
+	for i in range(1, MONSTER_COUNT + 1):
+		var dir := "%s/monster_%d" % [MONSTER_DIR, i]
+		monster_entries.append(Game.load_entry("monster_%d" % i, "%s/monster_%d.json" % [dir, i]))
+	Game.wallet()  # muat koin tersimpan
+	_reset_boss_timer()
 	_next_wave()
+
+
+## Bos muncul di waktu yang sangat acak (rata-rata sekitar 1,5 menit, bisa cepat bisa sangat lama).
+func _reset_boss_timer() -> void:
+	boss_timer = clampf(-log(maxf(randf(), 0.0001)) * 90.0, 12.0, 600.0)
 
 
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
+	if game_over:
+		return
+	if boss != null and not is_instance_valid(boss):
+		boss = null
+	if boss == null:
+		boss_timer -= delta
+		if boss_timer <= 0.0:
+			_spawn_boss()
 
 
 func _input(e: InputEvent) -> void:
@@ -69,10 +100,39 @@ func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 	return f
 
 
+func _spawn_monster(pos: Vector2):
+	var f = _spawn(1, pos, false, Color("a23b3b"), Color("dddddd"))
+	var c: Dictionary = monster_entries[randi() % monster_entries.size()]
+	Game.apply_entry(f, c)
+	f.max_hp = 35.0 + wave * 7.0
+	f.hp = f.max_hp
+	f.speed = minf(110.0 + wave * 6.0, 210.0)
+	f.dmg_mult = minf(0.5 + wave * 0.05, 1.0)
+	return f
+
+
+func _spawn_boss() -> void:
+	_reset_boss_timer()
+	var e: Dictionary = Game.load_entry("boss", BOSS_JSON, BOSS_GD)
+	var side := 1230.0 if randf() < 0.5 else 50.0
+	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent)
+	Game.apply_entry(b, e)
+	b.max_hp = 700.0 + wave * 45.0
+	b.hp = b.max_hp
+	b.dmg_mult = minf(0.8 + wave * 0.02, 1.4)
+	b.ai_mult = 1.4
+	b.set_meta("boss", true)
+	boss = b
+	boss_name = str(e.name)
+	banner_msg = "BOS %s MUNCUL!" % boss_name
+	banner_t = 2.5
+
+
 func _next_wave() -> void:
 	if game_over:
 		return
 	wave += 1
+	banner_msg = ""
 	banner_t = 1.5
 	if player and not player.is_dead():
 		player.hp = minf(player.max_hp, player.hp + 25.0)
@@ -81,30 +141,36 @@ func _next_wave() -> void:
 	if tower and not tower.is_dead():
 		tower.hp = minf(tower.max_hp, tower.hp + tower.max_hp * 0.08)
 
-	if wave % 5 == 0:
-		var boss = _spawn(1, Vector2(1200, randf_range(LANE_MIN, LANE_MAX)), false, Color("2b2b2b"), Color("e63946"))
-		boss.max_hp = 350.0 + wave * 20.0
-		boss.hp = boss.max_hp
-		boss.dmg_mult = 1.0
-		boss.speed = 170.0
-		boss.scale = Vector2(1.4, 1.4)
-	else:
-		var n := mini(2 + wave, 7)
-		for i in n:
-			var x := 1230.0 if i % 2 == 0 else 50.0
-			var e = _spawn(1, Vector2(x + randf_range(-30, 30), randf_range(LANE_MIN, LANE_MAX)), false, ENEMY_COLORS[randi() % ENEMY_COLORS.size()], Color("dddddd"))
-			e.max_hp = 45.0 + wave * 8.0
-			e.hp = e.max_hp
-			e.speed = minf(130.0 + wave * 8.0, 230.0)
-			e.dmg_mult = minf(0.5 + wave * 0.05, 1.0)
+	var n := mini(2 + wave, 8)
+	for i in n:
+		var x := 1230.0 if i % 2 == 0 else 50.0
+		_spawn_monster(Vector2(x + randf_range(-30, 30), randf_range(LANE_MIN, LANE_MAX)))
 
 
-func _alive_enemies() -> int:
+func _alive_monsters() -> int:
 	var n := 0
 	for f in get_tree().get_nodes_in_group("fighters"):
-		if f.team == 1 and not f.is_dead():
+		if f.team == 1 and not f.is_dead() and not f.has_meta("boss"):
 			n += 1
 	return n
+
+
+## Undi drop koin: tiap jenis diundi sendiri sesuai persentasenya.
+func _drop_coins(f, is_boss: bool) -> void:
+	var table: Dictionary = DROP_BOSS if is_boss else DROP_MONSTER
+	for kind in table:
+		if randf() * 100.0 >= float(table[kind]):
+			continue
+		var amount := 1
+		if kind == "shadow":
+			amount = 10000 if is_boss else randi_range(100, 1000)
+		var c = CoinScript.new()
+		c.kind = kind
+		c.amount = amount
+		c.picker = player
+		c.ground_y = f.ground_y
+		c.position = f.position + Vector2(0, -40)
+		add_child(c)
 
 
 func _on_tower_destroyed() -> void:
@@ -119,8 +185,14 @@ func _on_died(f) -> void:
 			game_over = true
 			over_msg = "PAHLAWAN GUGUR"
 		return
-	score += 100 * (5 if f.scale.x > 1.0 else 1)
-	if _alive_enemies() == 0 and not game_over:
+	var is_boss: bool = f.has_meta("boss")
+	score += 1000 if is_boss else 100
+	_drop_coins(f, is_boss)
+	if is_boss:
+		banner_msg = "BOS %s TUMBANG!" % boss_name
+		banner_t = 2.0
+		return
+	if _alive_monsters() == 0 and not game_over:
 		await get_tree().create_timer(1.5).timeout
 		_next_wave()
 

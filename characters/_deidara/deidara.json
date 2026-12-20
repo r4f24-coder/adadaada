@@ -5,16 +5,16 @@
   "accent": "#8e1b1b",
   "sheets": [
     {
-      "plist": "res://characters/deidara/Deidara_1.plist"
+      "plist": "res://characters/_deidara/Deidara_1.plist"
     },
     {
-      "plist": "res://characters/deidara/Deidara_2.plist"
+      "plist": "res://characters/_deidara/Deidara_2.plist"
     },
     {
-      "plist": "res://characters/deidara/Deidara_3.plist"
+      "plist": "res://characters/_deidara/Deidara_3.plist"
     },
     {
-      "plist": "res://characters/deidara/Deidara_0.plist"
+      "plist": "res://characters/_deidara/Deidara_0.plist"
     }
   ],
   "stats": {
@@ -37,10 +37,10 @@
     "ultimate_radius": 520,
     "ultimate_damage": 9999,
     "fx_plists": [
-      "res://characters/deidara/Deidara_1.plist",
-      "res://characters/deidara/Deidara_2.plist",
-      "res://characters/deidara/Deidara_3.plist",
-      "res://characters/deidara/Deidara_0.plist"
+      "res://characters/_deidara/Deidara_1.plist",
+      "res://characters/_deidara/Deidara_2.plist",
+      "res://characters/_deidara/Deidara_3.plist",
+      "res://characters/_deidara/Deidara_0.plist"
     ],
     "attack_step": 0
   },
