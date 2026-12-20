@@ -405,7 +405,7 @@ func _draw_tower_hud(p, font) -> void:
 	var fs := 20
 	while fs > 12 and font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > 170.0:
 		fs -= 1
-	var tw := font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var tw: float = font.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	_text(font, Vector2(maxf(52.0 - tw * 0.5, 4.0), 124.0), nm, fs, Color.WHITE)
 
 
