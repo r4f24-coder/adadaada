@@ -27,3 +27,6 @@ Taruh gambar baru mode ini di `images/`.
 ## Area pemulihan tower
 - Elips hijau di lantai sekitar tower. Pemain di dalamnya pulih 4% HP/detik, dan tower pulih 1,5% HP/detik.
 - Mode AUTO: melawan musuh, mengambil koin, mundur ke area ini bila HP di bawah 35% (sampai di atas 85%), dan berjaga di sana bila tidak ada kerjaan.
+
+## Prioritas AUTO (melindungi tower)
+1. HP di bawah 35%: pulih di area tower. 2. Musuh yang menempel dihadapi dulu. 3. Musuh yang paling dekat ke tower (dalam 480 px) dikejar lebih dulu. 4. Koin hanya diambil di sekitar tower saat aman. 5. Selain itu berjaga di sisi tower tempat musuh datang.
