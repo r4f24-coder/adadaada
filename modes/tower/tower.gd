@@ -4,7 +4,7 @@ extends Node2D
 
 signal destroyed
 
-const TEX_PATH := "res://assets/tower.png"
+const TEX_PATH := "res://modes/tower/images/tower.png"
 
 var max_hp := 1500.0
 var hp := 1500.0

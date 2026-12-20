@@ -5,9 +5,9 @@ extends Node2D
 const FighterScript = preload("res://scripts/fighter.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const Game = preload("res://scripts/game.gd")
-const TowerScript = preload("res://scripts/tower.gd")
+const TowerScript = preload("res://modes/tower/tower.gd")
 
-const MAP_PATH := "res://assets/tower_map.png"
+const MAP_PATH := "res://modes/tower/images/map.png"
 const LANE_MIN := 590.0
 const LANE_MAX := 700.0
 
