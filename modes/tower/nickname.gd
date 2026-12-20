@@ -73,7 +73,7 @@ func _on_changed(t: String) -> void:
 	if d.is_empty():
 		info.text = "Pemain baru. Koin mulai dari 0." if ok else "Pakai huruf atau angka."
 	else:
-		info.text = "Data ditemukan  |  LV %d\nShadowCoin %d   JouninCoin %d   KageCoin %d" % [int(d.get("xp", 0)) / Game.XP_PER_LEVEL, int(d.get("shadow", 0)), int(d.get("jounin", 0)), int(d.get("kage", 0))]
+		info.text = "Data ditemukan  |  LV %d\nShadowCoin %d   JouninCoin %d   KageCoin %d" % [Game.level_of(int(d.get("xp", 0))), int(d.get("shadow", 0)), int(d.get("jounin", 0)), int(d.get("kage", 0))]
 
 
 func _on_submit(_t: String) -> void:

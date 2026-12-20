@@ -137,11 +137,37 @@ static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
 static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
 
-const XP_PER_LEVEL := 100
+## XP yang dibutuhkan untuk naik dari level `lv` ke level berikutnya:
+## 0->1 dan 1->2 = 100, 2->3 = 200, ... naik 100 tiap level sampai 10->11 = 1000, setelah itu tetap 1000.
+static func xp_needed(lv: int) -> int:
+	return 100 * clampi(lv, 1, 10)
+
+
+## Level dari total XP.
+static func level_of(total: int) -> int:
+	var lv := 0
+	var left := total
+	while left >= xp_needed(lv):
+		left -= xp_needed(lv)
+		lv += 1
+	return lv
 
 
 static func level() -> int:
-	return xp / XP_PER_LEVEL
+	return level_of(xp)
+
+
+## XP yang sudah terkumpul di level sekarang.
+static func xp_in_level() -> int:
+	var left := xp
+	for lv in level():
+		left -= xp_needed(lv)
+	return left
+
+
+## XP total yang dibutuhkan untuk naik dari level sekarang.
+static func xp_to_next() -> int:
+	return xp_needed(level())
 
 
 static func char_index_by_id(id: String) -> int:

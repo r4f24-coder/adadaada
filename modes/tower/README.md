@@ -35,3 +35,7 @@ Taruh gambar baru mode ini di `images/`.
 - Kiri atas: bulatan ikon, bar HP (merah), chakra (biru muda), nama, lalu level + XP (hijau).
 - Ikon pemain: taruh gambar di `images/avatar_<id karakter>.png` (mis. `avatar_hiruzen.png`) atau `images/avatar.png` untuk semua. Tanpa gambar: warna karakter + huruf awal.
 - Kanan atas: jumlah koin dengan latar gelap. HP tower: bar kecil oranye di bawah tower.
+
+## Tabel XP per level
+Naik dari level n ke n+1 butuh: 0->1 100, 1->2 100, 2->3 200, 3->4 300, ... 9->10 900, 10->11 1000, lalu tetap 1000 XP.
+Total XP sampai level 10 = 4600. Fungsinya ada di `scripts/game.gd` (`xp_needed`, `level_of`).

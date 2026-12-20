@@ -395,12 +395,13 @@ func _draw_tower_hud(p, font) -> void:
 	# Nama (di atas XP)
 	_text(font, Vector2(100, 90), main.nick_label(), 22, Color.WHITE, 260.0)
 	# Level + XP (hijau)
-	var xp_in: int = Game.xp % Game.XP_PER_LEVEL
+	var xp_in: int = Game.xp_in_level()
+	var xp_need: int = Game.xp_to_next()
 	_text(font, Vector2(100, 116), "LV %d" % Game.level(), 18, Color("ffd166"), 50.0)
 	draw_rect(Rect2(150, 100, 170, 18), Color(0, 0, 0, 0.7))
-	draw_rect(Rect2(152, 102, 166.0 * float(xp_in) / float(Game.XP_PER_LEVEL), 14), Color("43d94a"))
+	draw_rect(Rect2(152, 102, 166.0 * float(xp_in) / float(xp_need), 14), Color("43d94a"))
 	draw_rect(Rect2(150, 100, 170, 18), Color(1, 1, 1, 0.5), false, 2.0)
-	_text(font, Vector2(150, 115), "%d/%d XP" % [xp_in, Game.XP_PER_LEVEL], 13, Color.WHITE, 170.0, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(font, Vector2(150, 115), "%d/%d XP" % [xp_in, xp_need], 13, Color.WHITE, 170.0, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 ## Bulatan ikon pemain. Taruh gambar di modes/tower/images/avatar_<id karakter>.png
