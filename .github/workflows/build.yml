@@ -69,17 +69,21 @@ jobs:
         run: |
           godot --headless --export-pack "Android" build/update.pck
           SHA=$(sha256sum build/update.pck | cut -d' ' -f1)
-          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\"}" > build/build_info_remote.json
-          cat build/build_info_remote.json
-          # Terbitkan ke cabang "updates" (satu commit, ditimpa tiap build) - dibaca game lewat raw.githubusercontent.com
+          # Cabang "updates" berisi 2 commit: (1) update.pck, (2) build_info_remote.json yang menunjuk ke commit (1).
+          # Game mengunduh paket lewat alamat terkunci ke commit (1) sehingga tidak bisa tertukar saat penerbitan.
           rm -rf /tmp/upd && mkdir /tmp/upd
-          cp build/update.pck build/build_info_remote.json /tmp/upd/
+          cp build/update.pck /tmp/upd/
           cd /tmp/upd
           git init -q -b updates
           git config user.name "build-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add .
-          git commit -qm "update build ${{ github.run_number }}"
+          git add update.pck
+          git commit -qm "pck build ${{ github.run_number }}"
+          PCK_COMMIT=$(git rev-parse HEAD)
+          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\", \"commit\": \"$PCK_COMMIT\"}" > build_info_remote.json
+          cat build_info_remote.json
+          git add build_info_remote.json
+          git commit -qm "info build ${{ github.run_number }}"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" updates
 
       - name: Tampilkan penyebab error ekspor

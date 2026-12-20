@@ -17,6 +17,7 @@ var http: HTTPRequest
 var stage := ""
 var remote := {}
 var apk_build := 0
+var tries := 0      # percobaan unduh ulang bila sha256 tidak cocok
 var status_text := ""
 var hold := 0.0     # tahan layar boot agar pesan sempat terbaca
 var lines: Array = []   # riwayat pesan boot ini (juga disimpan ke user://update.log)
@@ -55,6 +56,18 @@ func _ready() -> void:
 	label.text = "Memeriksa pembaruan..."
 	if http.request(BASE_URL + "build_info_remote.json?t=%d" % int(Time.get_unix_time_from_system())) != OK:
 		_next()
+
+
+## Alamat paket. Bila info versi menyertakan "commit", pakai alamat terkunci ke commit itu (isinya tidak bisa berubah
+## di tengah penerbitan). Jika tidak, alamat cabang dengan penanda build.
+func _pck_url() -> String:
+	var c := str(remote.get("commit", ""))
+	var u := BASE_URL + "update.pck?b=%d" % int(remote.get("build", 0))
+	if c != "":
+		u = "https://raw.githubusercontent.com/r4f24-coder/adadaada/%s/update.pck" % c
+	if tries > 0:
+		u += ("&" if "?" in u else "?") + "r=%d" % tries
+	return u
 
 
 func _status(t: String, wait: float = 0.0) -> void:
@@ -142,7 +155,7 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 			stage = "download"
 			http.timeout = 120.0
 			http.download_file = PCK_TMP
-			if http.request(BASE_URL + "update.pck?b=%d" % int(remote.get("build", 0))) != OK:
+			if http.request(_pck_url()) != OK:
 				_status("Gagal memulai unduhan", 1.5)
 				_next()
 		else:
@@ -157,7 +170,15 @@ func _install_download() -> void:
 	var want := str(remote.get("sha256", ""))
 	var got := FileAccess.get_sha256(PCK_TMP) if FileAccess.file_exists(PCK_TMP) else ""
 	if want == "" or got != want:
-		_remove(PCK_TMP)   # unduhan rusak / tidak cocok: abaikan
+		_remove(PCK_TMP)
+		if tries < 2:
+			# bisa terjadi bila build baru sedang diterbitkan: coba unduh ulang
+			tries += 1
+			_status("Unduhan tidak cocok, mencoba lagi (%d)..." % tries)
+			stage = "download"
+			http.download_file = PCK_TMP
+			if http.request(_pck_url()) == OK:
+				return
 		_status("Unduhan rusak (sha256 tidak cocok), dilewati", 2.0)
 		_next()
 		return
