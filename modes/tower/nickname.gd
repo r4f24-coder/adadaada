@@ -73,7 +73,7 @@ func _on_changed(t: String) -> void:
 	if d.is_empty():
 		info.text = "Pemain baru. Koin mulai dari 0." if ok else "Pakai huruf atau angka."
 	else:
-		info.text = "Data ditemukan\nShadowCoin %d   JouninCoin %d   KageCoin %d" % [int(d.get("shadow", 0)), int(d.get("jounin", 0)), int(d.get("kage", 0))]
+		info.text = "Data ditemukan  |  LV %d\nShadowCoin %d   JouninCoin %d   KageCoin %d" % [int(d.get("xp", 0)) / Game.XP_PER_LEVEL, int(d.get("shadow", 0)), int(d.get("jounin", 0)), int(d.get("kage", 0))]
 
 
 func _on_submit(_t: String) -> void:
@@ -84,8 +84,12 @@ func _start() -> void:
 	if Game._safe(edit.text) == "":
 		return
 	Game.login(edit.text)
-	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
+	# level 0 / belum punya karakter: pilih 1 dari 3 dulu
+	if Game.char_index_by_id(Game.char_id) < 0:
+		get_tree().change_scene_to_file("res://modes/tower/char_select.tscn")
+	else:
+		get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
 
 
 func _back() -> void:
-	get_tree().change_scene_to_file("res://menu.tscn")
+	get_tree().change_scene_to_file("res://mode_select.tscn")

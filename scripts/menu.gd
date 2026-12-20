@@ -22,6 +22,7 @@ var slide_tween: Tween = null
 
 
 func _ready() -> void:
+	Game.cutins_enabled = true
 	var list: Array = Game.chars()
 	var n := list.size()
 	cur = clampi(Game.p1_char, 0, n - 1)
@@ -58,8 +59,8 @@ func _ready() -> void:
 
 	var vs := _make_button("MULAI 1 vs 1", Vector2(330, 560), Vector2(300, 80))
 	vs.pressed.connect(func(): get_tree().change_scene_to_file("res://versus.tscn"))
-	var sv := _make_button("LINDUNGI TOWER", Vector2(650, 560), Vector2(300, 80))
-	sv.pressed.connect(func(): get_tree().change_scene_to_file("res://modes/tower/nickname.tscn"))
+	var back := _make_button("KEMBALI", Vector2(650, 560), Vector2(300, 80))
+	back.pressed.connect(_to_modes)
 	_show_only(cur)
 
 
@@ -232,9 +233,13 @@ func _process(_delta: float) -> void:
 			p.holder.scale = Vector2(k, k)
 
 
+func _to_modes() -> void:
+	get_tree().change_scene_to_file("res://mode_select.tscn")
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		get_tree().quit()
+		_to_modes()
 
 
 func _draw() -> void:

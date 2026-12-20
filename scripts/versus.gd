@@ -28,6 +28,7 @@ var msg_t := 0.0
 
 
 func _ready() -> void:
+	Game.cutins_enabled = true
 	Game.setup_input()
 	p1_team = Game.player_team()
 	p2_team = Game.enemy_team()  # lawan membawa tim acak

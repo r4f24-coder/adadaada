@@ -262,12 +262,18 @@ func _draw() -> void:
 	draw_rect(Rect2(22, 54, 300.0 * p.energy / p.max_energy, 14), Color("3fa7ff"))
 	draw_string(font, Vector2(30, 40), "HP", HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	if Game.skin_error != "":
-		draw_string(font, Vector2(20, 102), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
+		draw_string(font, Vector2(20, 130), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
 
 	_draw_team(p, 20.0, 78.0, false)
 	if "kills" in main:
 		draw_string(font, Vector2(1000, 40), main.nick_label(), HORIZONTAL_ALIGNMENT_LEFT, 190, 24)
 		draw_string(font, Vector2(1000, 72), "KILL %d" % main.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+		# level & XP (di bawah ikon tim / bar energi)
+		var xp_in: int = Game.xp % Game.XP_PER_LEVEL
+		draw_string(font, Vector2(20, 104), "LV %d" % Game.level(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("ffd166"))
+		draw_rect(Rect2(80, 88, 200, 14), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(82, 90, 196.0 * float(xp_in) / float(Game.XP_PER_LEVEL), 10), Color("7bd88f"))
+		draw_string(font, Vector2(288, 102), "%d/%d XP" % [xp_in, Game.XP_PER_LEVEL], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.8))
 		draw_circle(PAUSE_C, 26.0, Color(0, 0, 0, 0.45))
 		draw_arc(PAUSE_C, 26.0, 0.0, TAU, 24, Color(1, 1, 1, 0.8), 3.0)
 		draw_rect(Rect2(PAUSE_C.x - 9, PAUSE_C.y - 10, 6, 20), Color.WHITE)

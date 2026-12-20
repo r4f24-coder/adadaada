@@ -132,6 +132,23 @@ const LAST_NICK := "user://last_nick.txt"
 static var nick := ""
 static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
 static var kills := 0
+static var xp := 0              # XP total pemain mode survival (100 XP = 1 level)
+static var char_id := ""        # karakter yang dipilih pemain di mode survival
+static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
+
+const XP_PER_LEVEL := 100
+
+
+static func level() -> int:
+	return xp / XP_PER_LEVEL
+
+
+static func char_index_by_id(id: String) -> int:
+	var list := chars()
+	for i in list.size():
+		if list[i].id == id:
+			return i
+	return -1
 
 
 ## Nama file aman dari nickname (huruf/angka/_/-).
@@ -172,6 +189,8 @@ static func login(n: String) -> void:
 	for k in coins:
 		coins[k] = int(d.get(k, 0))
 	kills = int(d.get("kills", 0))
+	xp = int(d.get("xp", 0))
+	char_id = str(d.get("char", ""))
 	var f := FileAccess.open(LAST_NICK, FileAccess.WRITE)
 	if f != null:
 		f.store_string(nick)
@@ -184,7 +203,7 @@ static func save_profile() -> void:
 	DirAccess.make_dir_recursive_absolute(PLAYER_DIR)
 	var f := FileAccess.open(profile_path(nick), FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills}))
+		f.store_string(JSON.stringify({"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id}))
 
 
 static func wallet() -> Dictionary:

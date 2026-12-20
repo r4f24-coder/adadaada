@@ -619,6 +619,8 @@ func _credit_kill(by) -> void:
 
 ## Tampilkan cut-in (urutan gambar hasil konversi GIF) sesuai blok "cutins" di stats.
 func play_cutin(cutin_name: String) -> void:
+	if not Game.cutins_enabled:
+		return
 	var cfg = stats.get("cutins", {})
 	if typeof(cfg) == TYPE_DICTIONARY and cfg.has(cutin_name):
 		CutinScript.play(get_parent(), cfg[cutin_name])

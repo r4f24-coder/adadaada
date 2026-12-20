@@ -17,3 +17,9 @@ Taruh gambar baru mode ini di `images/`.
 - `nickname.tscn`: layar nickname sebelum masuk. Data tiap nickname ada di `user://players/<nickname>.json` (koin, kill).
 - Musuh muncul terus di lapangan (maks. 7 monster). Tombol II / Esc = menu jeda (Lanjut, Simpan & Keluar).
 - Auto-save tiap 10 detik, tiap ambil koin, saat jeda, saat gugur, dan saat aplikasi ditutup.
+
+## Level dan XP (survival)
+- Level 0: pilih 1 dari 3 karakter (`char_select.tscn`), tersimpan di profil. Tidak ada ganti karakter dan tidak ada GIF cut-in.
+- 100 XP = 1 level (otomatis). Monster kecil 5 XP, bos 50 XP. Tiap level: HP +5%, damage +3%, dan HP terisi penuh.
+- Bos hanya muncul setelah level 10.
+- Layar awal (`mode_select.tscn`): 1 vs 1 atau Survival.

@@ -15,6 +15,9 @@ const CoinScript = preload("res://modes/tower/coin_drop.gd")
 const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
 const MAX_MONSTERS := 7
+const BOSS_MIN_LEVEL := 10
+const XP_MONSTER := 5
+const XP_BOSS := 50
 const BOSS_JSON := "res://characters/_deidara/deidara.json"
 const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
@@ -37,6 +40,8 @@ var boss_name := ""
 var boss_timer := 0.0
 var banner_msg := ""
 var monster_entries: Array = []
+var _base_hp := 100.0
+var _shown_level := 0
 
 
 func _ready() -> void:
@@ -47,7 +52,12 @@ func _ready() -> void:
 	tower.destroyed.connect(_on_tower_destroyed)
 	add_child(tower)
 	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
-	player.set_team(Game.player_team())
+	# survival: satu karakter pilihan (tanpa ganti karakter), tanpa GIF cut-in
+	Game.cutins_enabled = false
+	var ci := Game.char_index_by_id(Game.char_id)
+	player.set_team([maxi(ci, 0)])
+	_base_hp = player.max_hp
+	_apply_level(true)
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -86,7 +96,7 @@ func _process(delta: float) -> void:
 			_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)))
 	if boss != null and not is_instance_valid(boss):
 		boss = null
-	if boss == null:
+	if boss == null and Game.level() >= BOSS_MIN_LEVEL:
 		boss_timer -= delta
 		if boss_timer <= 0.0:
 			_spawn_boss()
@@ -143,6 +153,36 @@ func _spawn_boss() -> void:
 	banner_t = 2.5
 
 
+## Tambah XP; naik level otomatis tiap 100 XP. Tiap level: HP +5% dan damage +3%.
+func _add_xp(n: int) -> void:
+	Game.xp += n
+	_apply_level(false)
+
+
+func _apply_level(first: bool) -> void:
+	var lv := Game.level()
+	if player == null or not is_instance_valid(player):
+		return
+	var ratio := player.hp / maxf(player.max_hp, 1.0)
+	player.max_hp = _base_hp * (1.0 + 0.05 * lv)
+	player.dmg_mult = 1.0 + 0.03 * lv
+	if first:
+		player.hp = player.max_hp
+		_shown_level = lv
+		return
+	if lv > _shown_level:
+		_shown_level = lv
+		player.hp = player.max_hp   # naik level = HP penuh
+		player.energy = player.max_energy
+		banner_msg = "LEVEL %d!" % lv
+		if lv == BOSS_MIN_LEVEL:
+			banner_msg = "LEVEL %d! BOS MULAI MUNCUL" % lv
+		banner_t = 2.5
+		Game.save_profile()
+	else:
+		player.hp = player.max_hp * ratio
+
+
 func nick_label() -> String:
 	return Game.nick
 
@@ -191,6 +231,7 @@ func _on_died(f) -> void:
 	var is_boss: bool = f.has_meta("boss")
 	kills += 1
 	Game.kills += 1
+	_add_xp(XP_BOSS if is_boss else XP_MONSTER)
 	_drop_coins(f, is_boss)
 	if is_boss:
 		banner_msg = "BOS %s TUMBANG!" % boss_name
@@ -208,7 +249,7 @@ func set_pause(on: bool) -> void:
 func exit_to_menu() -> void:
 	Game.save_profile()
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://menu.tscn")
+	get_tree().change_scene_to_file("res://mode_select.tscn")
 
 
 func _notification(what: int) -> void:
