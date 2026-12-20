@@ -74,6 +74,7 @@ var swap_cd := 0.0
 var ground_y := 600.0     # tinggi lantai lane saat ini (mode tower: bisa naik/turun)
 var lane_min := 600.0     # batas lane atas (sama dengan lane_max = tidak ada gerak vertikal)
 var lane_max := 600.0
+var auto_recover := false  # AUTO: sedang mundur ke tower untuk memulihkan HP
 var auto_attack := false  # mode AUTO (survival): semua aksi pemain diatur otomatis
 var objective = null      # target utama CPU (mis. tower); null = kejar petarung lawan
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
@@ -210,8 +211,7 @@ func _physics_process(delta: float) -> void:
 
 func _gather_player_input() -> void:
 	if auto_attack:
-		# mode AUTO: bergerak, menyerang, skill, dan ultimate diatur otomatis (seperti CPU)
-		_gather_ai(get_physics_process_delta_time())
+		_gather_auto(get_physics_process_delta_time())
 		return
 	intent.move = Input.get_axis("left", "right")
 	intent.move_y = Input.get_axis("up", "down")
@@ -221,6 +221,74 @@ func _gather_player_input() -> void:
 	intent.skill3 = Input.is_action_just_pressed("skill3")
 	intent.swap = Input.is_action_just_pressed("swap")
 	intent.ult = Input.is_action_just_pressed("ult")
+
+
+## Otak mode AUTO pemain: lawan musuh, ambil koin, mundur ke tower bila HP rendah, dan
+## jaga tower (berdiri di area pemulihan) saat tidak ada kerjaan. Tidak diam kebingungan.
+func _gather_auto(delta: float) -> void:
+	var tw = null
+	for t in get_tree().get_nodes_in_group("towers"):
+		if not t.is_dead():
+			tw = t
+	var en = null
+	var ed := 1.0e9
+	for f in get_tree().get_nodes_in_group("fighters"):
+		if f.team != team and not f.is_dead():
+			var d: float = absf(f.position.x - position.x) + absf(f.ground_y - ground_y) * 1.5
+			if d < ed:
+				ed = d
+				en = f
+	var frac := hp / maxf(max_hp, 1.0)
+	if frac < 0.35:
+		auto_recover = true
+	elif frac > 0.85:
+		auto_recover = false
+
+	# 1) HP rendah: ke area pemulihan tower (tetap memukul musuh yang menempel)
+	if auto_recover and tw != null and not tw.in_heal_zone(self):
+		_auto_goto(tw.heal_spot(position.x), 20.0)
+		if en != null and ed <= 100.0:
+			intent.attack = true
+		return
+	# 2) musuh dekat: bertarung
+	if en != null and ed < 240.0:
+		_gather_auto_fight(delta)
+		return
+	# sedang memulihkan HP di area tower: diam di situ sampai HP cukup
+	if auto_recover and tw != null:
+		return
+	# 3) ada koin: ambil
+	var coin = null
+	var cd := 1.0e9
+	for c in get_tree().get_nodes_in_group("coins"):
+		var d2: float = absf(c.position.x - position.x) + absf(c.ground_y - ground_y)
+		if d2 < cd:
+			cd = d2
+			coin = c
+	if coin != null:
+		_auto_goto(Vector2(coin.position.x, coin.ground_y), 14.0)
+		return
+	# 4) musuh jauh: kejar
+	if en != null:
+		_gather_auto_fight(delta)
+		return
+	# 5) tidak ada apa-apa: jaga tower di area pemulihan
+	if tw != null and not tw.in_heal_zone(self):
+		_auto_goto(tw.heal_spot(position.x), 20.0)
+
+
+func _gather_auto_fight(delta: float) -> void:
+	_gather_ai(delta)
+
+
+## Jalan menuju titik p (x dan lane y), berhenti bila sudah dalam jarak `stop`.
+func _auto_goto(p: Vector2, stop: float) -> void:
+	var dx := p.x - position.x
+	intent.move = 0.0 if absf(dx) < stop else (1.0 if dx > 0.0 else -1.0)
+	var dy := p.y - ground_y
+	intent.move_y = 0.0 if absf(dy) < 10.0 else (1.0 if dy > 0.0 else -1.0)
+	if intent.move == 0.0 and absf(dx) >= 1.0:
+		intent.face = 1 if dx > 0.0 else -1
 
 
 func _in_range(d: float, r: Vector2) -> bool:
@@ -266,10 +334,10 @@ func _gather_ai(delta: float) -> void:
 	var dir := 1.0 if dx > 0.0 else -1.0
 
 	if ai_t <= 0.0:
-		ai_t = randf_range(0.25, 0.6)
+		ai_t = randf_range(0.08, 0.2) if is_player else randf_range(0.25, 0.6)
 		if dist > 80.0:
 			ai_dir = dir
-		elif dist < 35.0 and not on_tower:
+		elif dist < 35.0 and not on_tower and not is_player:
 			ai_dir = -dir if randf() < 0.5 else 0.0
 		else:
 			ai_dir = 0.0

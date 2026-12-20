@@ -17,6 +17,7 @@ var _done := false
 
 
 func _ready() -> void:
+	add_to_group("coins")
 	var path: String = IMG_DIR + kind + "coin.png"
 	if ResourceLoader.exists(path):
 		_tex = load(path)

@@ -23,3 +23,7 @@ Taruh gambar baru mode ini di `images/`.
 - 100 XP = 1 level (otomatis). Monster kecil 5 XP, bos 50 XP. Tiap level: HP +5%, damage +3%, dan HP terisi penuh.
 - Bos hanya muncul setelah level 10.
 - Layar awal (`mode_select.tscn`): 1 vs 1 atau Survival.
+
+## Area pemulihan tower
+- Elips hijau di lantai sekitar tower. Pemain di dalamnya pulih 4% HP/detik, dan tower pulih 1,5% HP/detik.
+- Mode AUTO: melawan musuh, mengambil koin, mundur ke area ini bila HP di bawah 35% (sampai di atas 85%), dan berjaga di sana bila tidak ada kerjaan.

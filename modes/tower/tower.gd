@@ -13,6 +13,11 @@ var half_width := 95.0      # lebar sentuh (dari titik tengah) untuk serangan
 var sprite_scale := 0.30
 var flash := 0.0
 var dead := false
+const HEAL_RX := 240.0      # area pemulihan di sekitar tower (elips di lantai)
+const HEAL_RY := 90.0
+const TOWER_HEAL := 0.015   # tower pulih 1,5% HP-nya per detik bila pemain dekat
+const PLAYER_HEAL := 0.04   # pemain pulih 4% HP per detik di dekat tower
+var healing := false
 var _tex: Texture2D = null
 
 
@@ -45,12 +50,35 @@ func take_damage(amount: float) -> void:
 		destroyed.emit()
 
 
+func in_heal_zone(f) -> bool:
+	return absf(f.position.x - position.x) <= HEAL_RX and absf(f.ground_y - ground_y) <= HEAL_RY
+
+
+## Titik berdiri di area pemulihan (sisi yang sama dengan pemain, agar tidak menyeberang tower).
+func heal_spot(from_x: float) -> Vector2:
+	var side := -1.0 if from_x < position.x else 1.0
+	return Vector2(position.x + side * 150.0, ground_y)
+
+
 func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
+	healing = false
+	if not dead:
+		for f in get_tree().get_nodes_in_group("fighters"):
+			if f.is_player and not f.is_dead() and in_heal_zone(f):
+				healing = true
+				f.hp = minf(f.max_hp, f.hp + f.max_hp * PLAYER_HEAL * delta)
+				hp = minf(max_hp, hp + max_hp * TOWER_HEAL * delta)
 	queue_redraw()
 
 
 func _draw() -> void:
+	# area pemulihan di lantai: hijau terang saat ada pemain di dalamnya
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, HEAL_RY / HEAL_RX))
+	var a := 0.9 if healing else 0.3
+	draw_circle(Vector2.ZERO, HEAL_RX, Color(0.3, 1.0, 0.5, 0.18 if healing else 0.05))
+	draw_arc(Vector2.ZERO, HEAL_RX, 0.0, TAU, 64, Color(0.4, 1.0, 0.6, a), 3.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _tex != null:
 		var sz := _tex.get_size() * sprite_scale
 		var col := Color(1, 0.55, 0.55) if flash > 0.0 else Color.WHITE
