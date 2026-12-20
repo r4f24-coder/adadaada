@@ -8,6 +8,7 @@ const PCK_TMP := "user://update.pck.tmp"
 const VER_CACHE := "user://update_build.txt"   # nomor build paket yang tersimpan
 const BAD_CACHE := "user://update_bad.txt"     # nomor build paket yang bikin game gagal buka
 const PENDING := "user://boot_pending"         # ada = boot terakhir belum sampai menu (mode aman)
+const STATUS := "user://update_status.txt"      # hasil pembaruan terakhir (dibaca layar menu)
 const NEXT_SCENE := "res://mode_select.tscn"
 
 var label: Label
@@ -15,6 +16,8 @@ var http: HTTPRequest
 var stage := ""
 var remote := {}
 var apk_build := 0
+var status_text := ""
+var hold := 0.0     # tahan layar boot agar pesan sempat terbaca
 
 
 func _ready() -> void:
@@ -45,6 +48,13 @@ func _ready() -> void:
 	label.text = "Memeriksa pembaruan..."
 	if http.request(BASE_URL + "build_info_remote.json") != OK:
 		_next()
+
+
+func _status(t: String, wait: float = 0.0) -> void:
+	status_text = t
+	label.text = t
+	_write(STATUS, t)
+	hold = maxf(hold, wait)
 
 
 func _online_allowed() -> bool:
@@ -99,15 +109,21 @@ func _load_cached_patch() -> void:
 	if not ProjectSettings.load_resource_pack(PCK_CACHE, true):
 		_discard_patch(true)
 		_remove(PENDING)
+		_status("Pembaruan tersimpan gagal dimuat (dibuang)", 2.0)
+		return
+	var now := _read_build("res://build_info.json")
+	_status("Pembaruan aktif: build %d (APK build %d)" % [now, apk_build])
 
 
 func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		_status("Cek pembaruan gagal (hasil %d, kode %d, tahap %s)" % [result, code, stage], 1.5)
 		_next()
 		return
 	if stage == "version":
 		var d = JSON.parse_string(body.get_string_from_utf8())
 		if typeof(d) != TYPE_DICTIONARY:
+			_status("Data versi di server tidak terbaca", 1.5)
 			_next()
 			return
 		remote = d
@@ -118,8 +134,11 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 			http.timeout = 120.0
 			http.download_file = PCK_TMP
 			if http.request(BASE_URL + "update.pck") != OK:
+				_status("Gagal memulai unduhan", 1.5)
 				_next()
 		else:
+			if not status_text.begins_with("Pembaruan aktif"):
+				_status("Sudah versi terbaru (build %d)" % current)
 			_next()
 	elif stage == "download":
 		_install_download()
@@ -127,17 +146,35 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 
 func _install_download() -> void:
 	var want := str(remote.get("sha256", ""))
-	if want == "" or FileAccess.get_sha256(PCK_TMP) != want:
+	var got := FileAccess.get_sha256(PCK_TMP) if FileAccess.file_exists(PCK_TMP) else ""
+	if want == "" or got != want:
 		_remove(PCK_TMP)   # unduhan rusak / tidak cocok: abaikan
+		_status("Unduhan rusak (sha256 tidak cocok), dilewati", 2.0)
 		_next()
 		return
 	_remove(PCK_CACHE)
-	DirAccess.rename_absolute(PCK_TMP, PCK_CACHE)
-	_write(VER_CACHE, str(int(remote.get("build", 0))))
+	var err := DirAccess.rename_absolute(PCK_TMP, PCK_CACHE)
+	if err != OK:
+		err = DirAccess.copy_absolute(PCK_TMP, PCK_CACHE)
+		_remove(PCK_TMP)
+	if err != OK or not FileAccess.file_exists(PCK_CACHE):
+		_status("Gagal menyimpan paket (kode %d)" % err, 2.0)
+		_next()
+		return
+	var want_build := int(remote.get("build", 0))
+	_write(VER_CACHE, str(want_build))
 	_write(PENDING, "1")
 	if not ProjectSettings.load_resource_pack(PCK_CACHE, true):
-		_discard_patch(true)
+		_discard_patch(false)
 		_remove(PENDING)
+		_status("Paket diunduh tetapi gagal dimuat", 2.5)
+		_next()
+		return
+	var now := _read_build("res://build_info.json")
+	if now == want_build:
+		_status("Pembaruan terpasang: build %d" % now, 1.2)
+	else:
+		_status("Paket dimuat tetapi isi tidak berganti (build %d, seharusnya %d)" % [now, want_build], 3.0)
 	_next()
 
 
@@ -150,5 +187,6 @@ func _process(_delta: float) -> void:
 
 func _next() -> void:
 	stage = ""
-	label.text = "Memuat..."
+	if hold > 0.0:
+		await get_tree().create_timer(hold).timeout
 	get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)

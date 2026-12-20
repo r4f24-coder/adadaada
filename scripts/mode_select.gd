@@ -23,6 +23,23 @@ func _ready() -> void:
 	_btn("1 vs 1", Vector2(340, 330), "res://menu.tscn")
 	_btn("SURVIVAL", Vector2(680, 330), "res://modes/tower/nickname.tscn")
 
+	# info versi (bantu memastikan pembaruan aktif): nomor build yang berjalan + hasil pembaruan terakhir
+	var build := 0
+	if FileAccess.file_exists("res://build_info.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://build_info.json"))
+		if typeof(d) == TYPE_DICTIONARY:
+			build = int(d.get("build", 0))
+	var info := Label.new()
+	var st := ""
+	if FileAccess.file_exists("user://update_status.txt"):
+		st = FileAccess.get_file_as_string("user://update_status.txt")
+	info.text = "build %d   %s" % [build, st]
+	info.position = Vector2(10, 690)
+	info.size = Vector2(1260, 24)
+	info.add_theme_font_size_override("font_size", 14)
+	info.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	add_child(info)
+
 	var h := Label.new()
 	h.text = "1 vs 1: lawan CPU, tim 3 karakter      SURVIVAL: lindungi tower, naik level"
 	h.position = Vector2(0, 520)
