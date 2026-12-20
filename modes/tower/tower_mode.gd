@@ -165,7 +165,7 @@ func _apply_level(first: bool) -> void:
 	var lv := Game.level()
 	if player == null or not is_instance_valid(player):
 		return
-	var ratio := player.hp / maxf(player.max_hp, 1.0)
+	var ratio: float = player.hp / maxf(player.max_hp, 1.0)
 	player.max_hp = _base_hp * (1.0 + 0.05 * lv)
 	player.dmg_mult = 1.0 + 0.03 * lv
 	if first:

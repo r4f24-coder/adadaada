@@ -69,7 +69,7 @@ func _label(t: String, pos: Vector2, fs: int, col: Color) -> void:
 func _on_changed(t: String) -> void:
 	var ok := Game._safe(t) != ""
 	start_btn.disabled = not ok
-	var d := Game.peek_profile(t) if ok else {}
+	var d: Dictionary = Game.peek_profile(t) if ok else {}
 	if d.is_empty():
 		info.text = "Pemain baru. Koin mulai dari 0." if ok else "Pakai huruf atau angka."
 	else:
