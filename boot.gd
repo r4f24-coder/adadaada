@@ -2,7 +2,8 @@ extends Control
 ## Layar awal: memuat pembaruan (.pck) yang tersimpan, lalu mengecek pembaruan baru di GitHub Releases.
 ## Penting: skrip ini tidak boleh memuat resource game lain sebelum paket update dimuat.
 
-const BASE_URL := "https://github.com/r4f24-coder/adadaada/releases/download/latest/"
+# File pembaruan ada di cabang "updates" (alamat langsung, tanpa pengalihan; unduhan Releases gagal 404 di Godot)
+const BASE_URL := "https://raw.githubusercontent.com/r4f24-coder/adadaada/updates/"
 const PCK_CACHE := "user://update.pck"
 const PCK_TMP := "user://update.pck.tmp"
 const VER_CACHE := "user://update_build.txt"   # nomor build paket yang tersimpan
@@ -52,7 +53,7 @@ func _ready() -> void:
 	http.request_completed.connect(_on_done)
 	stage = "version"
 	label.text = "Memeriksa pembaruan..."
-	if http.request(BASE_URL + "build_info_remote.json") != OK:
+	if http.request(BASE_URL + "build_info_remote.json?t=%d" % int(Time.get_unix_time_from_system())) != OK:
 		_next()
 
 
@@ -141,7 +142,7 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 			stage = "download"
 			http.timeout = 120.0
 			http.download_file = PCK_TMP
-			if http.request(BASE_URL + "update.pck") != OK:
+			if http.request(BASE_URL + "update.pck?b=%d" % int(remote.get("build", 0))) != OK:
 				_status("Gagal memulai unduhan", 1.5)
 				_next()
 		else:

@@ -62,7 +62,7 @@ jobs:
           godot --headless --import || true
           godot --headless --verbose --export-debug "Android" build/ShadowBrawl.apk 2>&1 | tee export.log
 
-      - name: Buat paket pembaruan (.pck) dan terbitkan ke Releases
+      - name: Buat paket pembaruan (.pck) dan terbitkan ke cabang updates
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -71,8 +71,16 @@ jobs:
           SHA=$(sha256sum build/update.pck | cut -d' ' -f1)
           echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\"}" > build/build_info_remote.json
           cat build/build_info_remote.json
-          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Pembaruan terbaru" --notes "Paket pembaruan otomatis untuk game (jangan dihapus)."
-          gh release upload latest build/update.pck build/build_info_remote.json --clobber
+          # Terbitkan ke cabang "updates" (satu commit, ditimpa tiap build) - dibaca game lewat raw.githubusercontent.com
+          rm -rf /tmp/upd && mkdir /tmp/upd
+          cp build/update.pck build/build_info_remote.json /tmp/upd/
+          cd /tmp/upd
+          git init -q -b updates
+          git config user.name "build-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add .
+          git commit -qm "update build ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" updates
 
       - name: Tampilkan penyebab error ekspor
         if: failure()
