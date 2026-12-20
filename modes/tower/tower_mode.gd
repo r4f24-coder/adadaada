@@ -58,6 +58,7 @@ func _ready() -> void:
 	player.set_team([maxi(ci, 0)])
 	_base_hp = player.max_hp
 	player.auto_attack = Game.auto_attack
+	player.ai_mult = 1.5
 	_apply_level(true)
 
 	var layer := CanvasLayer.new()

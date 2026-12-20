@@ -93,7 +93,19 @@ func _me():
 
 
 ## Tombol jurus disembunyikan bila karakter tidak punya jurus itu.
+func _auto_on() -> bool:
+	return stick_on and Game.auto_attack
+
+
+func _release_all() -> void:
+	for idx in fingers.keys():
+		_release(idx)
+	_release_stick()
+
+
 func _visible(a: String) -> bool:
+	if _auto_on():
+		return false  # mode AUTO: tombol serang/skill disembunyikan
 	var p = _me()
 	if p == null or not is_instance_valid(p) or p.moveset == null:
 		return true
@@ -197,6 +209,7 @@ func _pause_tap(pos: Vector2) -> bool:
 			main.exit_to_menu()
 		return true
 	if not main.game_over and main.has_method("toggle_auto") and pos.distance_to(AUTO_C) <= 36.0:
+		_release_all()
 		main.toggle_auto()
 		return true
 	if not main.game_over and pos.distance_to(PAUSE_C) <= 40.0:
@@ -222,6 +235,8 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not show_touch and _pause_tap(e.position):
 		return
 	if main != null and "paused_menu" in main and main.paused_menu:
+		return
+	if _auto_on():
 		return
 	if stick_on:
 		if e is InputEventScreenTouch:
@@ -292,7 +307,7 @@ func _draw() -> void:
 
 	if show_touch:
 		_draw_buttons()
-		if stick_on:
+		if stick_on and not Game.auto_attack:
 			draw_circle(STICK_C, STICK_R, Color(0, 0, 0, 0.28))
 			draw_arc(STICK_C, STICK_R, 0.0, TAU, 48, Color(1, 1, 1, 0.55), 3.0)
 			draw_circle(STICK_C + stick_vec * STICK_R * 0.7, 42.0, Color(1, 1, 1, 0.45 if stick_idx >= 0 else 0.25))

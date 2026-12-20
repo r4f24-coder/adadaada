@@ -74,7 +74,7 @@ var swap_cd := 0.0
 var ground_y := 600.0     # tinggi lantai lane saat ini (mode tower: bisa naik/turun)
 var lane_min := 600.0     # batas lane atas (sama dengan lane_max = tidak ada gerak vertikal)
 var lane_max := 600.0
-var auto_attack := false  # serang otomatis bila ada musuh dekat (mode survival)
+var auto_attack := false  # mode AUTO (survival): semua aksi pemain diatur otomatis
 var objective = null      # target utama CPU (mis. tower); null = kejar petarung lawan
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
@@ -209,6 +209,10 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------- input / AI
 
 func _gather_player_input() -> void:
+	if auto_attack:
+		# mode AUTO: bergerak, menyerang, skill, dan ultimate diatur otomatis (seperti CPU)
+		_gather_ai(get_physics_process_delta_time())
+		return
 	intent.move = Input.get_axis("left", "right")
 	intent.move_y = Input.get_axis("up", "down")
 	intent.attack = Input.is_action_just_pressed("attack")
@@ -217,19 +221,6 @@ func _gather_player_input() -> void:
 	intent.skill3 = Input.is_action_just_pressed("skill3")
 	intent.swap = Input.is_action_just_pressed("swap")
 	intent.ult = Input.is_action_just_pressed("ult")
-	if auto_attack and state != S.DEAD and root_t <= 0.0:
-		var near = null
-		var best := 1.0e9
-		for f in get_tree().get_nodes_in_group("fighters"):
-			if f.team != team and not f.is_dead():
-				var d := absf(f.position.x - position.x)
-				if d < best and absf(f.ground_y - ground_y) < 60.0:
-					best = d
-					near = f
-		if near != null and best <= 100.0:
-			intent.attack = true
-			if intent.move == 0.0:
-				intent.face = 1 if near.position.x > position.x else -1
 
 
 func _in_range(d: float, r: Vector2) -> bool:
@@ -246,17 +237,17 @@ func _can_ult() -> bool:
 
 func _gather_ai(delta: float) -> void:
 	# Pilih sasaran: petarung lawan terdekat yang cukup dekat, kalau tidak ada dan ada objective -> objective
-	if target == null or not is_instance_valid(target) or target.is_dead() or (objective != null and ai_retarget <= 0.0):
+	if target == null or not is_instance_valid(target) or target.is_dead() or ((objective != null or is_player) and ai_retarget <= 0.0):
 		target = null
 		ai_retarget = 0.5
 		var best := 1.0e9
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if f.team != team and not f.is_dead():
 				var d: float = absf(f.position.x - position.x) + absf(f.ground_y - ground_y)
-				if objective == null:
+				if objective == null and not is_player:
 					target = f
 					break
-				if d < best and d < 320.0:
+				if d < best and (objective == null or d < 320.0):
 					best = d
 					target = f
 		if target == null and objective != null and is_instance_valid(objective) and not objective.is_dead():
