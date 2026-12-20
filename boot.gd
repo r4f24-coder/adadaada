@@ -18,6 +18,11 @@ var remote := {}
 var apk_build := 0
 var status_text := ""
 var hold := 0.0     # tahan layar boot agar pesan sempat terbaca
+var lines: Array = []   # riwayat pesan boot ini (juga disimpan ke user://update.log)
+var waiting := false
+var wait_left := 0.0
+var tapped := false
+const LOG := "user://update.log"
 
 
 func _ready() -> void:
@@ -27,9 +32,10 @@ func _ready() -> void:
 	bg.size = Vector2(1280, 720)
 	add_child(bg)
 	label = Label.new()
-	label.position = Vector2(0, 320)
-	label.size = Vector2(1280, 60)
+	label.position = Vector2(40, 200)
+	label.size = Vector2(1200, 400)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", 28)
 	label.text = "Memuat..."
 	add_child(label)
@@ -52,8 +58,10 @@ func _ready() -> void:
 
 func _status(t: String, wait: float = 0.0) -> void:
 	status_text = t
-	label.text = t
+	lines.append(t)
+	label.text = "\n".join(lines)
 	_write(STATUS, t)
+	_write(LOG, "\n".join(lines))
 	hold = maxf(hold, wait)
 
 
@@ -178,15 +186,29 @@ func _install_download() -> void:
 	_next()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if stage == "download" and http != null:
 		var total := http.get_body_size()
 		var got := http.get_downloaded_bytes()
-		label.text = "Mengunduh pembaruan... %d%%" % (int(100.0 * got / total) if total > 0 else 0)
+		label.text = "\n".join(lines) + "\nMengunduh pembaruan... %d%%" % (int(100.0 * got / total) if total > 0 else 0)
+	if waiting:
+		wait_left -= delta
+		if tapped or wait_left <= 0.0:
+			waiting = false
+			get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)
+
+
+func _input(e: InputEvent) -> void:
+	if waiting and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed) or (e is InputEventMouseButton and e.pressed)):
+		tapped = true
 
 
 func _next() -> void:
 	stage = ""
 	if hold > 0.0:
-		await get_tree().create_timer(hold).timeout
-	get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)
+		# pesan penting: tahan lama dan tunggu sentuhan agar sempat dibaca
+		label.text = "\n".join(lines) + "\n\n(sentuh layar untuk lanjut)"
+		waiting = true
+		wait_left = maxf(hold * 4.0, 8.0)
+	else:
+		get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)

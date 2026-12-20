@@ -31,13 +31,19 @@ func _ready() -> void:
 			build = int(d.get("build", 0))
 	var info := Label.new()
 	var st := ""
-	if FileAccess.file_exists("user://update_status.txt"):
+	if FileAccess.file_exists("user://update.log"):
+		st = FileAccess.get_file_as_string("user://update.log")
+	elif FileAccess.file_exists("user://update_status.txt"):
 		st = FileAccess.get_file_as_string("user://update_status.txt")
-	info.text = "build %d   %s" % [build, st]
-	info.position = Vector2(10, 690)
-	info.size = Vector2(1260, 24)
-	info.add_theme_font_size_override("font_size", 14)
-	info.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+	info.text = "Build %d\n%s" % [build, st]
+	info.position = Vector2(12, 560)
+	info.size = Vector2(900, 150)
+	info.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size", 20)
+	info.add_theme_color_override("font_color", Color("ffe27a"))
+	info.add_theme_color_override("font_outline_color", Color.BLACK)
+	info.add_theme_constant_override("outline_size", 5)
 	add_child(info)
 
 	var h := Label.new()
