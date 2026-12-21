@@ -105,9 +105,9 @@ func _ready() -> void:
 	banner_t = 2.5
 
 
-## Bos muncul di waktu yang sangat acak (rata-rata sekitar 1,5 menit, bisa cepat bisa sangat lama).
+## Bos muncul di waktu acak, paling lama 2,5 menit setelah bos sebelumnya.
 func _reset_boss_timer() -> void:
-	boss_timer = clampf(-log(maxf(randf(), 0.0001)) * 90.0, 12.0, 600.0)
+	boss_timer = randf_range(30.0, 150.0)   # bos muncul tiap 30-150 detik (tidak ada lagi jeda sampai 10 menit)
 
 
 func _process(delta: float) -> void:
