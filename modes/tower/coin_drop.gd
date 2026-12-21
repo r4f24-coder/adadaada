@@ -59,6 +59,8 @@ func _collect() -> void:
 	lab.add_theme_color_override("font_color", Color("ffe27a"))
 	lab.add_theme_constant_override("outline_size", 6)
 	lab.add_theme_color_override("font_outline_color", Color.BLACK)
+	if kind == "kage" and get_parent().has_method("show_kage_popup"):
+		get_parent().show_kage_popup(amount)
 	lab.position = position + Vector2(-40, -90)
 	lab.z_index = 30
 	get_parent().add_child(lab)

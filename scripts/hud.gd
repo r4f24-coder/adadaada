@@ -380,7 +380,9 @@ func _draw_wallet(font) -> void:
 			coin_tex[k] = load(path) if ResourceLoader.exists(path) else null
 		var t = coin_tex[k]
 		if t != null:
-			draw_texture_rect(t, Rect2(992, y, 26, 26), false)
+			var ts: Vector2 = t.get_size()
+			var sc: float = minf(26.0 / ts.x, 26.0 / ts.y)
+			draw_texture_rect(t, Rect2(1005.0 - ts.x * sc * 0.5, y + 13.0 - ts.y * sc * 0.5, ts.x * sc, ts.y * sc), false)
 		_text(font, Vector2(1028, y + 21.0), _fmt(int(w.get(k, 0))), 22, Color("ffe27a"), 160.0)
 
 

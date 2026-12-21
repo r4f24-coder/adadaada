@@ -8,6 +8,7 @@ const Game = preload("res://scripts/game.gd")
 const TowerScript = preload("res://modes/tower/tower.gd")
 
 const MAP_PATH := "res://modes/tower/images/map.png"
+const MAP_BOSS_PATH := "res://modes/tower/images/map_boss.jpg"
 const LANE_MIN := 590.0
 const LANE_MAX := 700.0
 
@@ -44,6 +45,8 @@ var banner_t := 0.0
 var tower = null
 var over_msg := ""
 var map_tex: Texture2D = null
+var map_boss_tex: Texture2D = null
+var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
 var boss = null
 var boss_name := ""
 var boss_timer := 0.0
@@ -57,6 +60,8 @@ func _ready() -> void:
 	Game.setup_input()
 	if ResourceLoader.exists(MAP_PATH):
 		map_tex = load(MAP_PATH)
+	if ResourceLoader.exists(MAP_BOSS_PATH):
+		map_boss_tex = load(MAP_BOSS_PATH)
 	tower = TowerScript.new()
 	tower.destroyed.connect(_on_tower_destroyed)
 	add_child(tower)
@@ -97,6 +102,8 @@ func _reset_boss_timer() -> void:
 
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
+	var boss_alive: bool = boss != null and is_instance_valid(boss) and not boss.is_dead()
+	boss_blend = move_toward(boss_blend, 1.0 if boss_alive else 0.0, delta * 0.8)
 	if game_over:
 		return
 	# simpan otomatis tiap 10 detik
@@ -367,3 +374,62 @@ func _draw() -> void:
 		draw_texture_rect(map_tex, Rect2((1280.0 - w) * 0.5, 0, w, h), false)
 	else:
 		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))
+	if map_boss_tex != null and boss_blend > 0.0:
+		draw_texture_rect(map_boss_tex, Rect2(0, 0, 1280, 720), false, Color(1, 1, 1, boss_blend))
+
+
+## Popup besar saat mendapat KageCoin.
+func show_kage_popup(amount: int) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 25
+	add_child(layer)
+	var root := Control.new()
+	root.size = Vector2(1280, 720)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.82)
+	bg.position = Vector2(440, 200)
+	bg.size = Vector2(400, 250)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
+	var frame := ReferenceRect.new()
+	frame.position = bg.position
+	frame.size = bg.size
+	frame.border_color = Color("ffd166")
+	frame.border_width = 3.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
+	var tex_path := "res://modes/tower/images/kagecoin.png"
+	if ResourceLoader.exists(tex_path):
+		var icon := TextureRect.new()
+		icon.texture = load(tex_path)
+		icon.position = Vector2(590, 270)
+		icon.size = Vector2(100, 118)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(icon)
+	var title := Label.new()
+	title.text = "DAPAT KAGECOIN!"
+	title.position = Vector2(440, 214)
+	title.size = Vector2(400, 40)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color("ffd166"))
+	root.add_child(title)
+	var sub := Label.new()
+	sub.text = "+%d KageCoin" % amount
+	sub.position = Vector2(440, 394)
+	sub.size = Vector2(400, 40)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 28)
+	sub.add_theme_color_override("font_color", Color.WHITE)
+	root.add_child(sub)
+	root.modulate.a = 0.0
+	var tw := root.create_tween()
+	tw.tween_property(root, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(2.2)
+	tw.tween_property(root, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(layer.queue_free)
