@@ -94,7 +94,7 @@ def main() -> int:
     skills = sorted(k for k in g if re.search(r"skill\d+", k.lower()))
     for i, k in enumerate(skills[:4]):
         anim[["skill1", "skill2", "skill3", "ultimate"][i]] = {"prefix": k}
-    p = pick(g, "hurt"); anim["hurt"] = {"prefix": p} if p else None
+    p = pick({k: v for k, v in g.items() if "air" not in k.lower()}, "hurt"); anim["hurt"] = {"prefix": p} if p else None
     kd = pick(g, "knockdown", "down")
     if kd:
         fr = sorted(g[kd])
