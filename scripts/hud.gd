@@ -49,7 +49,11 @@ func _ready() -> void:
 		buttons.erase("left")
 		buttons.erase("right")
 		buttons["ult"] = [Vector2(1200, 420), 58.0, "ULT"]     # di samping S3
-		buttons["swap"] = [Vector2(1238, 222), 38.0, ""]       # ganti hero (ikon panah)
+		buttons.erase("swap")
+		# ganti hero: satu tombol per penjaga (ikon karakternya), tersusun di atas ULT
+		buttons["pov0"] = [Vector2(1236, 190), 30.0, ""]
+		buttons["pov1"] = [Vector2(1236, 255), 30.0, ""]
+		buttons["pov2"] = [Vector2(1236, 320), 30.0, ""]
 
 
 func _exit_tree() -> void:
@@ -115,8 +119,8 @@ func _release_all() -> void:
 
 
 func _visible(a: String) -> bool:
-	if a == "swap" and stick_on and main.has_method("has_guards"):
-		return main.has_guards()   # mode tower: tombol GANTI = ganti sudut pandang ke penjaga
+	if a.begins_with("pov"):
+		return main.pov_node(int(a.substr(3))) != null
 	if _auto_on():
 		return false  # mode AUTO: tombol serang/skill disembunyikan
 	var p = _me()
@@ -166,6 +170,9 @@ func _draw_buttons() -> void:
 		var b: Array = buttons[a]
 		var c: Vector2 = b[0]
 		var r: float = b[1]
+		if a.begins_with("pov"):
+			_draw_pov(int(a.substr(3)), c, r)
+			continue
 		var on: bool = pressed.get(a, 0) > 0
 		var tint: Color = colors.get(a, Color.WHITE)
 		var is_ready := true
@@ -205,6 +212,9 @@ func _draw_buttons() -> void:
 
 func _press(idx: int, action: String) -> void:
 	fingers[idx] = action
+	if action.begins_with("pov"):
+		main.pov_to(int(action.substr(3)))
+		return
 	pressed[action] = pressed.get(action, 0) + 1
 	Input.action_press(action)
 
@@ -214,6 +224,8 @@ func _release(idx: int) -> void:
 		return
 	var a: String = fingers[idx]
 	fingers.erase(idx)
+	if a.begins_with("pov"):
+		return
 	pressed[a] = maxi(0, pressed.get(a, 1) - 1)
 	if pressed[a] == 0:
 		Input.action_release(a)
@@ -396,6 +408,39 @@ func _draw_potions(font) -> void:
 		if t != null:
 			draw_texture_rect(t, Rect2(x + 2.0, 102.0, 32, 32), false)
 		_text(font, Vector2(x + 40.0, 126.0), "x%d" % int(Game.potions[it[1]]), 22, Color("ffe27a"), 76.0)
+
+
+## Tombol ganti hero: ikon penjaga di slot itu (avatar bila ada, kalau tidak warna + inisial) dengan cincin HP.
+func _draw_pov(slot: int, c: Vector2, r: float) -> void:
+	var g = main.pov_node(slot)
+	if g == null:
+		return
+	var info: Dictionary = Game.chars()[g.char_idx]
+	var id: String = str(info.id)
+	var key := "pov_" + id
+	if not coin_tex.has(key):
+		var path := "res://modes/tower/images/avatar_%s.png" % id
+		coin_tex[key] = load(path) if ResourceLoader.exists(path) else null
+	var tex = coin_tex[key]
+	var dead: bool = g.is_dead()
+	var shade := Color(1, 1, 1, 0.4 if dead else 1.0)
+	draw_circle(c, r + 3.0, Color(0, 0, 0, 0.65))
+	if tex != null:
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 32:
+			var an: float = TAU * float(i) / 32.0
+			pts.append(c + Vector2(cos(an), sin(an)) * r)
+			uvs.append(Vector2(0.5 + cos(an) * 0.5, 0.5 + sin(an) * 0.5))
+		draw_polygon(pts, PackedColorArray([shade]), uvs, tex)
+	else:
+		var col: Color = info.color
+		draw_circle(c, r, Color(col.r, col.g, col.b, shade.a))
+		_text(ThemeDB.fallback_font, c + Vector2(-r, 11.0), id.substr(0, 1).to_upper(), 30, Color(1, 1, 1, shade.a), r * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
+	var frac: float = clampf(g.hp / maxf(g.max_hp, 1.0), 0.0, 1.0)
+	draw_arc(c, r + 1.0, -PI / 2.0, -PI / 2.0 + TAU * frac, 32, Color("7bd88f") if frac > 0.35 else Color("e63946"), 4.0)
+	if main.pov_cd > 0.0:
+		draw_arc(c, r - 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(main.pov_cd, 0.0, 1.0), 32, Color(1, 1, 1, 0.7), 3.0)
 
 
 ## Ikon ganti hero: dua panah melingkar saling mengejar.

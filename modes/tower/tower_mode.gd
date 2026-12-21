@@ -253,6 +253,24 @@ func _on_guards_changed() -> void:
 	sync_guards()
 
 
+## Penjaga di slot `i` (null bila kosong); dipakai tombol ganti hero di HUD.
+func pov_node(i: int):
+	if i < 0 or i > 2:
+		return null
+	var g = guard_nodes[i]
+	if g != null and is_instance_valid(g):
+		return g
+	return null
+
+
+## Pindah kendali ke penjaga di slot `i`.
+func pov_to(i: int) -> void:
+	var g = pov_node(i)
+	if g == null or g.is_dead() or pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
+		return
+	_swap_roles(i)
+
+
 func has_guards() -> bool:
 	for g in guard_nodes:
 		if g != null and is_instance_valid(g):
