@@ -7,7 +7,7 @@
             <key>Naruto_AirHurt_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{284,620},{49,50}}</string>
+                <string>{{130,323},{49,50}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -17,23 +17,10 @@
                 <key>sourceSize</key>
                 <string>{49,50}</string>
             </dict>
-            <key>Naruto_AirHurt_02.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{204,325},{35,68}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{35,68}}</string>
-                <key>sourceSize</key>
-                <string>{35,68}</string>
-            </dict>
             <key>Naruto_Float_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{366,607},{50,49}}</string>
+                <string>{{130,272},{50,49}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -46,7 +33,7 @@
             <key>Naruto_Float_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{860,508},{65,58}}</string>
+                <string>{{307,609},{65,58}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -59,7 +46,7 @@
             <key>Naruto_Float_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,646},{58,56}}</string>
+                <string>{{2,802},{58,56}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -72,11 +59,11 @@
             <key>Naruto_Hurt_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{886,317},{53,69}}</string>
+                <string>{{776,600},{53,69}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
-                <false/>
+                <true/>
                 <key>sourceColorRect</key>
                 <string>{{0,0},{53,69}}</string>
                 <key>sourceSize</key>
@@ -85,72 +72,72 @@
             <key>Naruto_Hurt_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{219,599},{48,63}}</string>
+                <string>{{974,176},{48,63}}</string>
                 <key>offset</key>
                 <string>{0,-3}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{0,6},{48,63}}</string>
                 <key>sourceSize</key>
                 <string>{48,69}</string>
             </dict>
-            <key>Naruto_Idle_001.png</key>
+            <key>Naruto_Idle_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{177,395},{61,62}}</string>
-                <key>offset</key>
-                <string>{-1,-2}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,4},{61,62}}</string>
-                <key>sourceSize</key>
-                <string>{63,66}</string>
-            </dict>
-            <key>Naruto_Idle_002.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{550,501},{61,64}}</string>
+                <string>{{142,736},{61,63}}</string>
                 <key>offset</key>
                 <string>{-1,-1}</string>
                 <key>rotated</key>
                 <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,2},{61,64}}</string>
+                <string>{{0,2},{61,63}}</string>
                 <key>sourceSize</key>
-                <string>{63,66}</string>
+                <string>{63,65}</string>
             </dict>
-            <key>Naruto_Idle_003.png</key>
+            <key>Naruto_Idle_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{232,534},{63,66}}</string>
+                <string>{{641,628},{61,65}}</string>
+                <key>offset</key>
+                <string>{-1,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{61,65}}</string>
+                <key>sourceSize</key>
+                <string>{63,65}</string>
+            </dict>
+            <key>Naruto_Idle_03.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{240,609},{63,65}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{63,66}}</string>
+                <string>{{0,0},{63,65}}</string>
                 <key>sourceSize</key>
-                <string>{63,66}</string>
+                <string>{63,65}</string>
             </dict>
-            <key>Naruto_Idle_004.png</key>
+            <key>Naruto_Idle_04.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{748,112},{63,62}}</string>
+                <string>{{224,674},{63,61}}</string>
                 <key>offset</key>
                 <string>{0,-2}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,4},{63,62}}</string>
+                <string>{{0,4},{63,61}}</string>
                 <key>sourceSize</key>
-                <string>{63,66}</string>
+                <string>{63,65}</string>
             </dict>
             <key>Naruto_KnockDown_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{705,479},{58,41}}</string>
+                <string>{{979,719},{58,41}}</string>
                 <key>offset</key>
                 <string>{0,-7}</string>
                 <key>rotated</key>
@@ -163,11 +150,11 @@
             <key>Naruto_KnockDown_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{678,442},{68,35}}</string>
+                <string>{{902,327},{68,35}}</string>
                 <key>offset</key>
                 <string>{0,-17}</string>
                 <key>rotated</key>
-                <false/>
+                <true/>
                 <key>sourceColorRect</key>
                 <string>{{0,34},{68,35}}</string>
                 <key>sourceSize</key>
@@ -176,63 +163,63 @@
             <key>Naruto_KnockDown_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{164,458},{75,28}}</string>
+                <string>{{900,448},{75,29}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{0,-19}</string>
                 <key>rotated</key>
-                <false/>
+                <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{75,28}}</string>
+                <string>{{0,39},{75,29}}</string>
                 <key>sourceSize</key>
-                <string>{75,28}</string>
+                <string>{75,69}</string>
             </dict>
             <key>Naruto_KnockDown_04.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{204,275},{37,48}}</string>
+                <string>{{900,397},{37,49}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{0,-6}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{37,48}}</string>
+                <string>{{0,16},{37,49}}</string>
                 <key>sourceSize</key>
-                <string>{37,48}</string>
+                <string>{37,69}</string>
             </dict>
             <key>Naruto_KnockDown_05.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{149,604},{62,51}}</string>
+                <string>{{68,791},{62,51}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{0,-2}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{62,51}}</string>
+                <string>{{0,11},{62,51}}</string>
                 <key>sourceSize</key>
-                <string>{62,51}</string>
+                <string>{62,69}</string>
             </dict>
             <key>Naruto_KnockDown_06.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{676,539},{42,58}}</string>
+                <string>{{529,619},{42,59}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{0,5}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{42,58}}</string>
+                <string>{{0,0},{42,59}}</string>
                 <key>sourceSize</key>
-                <string>{42,58}</string>
+                <string>{42,69}</string>
             </dict>
             <key>Naruto_NAttack_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{70,645},{48,62}}</string>
+                <string>{{132,208},{48,62}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{0,0},{48,62}}</string>
                 <key>sourceSize</key>
@@ -241,7 +228,7 @@
             <key>Naruto_NAttack_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{82,479},{78,60}}</string>
+                <string>{{2,616},{78,60}}</string>
                 <key>offset</key>
                 <string>{-3,-1}</string>
                 <key>rotated</key>
@@ -254,7 +241,7 @@
             <key>Naruto_NAttack_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{808,317},{76,60}}</string>
+                <string>{{726,352},{76,60}}</string>
                 <key>offset</key>
                 <string>{0,-1}</string>
                 <key>rotated</key>
@@ -267,7 +254,7 @@
             <key>Naruto_NAttack_04.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{81,541},{47,68}}</string>
+                <string>{{930,615},{47,68}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -280,7 +267,7 @@
             <key>Naruto_NAttack_05.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{381,552},{53,64}}</string>
+                <string>{{307,669},{53,64}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -293,7 +280,7 @@
             <key>Naruto_NAttack_06.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{241,424},{81,60}}</string>
+                <string>{{939,426},{81,60}}</string>
                 <key>offset</key>
                 <string>{-3,-2}</string>
                 <key>rotated</key>
@@ -306,7 +293,7 @@
             <key>Naruto_NAttack_07.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,466},{78,60}}</string>
+                <string>{{84,597},{78,60}}</string>
                 <key>offset</key>
                 <string>{-3,-2}</string>
                 <key>rotated</key>
@@ -319,7 +306,7 @@
             <key>Naruto_NAttack_08.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{241,486},{46,70}}</string>
+                <string>{{931,567},{46,70}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -332,11 +319,11 @@
             <key>Naruto_NAttack_09.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{300,570},{48,64}}</string>
+                <string>{{974,110},{48,64}}</string>
                 <key>offset</key>
                 <string>{-2,-3}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{0,6},{48,64}}</string>
                 <key>sourceSize</key>
@@ -345,11 +332,11 @@
             <key>Naruto_NAttack_10.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{162,488},{59,68}}</string>
+                <string>{{869,595},{59,68}}</string>
                 <key>offset</key>
                 <string>{-3,1}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{0,0},{59,68}}</string>
                 <key>sourceSize</key>
@@ -358,7 +345,7 @@
             <key>Naruto_NAttack_11.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{324,445},{57,70}}</string>
+                <string>{{704,568},{57,70}}</string>
                 <key>offset</key>
                 <string>{-2,0}</string>
                 <key>rotated</key>
@@ -368,10 +355,23 @@
                 <key>sourceSize</key>
                 <string>{61,70}</string>
             </dict>
+            <key>Naruto_Skill01_01.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{574,560},{72,66}}</string>
+                <key>offset</key>
+                <string>{-1,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{72,66}}</string>
+                <key>sourceSize</key>
+                <string>{74,66}</string>
+            </dict>
             <key>Naruto_Skill01_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{787,379},{74,66}}</string>
+                <string>{{164,602},{74,66}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -384,7 +384,20 @@
             <key>Naruto_Skill01_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{711,374},{74,66}}</string>
+                <string>{{106,529},{74,66}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{74,66}}</string>
+                <key>sourceSize</key>
+                <string>{74,66}</string>
+            </dict>
+            <key>Naruto_Skill01_04.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{728,284},{74,66}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -397,72 +410,85 @@
             <key>Naruto_Skill01_05.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{465,525},{64,59}}</string>
+                <string>{{869,534},{60,59}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{0,-1}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{64,59}}</string>
+                <string>{{0,2},{60,59}}</string>
                 <key>sourceSize</key>
-                <string>{64,59}</string>
+                <string>{60,61}</string>
             </dict>
             <key>Naruto_Skill01_06.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{863,445},{73,61}}</string>
+                <string>{{704,627},{68,61}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{73,61}}</string>
+                <string>{{0,0},{68,61}}</string>
                 <key>sourceSize</key>
-                <string>{73,61}</string>
+                <string>{68,61}</string>
             </dict>
             <key>Naruto_Skill01_07.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{618,175},{126,70}}</string>
+                <string>{{182,421},{104,61}}</string>
                 <key>offset</key>
-                <string>{0,-3}</string>
+                <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,6},{126,70}}</string>
+                <string>{{0,0},{104,61}}</string>
                 <key>sourceSize</key>
-                <string>{126,76}</string>
+                <string>{104,61}</string>
             </dict>
             <key>Naruto_Skill01_08.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{948,102},{126,74}}</string>
+                <string>{{2,415},{113,61}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{113,61}}</string>
+                <key>sourceSize</key>
+                <string>{113,61}</string>
+            </dict>
+            <key>Naruto_Skill01_09.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{804,264},{111,61}}</string>
+                <key>offset</key>
+                <string>{-1,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{111,61}}</string>
+                <key>sourceSize</key>
+                <string>{113,61}</string>
+            </dict>
+            <key>Naruto_Skill02_01.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{76,726},{63,64}}</string>
                 <key>offset</key>
                 <string>{0,-1}</string>
                 <key>rotated</key>
                 <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,2},{126,74}}</string>
+                <string>{{0,2},{63,64}}</string>
                 <key>sourceSize</key>
-                <string>{126,76}</string>
-            </dict>
-            <key>Naruto_Skill01_09.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{414,116},{126,76}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{126,76}}</string>
-                <key>sourceSize</key>
-                <string>{126,76}</string>
+                <string>{63,66}</string>
             </dict>
             <key>Naruto_Skill02_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{637,479},{53,66}}</string>
+                <string>{{908,779},{53,66}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -475,7 +501,7 @@
             <key>Naruto_Skill02_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{748,447},{53,66}}</string>
+                <string>{{840,731},{53,66}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -488,7 +514,7 @@
             <key>Naruto_Skill02_04.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,591},{53,66}}</string>
+                <string>{{772,710},{53,66}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
@@ -501,202 +527,462 @@
             <key>Naruto_Skill03_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{712,305},{94,67}}</string>
-                <key>offset</key>
-                <string>{-14,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{4,0},{94,67}}</string>
-                <key>sourceSize</key>
-                <string>{130,67}</string>
-            </dict>
-            <key>Naruto_Skill03_02.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{616,247},{94,67}}</string>
-                <key>offset</key>
-                <string>{-14,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{4,0},{94,67}}</string>
-                <key>sourceSize</key>
-                <string>{130,67}</string>
-            </dict>
-            <key>Naruto_Skill03_04.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{243,281},{88,68}}</string>
-                <key>offset</key>
-                <string>{-16,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{5,0},{88,68}}</string>
-                <key>sourceSize</key>
-                <string>{130,68}</string>
-            </dict>
-            <key>Naruto_Skill03_05.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{413,262},{88,96}}</string>
-                <key>offset</key>
-                <string>{-16,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{5,0},{88,96}}</string>
-                <key>sourceSize</key>
-                <string>{130,96}</string>
-            </dict>
-            <key>Naruto_Skill03_06.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{517,238},{88,97}}</string>
-                <key>offset</key>
-                <string>{-16,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{5,0},{88,97}}</string>
-                <key>sourceSize</key>
-                <string>{130,97}</string>
-            </dict>
-            <key>Naruto_Skill03_07.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{241,351},{83,71}}</string>
+                <string>{{804,327},{96,67}}</string>
                 <key>offset</key>
                 <string>{0,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{83,71}}</string>
+                <string>{{0,0},{96,67}}</string>
                 <key>sourceSize</key>
-                <string>{83,71}</string>
+                <string>{96,67}</string>
+            </dict>
+            <key>Naruto_Skill03_02.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{804,465},{94,67}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{94,67}}</string>
+                <key>sourceSize</key>
+                <string>{94,67}</string>
+            </dict>
+            <key>Naruto_Skill03_03.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{614,399},{94,67}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{94,67}}</string>
+                <key>sourceSize</key>
+                <string>{94,67}</string>
+            </dict>
+            <key>Naruto_Skill03_04.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{804,396},{94,67}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{94,67}}</string>
+                <key>sourceSize</key>
+                <string>{94,67}</string>
+            </dict>
+            <key>Naruto_Skill03_05.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{288,481},{88,78}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{88,78}}</string>
+                <key>sourceSize</key>
+                <string>{88,78}</string>
+            </dict>
+            <key>Naruto_Skill03_06.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{309,297},{88,98}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{88,98}}</string>
+                <key>sourceSize</key>
+                <string>{88,98}</string>
+            </dict>
+            <key>Naruto_Skill03_07.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{82,659},{74,65}}</string>
+                <key>offset</key>
+                <string>{0,-2}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,4},{74,65}}</string>
+                <key>sourceSize</key>
+                <string>{74,69}</string>
             </dict>
             <key>Naruto_Skill03_08.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{112,275},{90,70}}</string>
+                <string>{{182,539},{79,61}}</string>
                 <key>offset</key>
-                <string>{-4,0}</string>
+                <string>{0,-4}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{90,70}}</string>
+                <string>{{0,8},{79,61}}</string>
                 <key>sourceSize</key>
-                <string>{98,70}</string>
+                <string>{79,69}</string>
             </dict>
             <key>Naruto_Skill03_09.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,186},{116,73}}</string>
+                <string>{{306,387},{92,96}}</string>
                 <key>offset</key>
-                <string>{22,-1}</string>
+                <string>{0,0}</string>
                 <key>rotated</key>
-                <false/>
+                <true/>
                 <key>sourceColorRect</key>
-                <string>{{44,2},{116,73}}</string>
+                <string>{{0,0},{92,96}}</string>
                 <key>sourceSize</key>
-                <string>{160,75}</string>
+                <string>{92,96}</string>
             </dict>
             <key>Naruto_Skill03_10.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{126,118},{116,76}}</string>
+                <string>{{710,414},{92,84}}</string>
                 <key>offset</key>
-                <string>{22,-3}</string>
+                <string>{0,-6}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{44,6},{116,76}}</string>
+                <string>{{0,12},{92,84}}</string>
                 <key>sourceSize</key>
-                <string>{160,82}</string>
+                <string>{92,96}</string>
             </dict>
             <key>Naruto_Skill03_11.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{120,196},{110,77}}</string>
+                <string>{{613,468},{90,90}}</string>
                 <key>offset</key>
-                <string>{25,0}</string>
+                <string>{0,-3}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{50,0},{110,77}}</string>
+                <string>{{0,6},{90,90}}</string>
                 <key>sourceSize</key>
-                <string>{160,77}</string>
+                <string>{90,96}</string>
             </dict>
             <key>Naruto_Skill03_12.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{244,118},{114,71}}</string>
+                <string>{{536,330},{92,76}}</string>
                 <key>offset</key>
-                <string>{21,-4}</string>
+                <string>{0,-10}</string>
                 <key>rotated</key>
-                <false/>
+                <true/>
                 <key>sourceColorRect</key>
-                <string>{{44,8},{114,71}}</string>
+                <string>{{0,20},{92,76}}</string>
                 <key>sourceSize</key>
-                <string>{160,79}</string>
+                <string>{92,96}</string>
             </dict>
             <key>Naruto_Skill03_13.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,261},{108,65}}</string>
+                <string>{{939,335},{89,82}}</string>
                 <key>offset</key>
-                <string>{24,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{50,0},{108,65}}</string>
-                <key>sourceSize</key>
-                <string>{160,65}</string>
-            </dict>
-            <key>Naruto_Skill04_001.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{736,562},{57,50}}</string>
-                <key>offset</key>
-                <string>{4,-21}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{34,42},{57,50}}</string>
-                <key>sourceSize</key>
-                <string>{117,92}</string>
-            </dict>
-            <key>Naruto_Skill04_002.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{748,502},{65,58}}</string>
-                <key>offset</key>
-                <string>{1,-17}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{27,34},{65,58}}</string>
-                <key>sourceSize</key>
-                <string>{117,92}</string>
-            </dict>
-            <key>Naruto_Skill04_003.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{333,283},{81,78}}</string>
-                <key>offset</key>
-                <string>{-18,-7}</string>
+                <string>{0,-7}</string>
                 <key>rotated</key>
                 <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,14},{81,78}}</string>
+                <string>{{0,14},{89,82}}</string>
                 <key>sourceSize</key>
-                <string>{117,92}</string>
+                <string>{89,96}</string>
+            </dict>
+            <key>Naruto_Skill03_14.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{940,241},{92,82}}</string>
+                <key>offset</key>
+                <string>{0,-7}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{0,14},{92,82}}</string>
+                <key>sourceSize</key>
+                <string>{92,96}</string>
+            </dict>
+            <key>Naruto_Skill03_15.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{404,465},{89,84}}</string>
+                <key>offset</key>
+                <string>{0,-6}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,12},{89,84}}</string>
+                <key>sourceSize</key>
+                <string>{89,96}</string>
+            </dict>
+            <key>Naruto_Skill03_16.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{519,424},{92,80}}</string>
+                <key>offset</key>
+                <string>{0,-8}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,16},{92,80}}</string>
+                <key>sourceSize</key>
+                <string>{92,96}</string>
+            </dict>
+            <key>Naruto_Skill04_01.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{911,719},{66,58}}</string>
+                <key>offset</key>
+                <string>{0,-1}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,2},{66,58}}</string>
+                <key>sourceSize</key>
+                <string>{66,60}</string>
+            </dict>
+            <key>Naruto_Skill04_02.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{117,449},{78,63}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{78,63}}</string>
+                <key>sourceSize</key>
+                <string>{78,63}</string>
+            </dict>
+            <key>Naruto_Skill04_03.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{378,551},{77,61}}</string>
+                <key>offset</key>
+                <string>{0,-1}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,2},{77,61}}</string>
+                <key>sourceSize</key>
+                <string>{77,63}</string>
+            </dict>
+            <key>Naruto_Skill04_04.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{2,208},{128,61}}</string>
+                <key>offset</key>
+                <string>{0,-1}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,2},{128,61}}</string>
+                <key>sourceSize</key>
+                <string>{128,63}</string>
+            </dict>
+            <key>Naruto_Skill04_05.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{182,202},{128,61}}</string>
+                <key>offset</key>
+                <string>{0,-1}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,2},{128,61}}</string>
+                <key>sourceSize</key>
+                <string>{128,63}</string>
+            </dict>
+            <key>Naruto_Skill04_06.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{182,484},{88,53}}</string>
+                <key>offset</key>
+                <string>{0,1}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,9},{88,53}}</string>
+                <key>sourceSize</key>
+                <string>{88,73}</string>
+            </dict>
+            <key>Naruto_Skill04_07.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{529,570},{47,43}}</string>
+                <key>offset</key>
+                <string>{0,-4}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{0,19},{47,43}}</string>
+                <key>sourceSize</key>
+                <string>{47,73}</string>
+            </dict>
+            <key>Naruto_Skill04_08.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{129,374},{51,73}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{51,73}}</string>
+                <key>sourceSize</key>
+                <string>{51,73}</string>
+            </dict>
+            <key>Naruto_Skill04_09.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{931,488},{91,77}}</string>
+                <key>offset</key>
+                <string>{0,-7}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,15},{91,77}}</string>
+                <key>sourceSize</key>
+                <string>{91,93}</string>
+            </dict>
+            <key>Naruto_Skill04_10.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{614,304},{110,93}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{110,93}}</string>
+                <key>sourceSize</key>
+                <string>{110,93}</string>
+            </dict>
+            <key>Naruto_Skill04_11.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{312,202},{98,93}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{98,93}}</string>
+                <key>sourceSize</key>
+                <string>{98,93}</string>
+            </dict>
+            <key>Naruto_Skill04_12.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{409,376},{108,87}}</string>
+                <key>offset</key>
+                <string>{0,-3}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,6},{108,87}}</string>
+                <key>sourceSize</key>
+                <string>{108,93}</string>
+            </dict>
+            <key>Naruto_Skill04_13.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{182,265},{125,86}}</string>
+                <key>offset</key>
+                <string>{0,0}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,0},{125,86}}</string>
+                <key>sourceSize</key>
+                <string>{125,86}</string>
+            </dict>
+            <key>Naruto_Skill04_14.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{2,337},{125,76}}</string>
+                <key>offset</key>
+                <string>{0,-5}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,10},{125,76}}</string>
+                <key>sourceSize</key>
+                <string>{125,86}</string>
+            </dict>
+            <key>Naruto_Skill04_15.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{495,506},{77,62}}</string>
+                <key>offset</key>
+                <string>{0,-11}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{0,23},{77,62}}</string>
+                <key>sourceSize</key>
+                <string>{77,86}</string>
+            </dict>
+            <key>Naruto_Skill05_001.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{158,670},{64,64}}</string>
+                <key>offset</key>
+                <string>{-6,-25}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{140,50},{64,64}}</string>
+                <key>sourceSize</key>
+                <string>{356,114}</string>
+            </dict>
+            <key>Naruto_Skill05_002.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{648,560},{54,66}}</string>
+                <key>offset</key>
+                <string>{-8,-24}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{143,48},{54,66}}</string>
+                <key>sourceSize</key>
+                <string>{356,114}</string>
+            </dict>
+            <key>Naruto_Skill05_003.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{374,614},{54,64}}</string>
+                <key>offset</key>
+                <string>{-8,-25}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{143,50},{54,64}}</string>
+                <key>sourceSize</key>
+                <string>{356,114}</string>
+            </dict>
+            <key>Naruto_Skill05_004.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{2,746},{54,64}}</string>
+                <key>offset</key>
+                <string>{-8,-25}</string>
+                <key>rotated</key>
+                <true/>
+                <key>sourceColorRect</key>
+                <string>{{143,50},{54,64}}</string>
+                <key>sourceSize</key>
+                <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_005.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{313,504},{66,64}}</string>
+                <string>{{843,665},{66,64}}</string>
                 <key>offset</key>
                 <string>{-14,-25}</string>
                 <key>rotated</key>
@@ -706,10 +992,23 @@
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
+            <key>Naruto_Skill05_006.png</key>
+            <dict>
+                <key>frame</key>
+                <string>{{797,534},{70,64}}</string>
+                <key>offset</key>
+                <string>{-16,-25}</string>
+                <key>rotated</key>
+                <false/>
+                <key>sourceColorRect</key>
+                <string>{{127,50},{70,64}}</string>
+                <key>sourceSize</key>
+                <string>{356,114}</string>
+            </dict>
             <key>Naruto_Skill05_007.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{938,495},{72,66}}</string>
+                <string>{{2,678},{72,66}}</string>
                 <key>offset</key>
                 <string>{-17,-24}</string>
                 <key>rotated</key>
@@ -722,7 +1021,7 @@
             <key>Naruto_Skill05_008.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{941,354},{74,66}}</string>
+                <string>{{728,216},{74,66}}</string>
                 <key>offset</key>
                 <string>{-18,-24}</string>
                 <key>rotated</key>
@@ -735,7 +1034,7 @@
             <key>Naruto_Skill05_009.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{409,431},{70,64}}</string>
+                <string>{{457,570},{70,64}}</string>
                 <key>offset</key>
                 <string>{1,-25}</string>
                 <key>rotated</key>
@@ -748,7 +1047,7 @@
             <key>Naruto_Skill05_010.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,396},{80,68}}</string>
+                <string>{{2,546},{80,68}}</string>
                 <key>offset</key>
                 <string>{5,-23}</string>
                 <key>rotated</key>
@@ -761,7 +1060,7 @@
             <key>Naruto_Skill05_011.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{812,102},{134,64}}</string>
+                <string>{{804,198},{134,64}}</string>
                 <key>offset</key>
                 <string>{20,-25}</string>
                 <key>rotated</key>
@@ -774,11 +1073,11 @@
             <key>Naruto_Skill05_012.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{746,177},{126,64}}</string>
+                <string>{{2,271},{126,64}}</string>
                 <key>offset</key>
                 <string>{11,-25}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{126,50},{126,64}}</string>
                 <key>sourceSize</key>
@@ -787,7 +1086,7 @@
             <key>Naruto_Skill05_013.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,118},{122,66}}</string>
+                <string>{{182,353},{122,66}}</string>
                 <key>offset</key>
                 <string>{5,-24}</string>
                 <key>rotated</key>
@@ -800,7 +1099,7 @@
             <key>Naruto_Skill05_014.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,328},{90,66}}</string>
+                <string>{{705,500},{90,66}}</string>
                 <key>offset</key>
                 <string>{11,-24}</string>
                 <key>rotated</key>
@@ -813,7 +1112,7 @@
             <key>Naruto_Skill05_015.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{413,194},{102,66}}</string>
+                <string>{{2,478},{102,66}}</string>
                 <key>offset</key>
                 <string>{16,-24}</string>
                 <key>rotated</key>
@@ -826,11 +1125,11 @@
             <key>Naruto_Skill05_016.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{942,230},{122,80}}</string>
+                <string>{{412,294},{122,80}}</string>
                 <key>offset</key>
                 <string>{9,-17}</string>
                 <key>rotated</key>
-                <true/>
+                <false/>
                 <key>sourceColorRect</key>
                 <string>{{126,34},{122,80}}</string>
                 <key>sourceSize</key>
@@ -839,7 +1138,7 @@
             <key>Naruto_Skill05_017.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{812,231},{124,84}}</string>
+                <string>{{412,208},{124,84}}</string>
                 <key>offset</key>
                 <string>{10,-15}</string>
                 <key>rotated</key>
@@ -852,20 +1151,20 @@
             <key>Naruto_Skill05_018.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{244,191},{112,88}}</string>
+                <string>{{614,216},{112,86}}</string>
                 <key>offset</key>
-                <string>{18,-13}</string>
+                <string>{18,-14}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{140,26},{112,88}}</string>
+                <string>{{140,28},{112,86}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_019.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{542,116},{120,74}}</string>
+                <string>{{538,208},{120,74}}</string>
                 <key>offset</key>
                 <string>{33,-20}</string>
                 <key>rotated</key>
@@ -878,345 +1177,150 @@
             <key>Naruto_Skill05_020.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{812,2},{188,98}}</string>
+                <string>{{2,118},{178,88}}</string>
                 <key>offset</key>
-                <string>{70,-8}</string>
+                <string>{64,-13}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{154,16},{188,98}}</string>
+                <string>{{153,26},{178,88}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_021.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{618,2},{192,108}}</string>
+                <string>{{414,112},{184,94}}</string>
                 <key>offset</key>
-                <string>{71,-3}</string>
+                <string>{68,-10}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{153,6},{192,108}}</string>
+                <string>{{154,20},{184,94}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_022.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{414,2},{202,112}}</string>
+                <string>{{614,2},{194,104}}</string>
                 <key>offset</key>
-                <string>{77,-1}</string>
+                <string>{73,-5}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{154,2},{202,112}}</string>
+                <string>{{154,10},{194,104}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_023.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{208,2},{204,114}}</string>
+                <string>{{414,2},{198,108}}</string>
                 <key>offset</key>
-                <string>{76,0}</string>
+                <string>{74,-3}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{152,0},{204,114}}</string>
+                <string>{{153,6},{198,108}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
             <key>Naruto_Skill05_024.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{2,2},{204,114}}</string>
+                <string>{{210,2},{202,112}}</string>
                 <key>offset</key>
-                <string>{76,0}</string>
+                <string>{76,-1}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{152,0},{204,114}}</string>
+                <string>{{153,2},{202,112}}</string>
                 <key>sourceSize</key>
                 <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill10_001.png</key>
+            <key>Naruto_Skill05_025.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{604,379},{72,63}}</string>
+                <string>{{2,2},{206,114}}</string>
                 <key>offset</key>
-                <string>{-5,-3}</string>
+                <string>{75,0}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{1,6},{72,63}}</string>
+                <string>{{150,0},{206,114}}</string>
                 <key>sourceSize</key>
-                <string>{84,69}</string>
+                <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill10_002.png</key>
+            <key>Naruto_Skill05_026.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{496,403},{70,65}}</string>
+                <string>{{804,110},{168,86}}</string>
                 <key>offset</key>
-                <string>{-4,-2}</string>
+                <string>{48,-14}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{3,4},{70,65}}</string>
+                <string>{{142,28},{168,86}}</string>
                 <key>sourceSize</key>
-                <string>{84,69}</string>
+                <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill10_003.png</key>
+            <key>Naruto_Skill05_027.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{863,388},{74,55}}</string>
+                <string>{{210,116},{182,84}}</string>
                 <key>offset</key>
-                <string>{-5,-7}</string>
+                <string>{51,-4}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,14},{74,55}}</string>
+                <string>{{138,19},{182,84}}</string>
                 <key>sourceSize</key>
-                <string>{84,69}</string>
+                <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill11_001.png</key>
+            <key>Naruto_Skill05_028.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{616,316},{93,61}}</string>
+                <string>{{810,2},{190,106}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{60,-4}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{93,61}}</string>
+                <string>{{143,8},{190,106}}</string>
                 <key>sourceSize</key>
-                <string>{93,61}</string>
+                <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill11_002.png</key>
+            <key>Naruto_Skill05_029.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{511,328},{91,73}}</string>
+                <string>{{614,108},{188,106}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{59,-4}</string>
                 <key>rotated</key>
                 <false/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{91,73}}</string>
+                <string>{{143,8},{188,106}}</string>
                 <key>sourceSize</key>
-                <string>{91,73}</string>
+                <string>{356,114}</string>
             </dict>
-            <key>Naruto_Skill11_003.png</key>
+            <key>Naruto_Skill05_030.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{94,347},{65,81}}</string>
+                <string>{{263,561},{46,76}}</string>
                 <key>offset</key>
-                <string>{0,0}</string>
+                <string>{-12,-19}</string>
                 <key>rotated</key>
                 <true/>
                 <key>sourceColorRect</key>
-                <string>{{0,0},{65,81}}</string>
+                <string>{{143,38},{46,76}}</string>
                 <key>sourceSize</key>
-                <string>{65,81}</string>
-            </dict>
-            <key>Naruto_Skill11_004.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{939,422},{71,73}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{71,73}}</string>
-                <key>sourceSize</key>
-                <string>{71,73}</string>
-            </dict>
-            <key>Naruto_Skill12_001.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{84,414},{78,63}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{78,63}}</string>
-                <key>sourceSize</key>
-                <string>{78,63}</string>
-            </dict>
-            <key>Naruto_Skill12_002.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{2,528},{77,61}}</string>
-                <key>offset</key>
-                <string>{0,-1}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,2},{77,61}}</string>
-                <key>sourceSize</key>
-                <string>{77,63}</string>
-            </dict>
-            <key>Naruto_Skill12_003.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{812,168},{128,61}}</string>
-                <key>offset</key>
-                <string>{0,-1}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,2},{128,61}}</string>
-                <key>sourceSize</key>
-                <string>{128,63}</string>
-            </dict>
-            <key>Naruto_Skill12_004.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{618,112},{128,61}}</string>
-                <key>offset</key>
-                <string>{0,-1}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,2},{128,61}}</string>
-                <key>sourceSize</key>
-                <string>{128,63}</string>
-            </dict>
-            <key>Naruto_Skill12_005.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{358,193},{88,53}}</string>
-                <key>offset</key>
-                <string>{0,1}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,9},{88,53}}</string>
-                <key>sourceSize</key>
-                <string>{88,73}</string>
-            </dict>
-            <key>Naruto_Skill12_006.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{213,649},{47,43}}</string>
-                <key>offset</key>
-                <string>{0,-4}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,19},{47,43}}</string>
-                <key>sourceSize</key>
-                <string>{47,73}</string>
-            </dict>
-            <key>Naruto_Skill12_007.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{360,118},{51,73}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{51,73}}</string>
-                <key>sourceSize</key>
-                <string>{51,73}</string>
-            </dict>
-            <key>Naruto_Skill13_001.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{326,366},{81,77}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{81,77}}</string>
-                <key>sourceSize</key>
-                <string>{81,77}</string>
-            </dict>
-            <key>Naruto_Skill13_002.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{413,352},{81,77}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{81,77}}</string>
-                <key>sourceSize</key>
-                <string>{81,77}</string>
-            </dict>
-            <key>Naruto_Skill13_003.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{795,564},{43,55}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{43,55}}</string>
-                <key>sourceSize</key>
-                <string>{43,55}</string>
-            </dict>
-            <key>Naruto_Skill13_004.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{616,534},{47,58}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{47,58}}</string>
-                <key>sourceSize</key>
-                <string>{47,58}</string>
-            </dict>
-            <key>Naruto_Skill13_005.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{816,447},{45,57}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{45,57}}</string>
-                <key>sourceSize</key>
-                <string>{45,57}</string>
-            </dict>
-            <key>Naruto_Skill13_006.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{815,506},{43,56}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <false/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{43,56}}</string>
-                <key>sourceSize</key>
-                <string>{43,56}</string>
-            </dict>
-            <key>Naruto_Skill13_007.png</key>
-            <dict>
-                <key>frame</key>
-                <string>{{568,444},{55,67}}</string>
-                <key>offset</key>
-                <string>{0,0}</string>
-                <key>rotated</key>
-                <true/>
-                <key>sourceColorRect</key>
-                <string>{{0,0},{55,67}}</string>
-                <key>sourceSize</key>
-                <string>{55,67}</string>
+                <string>{356,114}</string>
             </dict>
             <key>Naruto_Walk_01.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{396,497},{67,53}}</string>
+                <string>{{774,655},{67,53}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -1229,7 +1333,7 @@
             <key>Naruto_Walk_02.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{81,590},{66,53}}</string>
+                <string>{{704,690},{66,53}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -1242,7 +1346,7 @@
             <key>Naruto_Walk_03.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{447,586},{53,49}}</string>
+                <string>{{373,670},{53,49}}</string>
                 <key>offset</key>
                 <string>{-3,-2}</string>
                 <key>rotated</key>
@@ -1255,7 +1359,7 @@
             <key>Naruto_Walk_04.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{481,470},{67,53}}</string>
+                <string>{{930,664},{67,53}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -1268,7 +1372,7 @@
             <key>Naruto_Walk_05.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{151,549},{66,53}}</string>
+                <string>{{573,628},{66,53}}</string>
                 <key>offset</key>
                 <string>{-3,0}</string>
                 <key>rotated</key>
@@ -1281,7 +1385,7 @@
             <key>Naruto_Walk_06.png</key>
             <dict>
                 <key>frame</key>
-                <string>{{531,564},{53,49}}</string>
+                <string>{{440,636},{53,49}}</string>
                 <key>offset</key>
                 <string>{0,-2}</string>
                 <key>rotated</key>
@@ -1301,7 +1405,7 @@
             <key>size</key>
             <string>{1024,1024}</string>
             <key>smartupdate</key>
-            <string>$TexturePacker:SmartUpdate:89873be672dc0ba18da905e23127c1cd$</string>
+            <string>$TexturePacker:SmartUpdate:c00faba104dd0d7164ab82adc362c39a$</string>
             <key>textureFileName</key>
             <string>Naruto.png</string>
         </dict>
