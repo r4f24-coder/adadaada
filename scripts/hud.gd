@@ -234,8 +234,9 @@ func _release_stick() -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if main != null and "upgrade_open" in main and main.upgrade_open:
-		return
+	if main != null and "upgrade_open" in main and main.upgrade_open and "position" in e and main.upgrade_rect.has_point(e.position):
+		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
+			return
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_ESCAPE and main != null and "paused_menu" in main and not main.game_over:
 		_release_stick()
 		main.set_pause(not main.paused_menu)

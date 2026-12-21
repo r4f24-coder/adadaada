@@ -46,7 +46,13 @@ Layar nickname: **SALIN KODE SAVE** menyalin profil nickname yang diketik; **MAS
 Bukan anti-curang (kode bisa diedit); ini hanya cadangan.
 
 ## Upgrade tower dan ATK monster
-- Ketuk tower: game dijeda dan menu UPGRADE terbuka (`upgrade_panel.gd`). Dibayar dengan ShadowCoin, tersimpan di profil (`up_hp`, `up_regen`, `up_armor`).
+- Ketuk tower: menu tower terbuka (`upgrade_panel.gd`); game TIDAK berhenti. Tab UPGRADE dan tab PENJAGA. Dibayar dengan ShadowCoin, tersimpan di profil (`up_hp`, `up_regen`, `up_armor`).
   HP Tower +250 maks/level, Regenerasi +0,4% HP/detik/level, Armor -5% damage diterima/level; maksimal level 10.
   Biaya = dasar (1.000 / 1.500 / 2.000) x (level + 1). Konstanta di `Game.UP_BASE`, `tower.gd`.
 - ATK monster kecil = 0,7 x (1 + 0,08 x level pemain); monster yang sudah ada ikut naik saat pemain naik level (bos tidak).
+
+## Penjaga tower
+- Maksimal 3 penjaga per tower (CPU, tim pemain). Slot 1 terbuka dari awal, slot 2 di LV 20, slot 3 di LV 30 (`Game.GUARD_UNLOCK`).
+- Dipilih di menu tower > tab PENJAGA, dari karakter yang dimiliki (`Game.owned_chars()`). Sementara semua karakter dianggap dimiliki;
+  saat gacha dibuat: set `Game.gacha_on = true` dan panggil `Game.add_owned(id)` tiap karakter hasil gacha (tersimpan di profil dan kode save).
+- Penjaga menghadapi musuh terdekat dari tower (radius 520), kalau aman berdiri di pos sisi tower. Gugur: muncul lagi setelah 15 detik.

@@ -82,6 +82,8 @@ const TOWER_GUARD_RANGE := 480.0   # AUTO: musuh sedekat ini dari tower dianggap
 var forced_target = null            # AUTO: sasaran yang dipaksakan
 var auto_recover := false  # AUTO: sedang mundur ke tower untuk memulihkan HP
 var auto_attack := false  # mode AUTO (survival): semua aksi pemain diatur otomatis
+var guard_tower = null    # penjaga: tower yang dijaga (tim pemain, dikendalikan CPU)
+var guard_slot := 0
 var objective = null      # target utama CPU (mis. tower); null = kejar petarung lawan
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
@@ -357,6 +359,24 @@ func _can_ult() -> bool:
 
 
 func _gather_ai(delta: float) -> void:
+	# Penjaga tower: hadapi musuh terdekat dari tower; bila aman, berdiri di posnya
+	if guard_tower != null and is_instance_valid(guard_tower):
+		var near_e = null
+		var near_d := 520.0
+		for e in get_tree().get_nodes_in_group("fighters"):
+			if e.team != team and not e.is_dead():
+				var de: float = absf(e.position.x - guard_tower.position.x)
+				if de < near_d:
+					near_d = de
+					near_e = e
+		if near_e == null:
+			forced_target = null
+			target = null
+			var side: float = [-190.0, 190.0, -300.0][guard_slot]
+			var post: Vector2 = Vector2(guard_tower.position.x + side, [640.0, 620.0, 665.0][guard_slot])
+			_auto_goto(post, 25.0)
+			return
+		forced_target = near_e
 	# Pilih sasaran: petarung lawan terdekat yang cukup dekat, kalau tidak ada dan ada objective -> objective
 	if forced_target != null and is_instance_valid(forced_target) and not forced_target.is_dead():
 		target = forced_target
@@ -906,7 +926,7 @@ func _draw() -> void:
 	if not is_player:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		draw_rect(Rect2(-25, -120, 50, 6), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-25, -120, 50.0 * hp / max_hp, 6), Color("e63946"))
+		draw_rect(Rect2(-25, -120, 50.0 * hp / max_hp, 6), Color("e63946") if team == 1 else Color("4cc9f0"))
 
 
 # ---------------------------------------------------------------- overlay (mode skin)
@@ -918,4 +938,4 @@ func _draw_overlay() -> void:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		var top: float = -skin.display_height - 14.0
 		draw_rect(Rect2(-25, top, 50, 6), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-25, top, 50.0 * hp / max_hp, 6), Color("e63946"))
+		draw_rect(Rect2(-25, top, 50.0 * hp / max_hp, 6), Color("e63946") if team == 1 else Color("4cc9f0"))

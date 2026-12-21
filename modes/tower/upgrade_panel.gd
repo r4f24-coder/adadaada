@@ -1,7 +1,8 @@
 extends Control
-## Menu upgrade tower (muncul saat tower diketuk). Game dijeda selama menu terbuka.
+## Menu tower (ketuk tower): tab UPGRADE dan tab PENJAGA. Game TIDAK berhenti saat menu terbuka.
 
 signal closed
+signal guards_changed
 
 const Game = preload("res://scripts/game.gd")
 
@@ -12,46 +13,57 @@ const ROWS := [
 ]
 
 var tower = null
+var tab := 0
 var coin_label: Label
+var tab_btns: Array = []
+var up_nodes: Array = []      # kontrol tab UPGRADE
+var gd_nodes: Array = []      # kontrol tab PENJAGA
 var level_labels := {}
 var buttons := {}
+var guard_names: Array = []
+var guard_notes: Array = []
+var guard_btns: Array = []
 var note: Label
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
 	size = Vector2(1280, 720)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.7)
-	dim.size = Vector2(1280, 720)
-	add_child(dim)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := ColorRect.new()
-	box.color = Color("1b2038")
-	box.position = Vector2(300, 90)
-	box.size = Vector2(680, 540)
+	box.color = Color(0.1, 0.12, 0.22, 0.94)
+	box.position = Vector2(320, 60)
+	box.size = Vector2(640, 390)
 	add_child(box)
-	_label("UPGRADE TOWER", Vector2(300, 104), 40, Color.WHITE, 680)
-	coin_label = _label("", Vector2(300, 160), 26, Color("ffd166"), 680)
-	var y := 220.0
-	for r in ROWS:
-		_row(r, y)
-		y += 108.0
-	note = _label("", Vector2(300, 540), 20, Color("ff9f9f"), 680)
+	_tab_button("UPGRADE", Vector2(336, 70), 0)
+	_tab_button("PENJAGA", Vector2(496, 70), 1)
+	coin_label = _label("", Vector2(650, 76), 22, Color("ffd166"), 200)
+	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var close := Button.new()
-	close.text = "TUTUP"
-	close.position = Vector2(540, 560)
-	close.size = Vector2(200, 56)
-	close.add_theme_font_size_override("font_size", 26)
-	close.pressed.connect(func(): closed.emit())
+	close.text = "X"
+	close.position = Vector2(884, 70)
+	close.size = Vector2(60, 44)
+	close.add_theme_font_size_override("font_size", 24)
+	close.pressed.connect(_close)
 	add_child(close)
-	_refresh()
+	var y := 128.0
+	for r in ROWS:
+		_up_row(r, y)
+		y += 92.0
+	for i in 3:
+		_guard_row(i, 128.0 + 92.0 * i)
+	note = _label("", Vector2(320, 408), 18, Color("ff9f9f"), 640)
+	_show_tab(0)
+
+
+func _close() -> void:
+	closed.emit()
 
 
 func _label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.position = pos
-	l.size = Vector2(w, fs + 16)
+	l.size = Vector2(w, fs + 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_color_override("font_color", col)
@@ -59,37 +71,123 @@ func _label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
 	return l
 
 
-func _row(r: Dictionary, y: float) -> void:
-	var bg := ColorRect.new()
-	bg.color = Color(1, 1, 1, 0.06)
-	bg.position = Vector2(325, y)
-	bg.size = Vector2(630, 96)
-	add_child(bg)
-	var n := Label.new()
-	n.text = str(r.name)
-	n.position = Vector2(345, y + 8)
-	n.add_theme_font_size_override("font_size", 26)
-	add_child(n)
-	var d := Label.new()
-	d.text = str(r.desc)
-	d.position = Vector2(345, y + 44)
-	d.add_theme_font_size_override("font_size", 18)
-	d.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	add_child(d)
-	var lv := Label.new()
-	lv.position = Vector2(345, y + 68)
-	lv.add_theme_font_size_override("font_size", 18)
-	lv.add_theme_color_override("font_color", Color("7bd88f"))
-	add_child(lv)
-	level_labels[r.id] = lv
+func _tab_button(text: String, pos: Vector2, idx: int) -> void:
 	var b := Button.new()
-	b.position = Vector2(745, y + 12)
-	b.size = Vector2(190, 72)
+	b.text = text
+	b.position = pos
+	b.size = Vector2(150, 44)
 	b.add_theme_font_size_override("font_size", 22)
-	b.pressed.connect(_buy.bind(str(r.id)))
+	b.pressed.connect(_show_tab.bind(idx))
 	add_child(b)
-	buttons[r.id] = b
+	tab_btns.append(b)
 
+
+func _show_tab(idx: int) -> void:
+	tab = idx
+	for n in up_nodes:
+		n.visible = idx == 0
+	for n in gd_nodes:
+		n.visible = idx == 1
+	for i in tab_btns.size():
+		tab_btns[i].disabled = i == idx
+	note.text = ""
+	_refresh()
+
+
+func _track(n: Control, to_up: bool) -> void:
+	if to_up:
+		up_nodes.append(n)
+	else:
+		gd_nodes.append(n)
+
+
+func _mk_label(t: String, pos: Vector2, fs: int, col: Color, to_up: bool) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.position = pos
+	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_color_override("font_color", col)
+	add_child(l)
+	_track(l, to_up)
+	return l
+
+
+func _mk_bg(y: float, to_up: bool) -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(1, 1, 1, 0.07)
+	bg.position = Vector2(336, y)
+	bg.size = Vector2(608, 84)
+	add_child(bg)
+	_track(bg, to_up)
+
+
+func _mk_btn(text: String, pos: Vector2, sz: Vector2, fs: int, cb: Callable, to_up: bool) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.size = sz
+	b.add_theme_font_size_override("font_size", fs)
+	b.pressed.connect(cb)
+	add_child(b)
+	_track(b, to_up)
+	return b
+
+
+# ---------------------------------------------------------------- tab UPGRADE
+
+func _up_row(r: Dictionary, y: float) -> void:
+	_mk_bg(y, true)
+	_mk_label(str(r.name), Vector2(352, y + 4), 24, Color.WHITE, true)
+	_mk_label(str(r.desc), Vector2(352, y + 36), 17, Color(1, 1, 1, 0.7), true)
+	level_labels[r.id] = _mk_label("", Vector2(352, y + 58), 17, Color("7bd88f"), true)
+	buttons[r.id] = _mk_btn("", Vector2(744, y + 10), Vector2(190, 64), 20, _buy.bind(str(r.id)), true)
+
+
+func _buy(id: String) -> void:
+	if Game.buy_up(id):
+		if tower != null and is_instance_valid(tower):
+			tower.apply_upgrades(false)
+		note.text = ""
+	else:
+		note.text = "ShadowCoin tidak cukup"
+	_refresh()
+
+
+# ---------------------------------------------------------------- tab PENJAGA
+
+func _guard_row(i: int, y: float) -> void:
+	_mk_bg(y, false)
+	_mk_label("PENJAGA %d" % (i + 1), Vector2(352, y + 4), 22, Color.WHITE, false)
+	guard_notes.append(_mk_label("", Vector2(352, y + 40), 17, Color("ffd166"), false))
+	var pair: Array = []
+	pair.append(_mk_btn("<", Vector2(620, y + 14), Vector2(52, 56), 24, _cycle.bind(i, -1), false))
+	guard_names.append(_mk_label("", Vector2(676, y + 28), 22, Color("ffe27a"), false))
+	pair.append(_mk_btn(">", Vector2(886, y + 14), Vector2(52, 56), 24, _cycle.bind(i, 1), false))
+	guard_btns.append(pair)
+
+
+func _cycle(i: int, dir: int) -> void:
+	if not Game.guard_unlocked(i):
+		return
+	var opts: Array = [""]
+	opts.append_array(Game.owned_chars())
+	var cur: int = opts.find(str(Game.guards[i]))
+	if cur < 0:
+		cur = 0
+	Game.guards[i] = opts[(cur + dir + opts.size()) % opts.size()]
+	Game.save_profile()
+	guards_changed.emit()
+	_refresh()
+
+
+func _char_name(id: String) -> String:
+	var ci: int = Game.char_index_by_id(id)
+	if ci < 0:
+		return "(kosong)"
+	return str(Game.chars()[ci].name)
+
+
+# ---------------------------------------------------------------- umum
 
 func _fmt(v: int) -> String:
 	var s := str(v)
@@ -104,7 +202,7 @@ func _fmt(v: int) -> String:
 
 
 func _refresh() -> void:
-	coin_label.text = "ShadowCoin: %s" % _fmt(int(Game.coins["shadow"]))
+	coin_label.text = "ShadowCoin %s" % _fmt(int(Game.coins["shadow"]))
 	for r in ROWS:
 		var id: String = str(r.id)
 		var lv: int = Game.up_level(id)
@@ -115,15 +213,14 @@ func _refresh() -> void:
 			b.text = "MAKS"
 			b.disabled = true
 		else:
-			b.text = "UPGRADE\n%s" % _fmt(cost)
+			b.text = "UPGRADE  %s" % _fmt(cost)
 			b.disabled = int(Game.coins["shadow"]) < cost
-
-
-func _buy(id: String) -> void:
-	if Game.buy_up(id):
-		if tower != null and is_instance_valid(tower):
-			tower.apply_upgrades(false)
-		note.text = ""
-	else:
-		note.text = "ShadowCoin tidak cukup"
-	_refresh()
+	for i in 3:
+		var unlocked: bool = Game.guard_unlocked(i)
+		guard_names[i].text = _char_name(str(Game.guards[i])) if unlocked else "TERKUNCI"
+		guard_notes[i].text = "Terbuka" if unlocked else "Buka di LV %d" % int(Game.GUARD_UNLOCK[i])
+		guard_notes[i].add_theme_color_override("font_color", Color("7bd88f") if unlocked else Color("ff9f9f"))
+		for b in guard_btns[i]:
+			b.disabled = not unlocked
+	if tab == 1 and not Game.gacha_on:
+		note.text = "Sementara semua karakter dianggap dimiliki, sampai fitur gacha aktif."

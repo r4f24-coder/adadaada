@@ -33,6 +33,9 @@ var spawn_t := 1.0
 var save_t := 0.0
 var paused_menu := false
 var upgrade_open := false
+var upgrade_rect := Rect2(320, 60, 640, 390)
+var guard_nodes := [null, null, null]
+var guard_respawn := [0.0, 0.0, 0.0]
 var panel_layer: CanvasLayer = null
 var hud_node = null
 var upgrade_panel = null
@@ -82,6 +85,7 @@ func _ready() -> void:
 		var dir := "%s/monster_%d" % [MONSTER_DIR, i]
 		monster_entries.append(Game.load_entry("monster_%d" % i, "%s/monster_%d.json" % [dir, i]))
 	_reset_boss_timer()
+	sync_guards()
 	banner_msg = "SELAMAT DATANG, %s" % Game.nick.to_upper()
 	banner_t = 2.5
 
@@ -100,6 +104,16 @@ func _process(delta: float) -> void:
 	if save_t >= 10.0:
 		save_t = 0.0
 		Game.save_profile()
+	# penjaga yang gugur muncul lagi setelah 15 detik
+	for i in 3:
+		var g = guard_nodes[i]
+		if g != null and is_instance_valid(g) and g.is_dead():
+			guard_respawn[i] = float(guard_respawn[i]) + delta
+			if float(guard_respawn[i]) >= 15.0:
+				guard_respawn[i] = 0.0
+				g.queue_free()
+				guard_nodes[i] = null
+				sync_guards()
 	# musuh muncul terus-menerus (tanpa wave), jumlah di lapangan dibatasi
 	spawn_t -= delta
 	if spawn_t <= 0.0:
@@ -151,20 +165,48 @@ func open_upgrade() -> void:
 	upgrade_open = true
 	if hud_node != null and hud_node.has_method("_release_all"):
 		hud_node._release_all()
-	get_tree().paused = true
 	upgrade_panel = UpgradeScript.new()
 	upgrade_panel.tower = tower
 	upgrade_panel.closed.connect(close_upgrade)
+	upgrade_panel.guards_changed.connect(sync_guards)
 	panel_layer.add_child(upgrade_panel)
 
 
 func close_upgrade() -> void:
 	upgrade_open = false
-	get_tree().paused = false
 	if upgrade_panel != null and is_instance_valid(upgrade_panel):
 		upgrade_panel.queue_free()
 	upgrade_panel = null
 	Game.save_profile()
+
+
+## Pasang/lepas penjaga sesuai profil dan level (maksimal 3, slot dibuka di level 0 / 20 / 30).
+func sync_guards() -> void:
+	for i in 3:
+		var want: String = str(Game.guards[i])
+		var ci: int = Game.char_index_by_id(want) if want != "" else -1
+		var ok: bool = ci >= 0 and Game.guard_unlocked(i) and Game.owned_chars().has(want)
+		var g = guard_nodes[i]
+		if g != null and not is_instance_valid(g):
+			g = null
+			guard_nodes[i] = null
+		if g != null and (not ok or g.char_idx != ci):
+			g.queue_free()
+			guard_nodes[i] = null
+			g = null
+		if ok and g == null:
+			_spawn_guard(i, ci)
+
+
+func _spawn_guard(i: int, ci: int) -> void:
+	var g = _spawn(0, Vector2(tower.position.x + (-190.0 if i != 1 else 190.0), 640.0), false, Color("3b6ea5"), Color("4cc9f0"))
+	g.set_team([ci])
+	g.guard_tower = tower
+	g.guard_slot = i
+	g.ai_mult = 1.3
+	g.dmg_mult = 1.0 + 0.03 * Game.level()
+	g.hp = g.max_hp
+	guard_nodes[i] = g
 
 
 func _monster_dmg() -> float:
@@ -228,6 +270,10 @@ func _apply_level(first: bool) -> void:
 			banner_msg = "LEVEL %d! BOS MULAI MUNCUL, MONSTER LEBIH KUAT" % lv
 		banner_t = 2.5
 		Game.save_profile()
+		for i in 3:
+			if lv == int(Game.GUARD_UNLOCK[i]) and i > 0:
+				banner_msg = "LEVEL %d! SLOT PENJAGA %d TERBUKA" % [lv, i + 1]
+		sync_guards()
 	else:
 		player.hp = player.max_hp * ratio
 
