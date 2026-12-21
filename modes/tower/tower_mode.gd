@@ -22,7 +22,10 @@ const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
 const MAX_MONSTERS := 7
 const BOSS_MIN_LEVEL := 10
-const XP_MONSTER := 5
+const XP_MONSTER := 5            # XP dasar; monster level N memberi XP_MONSTER * N
+const BOSS_HP_BASE := 1200.0     # HP bos (dikali 1 + 6% per level pemain)
+const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
+const BossAuraScript = preload("res://modes/tower/boss_aura.gd")
 const XP_BOSS := 50
 const BOSS_JSON := "res://characters/_deidara/deidara.json"
 const BOSS_GD := "res://characters/_deidara/deidara.gd"
@@ -115,6 +118,10 @@ func _process(delta: float) -> void:
 	if boss_blend != target_blend:
 		boss_blend = move_toward(boss_blend, target_blend, delta * 0.8)
 		queue_redraw()   # peta hanya digambar ulang bila diminta
+	if tower != null and not tower.is_dead():
+		tower.burning = boss_alive and not game_over
+		if tower.burning:
+			tower.take_damage(tower.max_hp * BOSS_BURN * delta)
 	if game_over:
 		return
 	# simpan otomatis tiap 10 detik
@@ -227,18 +234,22 @@ func _spawn_guard(i: int, ci: int) -> void:
 	guard_nodes[i] = g
 
 
-func _monster_dmg() -> float:
-	return 0.7 * (1.0 + MONSTER_ATK_PER_LEVEL * Game.level())
+## ATK monster mengikuti level monster itu sendiri (acak 1 .. level pemain).
+func _monster_dmg(mlv: int = 1) -> float:
+	return 0.7 * (1.0 + MONSTER_ATK_PER_LEVEL * float(mlv))
 
 
 func _spawn_monster(pos: Vector2):
 	var f = _spawn(1, pos, false, Color("a23b3b"), Color("dddddd"))
 	var c: Dictionary = monster_entries[randi() % monster_entries.size()]
 	Game.apply_entry(f, c)
-	f.max_hp = 45.0
+	var mlv: int = randi_range(1, maxi(1, Game.level()))   # level acak: 1 sampai level akun
+	f.set_meta("mlv", mlv)
+	f.level_tag = mlv
+	f.max_hp = 45.0 * (1.0 + 0.05 * float(mlv - 1))
 	f.hp = f.max_hp
 	f.speed = randf_range(110.0, 160.0)
-	f.dmg_mult = _monster_dmg()
+	f.dmg_mult = _monster_dmg(mlv)
 	return f
 
 
@@ -248,11 +259,15 @@ func _spawn_boss() -> void:
 	var side := 1230.0 if randf() < 0.5 else 50.0
 	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent)
 	Game.apply_entry(b, e)
-	b.max_hp = 260.0
+	b.max_hp = BOSS_HP_BASE * (1.0 + 0.06 * float(Game.level()))
 	b.hp = b.max_hp
 	b.dmg_mult = 0.8
 	b.ai_mult = 1.2
 	b.set_meta("boss", true)
+	var aura = BossAuraScript.new()
+	aura.boss = b
+	aura.z_index = -1
+	b.add_child(aura)
 	boss = b
 	boss_name = str(e.name)
 	banner_msg = "BOS %s MUNCUL!" % boss_name
@@ -281,9 +296,6 @@ func _apply_level(first: bool) -> void:
 		player.hp = player.max_hp   # naik level = HP penuh
 		player.energy = player.max_energy
 		banner_msg = "LEVEL %d! MONSTER LEBIH KUAT" % lv
-		for m in get_tree().get_nodes_in_group("fighters"):
-			if m.team == 1 and not m.has_meta("boss"):
-				m.dmg_mult = _monster_dmg()
 		if lv == BOSS_MIN_LEVEL:
 			banner_msg = "LEVEL %d! BOS MULAI MUNCUL, MONSTER LEBIH KUAT" % lv
 		banner_t = 2.5
@@ -350,7 +362,7 @@ func _on_died(f) -> void:
 	var is_boss: bool = f.has_meta("boss")
 	kills += 1
 	Game.kills += 1
-	_add_xp(XP_BOSS if is_boss else XP_MONSTER)
+	_add_xp(XP_BOSS if is_boss else XP_MONSTER * int(f.get_meta("mlv", 1)))
 	_drop_coins(f, is_boss)
 	if is_boss:
 		banner_msg = "BOS %s TUMBANG!" % boss_name

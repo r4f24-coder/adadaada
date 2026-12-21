@@ -24,6 +24,8 @@ const HEAL_RY := 90.0
 const TOWER_HEAL := 0.015   # tower pulih 1,5% HP-nya per detik bila pemain dekat
 const PLAYER_HEAL := 0.04   # pemain pulih 4% HP per detik di dekat tower
 var healing := false
+var burning := false         # bos hidup: tower terbakar (kena damage terus)
+var burn_t := 0.0
 var _tex: Texture2D = null
 
 
@@ -78,6 +80,7 @@ func heal_spot(from_x: float) -> Vector2:
 
 func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
+	burn_t += delta
 	healing = false
 	if not dead:
 		hp = minf(max_hp, hp + max_hp * REGEN_PER_LV * Game.up_level("regen") * delta)
@@ -88,7 +91,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _draw_burn() -> void:
+	# nyala api kecil di sekitar tower
+	for i in 9:
+		var ph: float = fmod(burn_t * 1.6 + float(i) * 0.37, 1.0)
+		var x: float = -80.0 + float(i) * 20.0 + sin(burn_t * 3.0 + float(i)) * 6.0
+		var y: float = -40.0 - ph * 110.0 - float(i % 3) * 30.0
+		var r: float = 14.0 * (1.0 - ph) + 3.0
+		draw_circle(Vector2(x, y), r, Color(1.0, 0.45 + 0.4 * ph, 0.1, 0.8 * (1.0 - ph)))
+
+
 func _draw() -> void:
+	if burning:
+		_draw_burn()
 	# area pemulihan di lantai: hijau terang saat ada pemain di dalamnya
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, HEAL_RY / HEAL_RX))
 	var a := 0.9 if healing else 0.3

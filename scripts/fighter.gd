@@ -56,6 +56,7 @@ var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_retarget := 0.0
+var level_tag := 0       # >0: tampilkan "Lv N" di atas bar HP (monster survival)
 var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
 var prev_anim := ""     # pratinjau animasi (mode latihan)
@@ -926,6 +927,8 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		draw_rect(Rect2(-25, -120, 50, 6), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-25, -120, 50.0 * hp / max_hp, 6), Color("e63946") if team == 1 else Color("4cc9f0"))
+		if level_tag > 0:
+			draw_string(ThemeDB.fallback_font, Vector2(-25, -126), "Lv %d" % level_tag, HORIZONTAL_ALIGNMENT_CENTER, 50.0, 14, Color("ffe27a"))
 
 
 # ---------------------------------------------------------------- overlay (mode skin)
@@ -938,3 +941,5 @@ func _draw_overlay() -> void:
 		var top: float = -skin.display_height - 14.0
 		draw_rect(Rect2(-25, top, 50, 6), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-25, top, 50.0 * hp / max_hp, 6), Color("e63946") if team == 1 else Color("4cc9f0"))
+		if level_tag > 0:
+			draw_string(ThemeDB.fallback_font, Vector2(-25, top - 6.0), "Lv %d" % level_tag, HORIZONTAL_ALIGNMENT_CENTER, 50.0, 14, Color("ffe27a"))

@@ -66,3 +66,7 @@ Beli/jual hanya bisa bila harga diambil kurang dari 3 menit lalu (`Game.BTC_FRES
 Pemain tidak lagi pulih HP di dekat tower dan chakra tidak pulih sendiri (chakra tetap naik saat memukul / terkena). Pemulihan lewat potion:
 potion HP (+40% HP) dipakai otomatis saat HP < 40%, potion chakra (+50%) saat chakra < 20% (`tower_mode._auto_potions`). Beli di tab SHOP menu tower,
 1 potion = 1000 ShadowCoin (`Game.POTION_PRICE`). Stok tersimpan di profil (`pot_hp`, `pot_ch`) dan ikut kode save.
+
+## Level monster, bos, dan tower terbakar
+Monster kecil muncul dengan level acak 1 sampai level akun (label "Lv N" di atas bar HP). ATK naik 8% per level monster, HP +5% per level, XP = 5 x level monster. Drop koin tidak berubah.
+Bos Deidara: HP 1200 x (1 + 6% per level pemain), punya area damage di sekelilingnya (`boss_aura.gd`, kuras HP musuh bos yang berdiri di dalamnya), dan selama bos hidup tower terbakar (0,6% HP maks per detik, dikurangi armor).
