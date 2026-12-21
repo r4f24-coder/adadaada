@@ -28,7 +28,7 @@
     "skill3_aoe": 300,
     "skill3_range": 650,
     "ultimate_cost": 100,
-    "ultimate_duration": 4.0,
+    "ultimate_duration": 4.4,
     "ultimate_damage": 180,
     "ultimate_aoe": 460,
     "ultimate_range": 700,
@@ -72,7 +72,22 @@
       "prefix": "Naruto_Skill05_"
     },
     "ultimate": {
-      "prefix": "Naruto_Skill04_"
+      "frames": [
+        "Naruto_Skill04_01.png",
+        "Naruto_Skill04_02.png",
+        "Naruto_Skill04_03.png",
+        "Naruto_Skill04_04.png",
+        "Naruto_Skill04_05.png",
+        "Naruto_Skill04_06.png",
+        "Naruto_Skill04_07.png",
+        "Naruto_Skill04_08.png",
+        "Naruto_Skill04_09.png",
+        "Naruto_Skill04_10.png",
+        "Naruto_Skill04_11.png",
+        "Naruto_Skill04_12.png",
+        "Naruto_Skill04_13.png",
+        "Naruto_Skill04_14.png"
+      ]
     },
     "hurt": {
       "prefix": "Naruto_Hurt_"

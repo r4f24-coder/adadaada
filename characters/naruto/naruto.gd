@@ -98,7 +98,7 @@ func ult_cost() -> float:
 
 
 func ult_duration() -> float:
-	return float(f.stat("ultimate_duration", 4.0))
+	return float(f.stat("ultimate_duration", 4.4))
 
 
 func ult_ai_range() -> Vector2:
@@ -182,12 +182,12 @@ func ult_update(t: float, delta: float) -> bool:
 	if _stage < 2:
 		_lock_target()
 	f.velocity.x = 0.0
-	# 80% - 98%: sinar menyembur saat badan sudah merunduk (frame 13-14), 4 denyut
-	if _stage == 2 and k >= 0.8:
+	# 86% - 99%: sinar menyembur saat badan merunduk (frame 13-14; frame 15 dibuang), 4 denyut
+	if _stage == 2 and k >= 0.86:
 		_stage = 3
-		fx_play_tex(f.position + Vector2(f.facing * 380.0, -110.0), fx_prefix("Jiuwei_"), {"duration": ult_duration() * 0.2, "scale": 3.4, "flip": float(f.facing)})
+		fx_play_tex(f.position + Vector2(f.facing * 340.0, -105.0), fx_prefix("Jiuwei_"), {"duration": ult_duration() * 0.14, "scale": 2.8, "flip": float(f.facing)})
 	if _stage == 3:
-		var want: int = clampi(int((k - 0.8) / 0.18 * 4.0) + 1, 0, 4)
+		var want: int = clampi(int((k - 0.86) / 0.13 * 4.0) + 1, 0, 4)
 		while _pulse < want:
 			_pulse += 1
 			_fire(_pulse == 4)
