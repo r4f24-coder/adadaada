@@ -1,6 +1,6 @@
 {
   "name": "NARUTO",
-  "desc": "Pratinjau 5 skill (mode LATIHAN)",
+  "desc": "Pukulan angin dan bayangan",
   "color": "#f28c28",
   "accent": "#3b6ea5",
   "sheets": [
@@ -12,7 +12,27 @@
     "hp": 420,
     "speed": 230,
     "nattack_damage": 20,
-    "fx_plist": "res://characters/naruto/Naruto_Skill.plist"
+    "fx_plist": "res://characters/naruto/Naruto_Skill.plist",
+    "skill1_cost": 25,
+    "skill1_duration": 0.9,
+    "skill1_damage": 55,
+    "skill1_aoe": 220,
+    "skill1_dash": 900,
+    "skill2_cost": 40,
+    "skill2_duration": 1.9,
+    "skill2_damage": 22,
+    "skill2_hits": 4,
+    "skill2_aoe": 260,
+    "skill3_cost": 50,
+    "skill3_duration": 1.8,
+    "skill3_damage": 85,
+    "skill3_aoe": 300,
+    "skill3_range": 650,
+    "ultimate_cost": 100,
+    "ultimate_duration": 3.6,
+    "ultimate_damage": 150,
+    "ultimate_aoe": 460,
+    "ultimate_range": 700
   },
   "scale": 2.0,
   "anchor": [
@@ -73,6 +93,33 @@
     },
     "s05": {
       "prefix": "Naruto_Skill05_"
+    },
+    "skill1": {
+      "prefix": "Naruto_Skill01_"
+    },
+    "skill2": {
+      "prefix": "Naruto_Skill03_"
+    },
+    "skill3": {
+      "prefix": "Naruto_Skill05_"
+    },
+    "ultimate": {
+      "frames": [
+        "Naruto_Skill04_01.png",
+        "Naruto_Skill04_02.png",
+        "Naruto_Skill04_03.png",
+        "Naruto_Skill04_04.png",
+        "Naruto_Skill04_05.png",
+        "Naruto_Skill04_06.png",
+        "Naruto_Skill04_07.png",
+        "Naruto_Skill04_08.png",
+        "Naruto_Skill04_09.png",
+        "Naruto_Skill04_10.png",
+        "Naruto_Skill04_11.png",
+        "Naruto_Skill04_12.png",
+        "Naruto_Skill04_13.png",
+        "Naruto_Skill04_14.png"
+      ]
     }
   }
 }
