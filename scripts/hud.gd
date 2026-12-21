@@ -38,17 +38,17 @@ func _ready() -> void:
 		"left": [Vector2(110, 620), 70.0, "<"],
 		"right": [Vector2(290, 620), 70.0, ">"],
 		"attack": [Vector2(1150, 600), 82.0, "ATK"],
-		"skill1": [Vector2(968, 632), 50.0, "S1"],
-		"skill2": [Vector2(990, 508), 50.0, "S2"],
-		"skill3": [Vector2(1087, 426), 50.0, "S3"],
-		"ult": [Vector2(815, 625), 58.0, "ULT"],
+		"skill1": [Vector2(968, 632), 42.0, "S1"],
+		"skill2": [Vector2(990, 508), 42.0, "S2"],
+		"skill3": [Vector2(1087, 426), 42.0, "S3"],
+		"ult": [Vector2(815, 625), 42.0, "ULT"],
 		"swap": [Vector2(815, 500), 46.0, "GANTI"],
 	}
 	stick_on = main != null and "tower" in main
 	if stick_on:
 		buttons.erase("left")
 		buttons.erase("right")
-		buttons["ult"] = [Vector2(1200, 420), 58.0, "ULT"]     # di samping S3
+		buttons["ult"] = [Vector2(1190, 426), 42.0, "ULT"]     # di samping S3
 		buttons.erase("swap")
 		# ganti hero: satu tombol per penjaga (ikon karakternya), tersusun di atas ULT
 		buttons["pov0"] = [Vector2(1236, 190), 30.0, ""]
