@@ -72,7 +72,7 @@
       "prefix": "Naruto_Skill05_"
     },
     "hurt": {
-      "prefix": "Naruto_Hurt_"
+      "prefix": "Naruto_AirHurt_"
     },
     "down": {
       "frames": [
