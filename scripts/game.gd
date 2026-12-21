@@ -411,3 +411,56 @@ static func add_owned(id: String) -> void:
 
 static func guard_unlocked(slot: int) -> bool:
 	return level() >= int(GUARD_UNLOCK[slot])
+
+
+# ---------------------------------------------------------------- trade KageCoin (harga BTC real-time)
+# 1 KageCoin = harga 1 BTC dalam rupiah, dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
+
+static var btc_price := 0.0        # harga 1 BTC (rupiah) dari pengambilan terakhir sesi ini
+static var btc_prev := 0.0         # harga sebelumnya (untuk panah naik/turun)
+static var btc_time := 0           # waktu unix pengambilan terakhir
+static var btc_source := ""
+const BTC_FRESH_SEC := 180         # trade hanya boleh bila harga diambil < 3 menit lalu
+
+
+static func set_btc_price(price: float, src: String) -> void:
+	if price <= 0.0:
+		return
+	btc_prev = btc_price
+	btc_price = price
+	btc_source = src
+	btc_time = int(Time.get_unix_time_from_system())
+
+
+static func price_fresh() -> bool:
+	return btc_price > 0.0 and int(Time.get_unix_time_from_system()) - btc_time <= BTC_FRESH_SEC
+
+
+## Harga 1 KageCoin dalam ShadowCoin (dibulatkan); 0 bila harga belum ada.
+static func kage_price() -> int:
+	return int(round(btc_price))
+
+
+## Beli 1 KageCoin dengan ShadowCoin. Mengembalikan "" bila berhasil, selain itu pesan galat.
+static func buy_kage() -> String:
+	if not price_fresh():
+		return "Harga belum terbaru. Tekan REFRESH."
+	var c: int = kage_price()
+	if int(coins["shadow"]) < c:
+		return "ShadowCoin tidak cukup"
+	coins["shadow"] = int(coins["shadow"]) - c
+	coins["kage"] = int(coins["kage"]) + 1
+	save_profile()
+	return ""
+
+
+## Jual 1 KageCoin, dapat ShadowCoin sebesar harganya.
+static func sell_kage() -> String:
+	if not price_fresh():
+		return "Harga belum terbaru. Tekan REFRESH."
+	if int(coins["kage"]) < 1:
+		return "Kamu tidak punya KageCoin"
+	coins["kage"] = int(coins["kage"]) - 1
+	coins["shadow"] = int(coins["shadow"]) + kage_price()
+	save_profile()
+	return ""

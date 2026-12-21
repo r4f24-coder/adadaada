@@ -56,3 +56,8 @@ Bukan anti-curang (kode bisa diedit); ini hanya cadangan.
 - Dipilih di menu tower > tab PENJAGA, dari karakter yang dimiliki (`Game.owned_chars()`). Sementara semua karakter dianggap dimiliki;
   saat gacha dibuat: set `Game.gacha_on = true` dan panggil `Game.add_owned(id)` tiap karakter hasil gacha (tersimpan di profil dan kode save).
 - Penjaga menghadapi musuh terdekat dari tower (radius 520), kalau aman berdiri di pos sisi tower. Gugur: muncul lagi setelah 15 detik.
+
+## Tab TRADE (KageCoin)
+Di menu tower ada tab TRADE. Harga 1 KageCoin = harga 1 BTC dalam rupiah, dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
+Harga diambil real-time lewat internet (CoinGecko, cadangan Indodax) saat tab dibuka, tiap 30 detik, dan lewat tombol REFRESH.
+Beli/jual hanya bisa bila harga diambil kurang dari 3 menit lalu (`Game.BTC_FRESH_SEC`). Logika: `Game.buy_kage()` / `Game.sell_kage()`.
