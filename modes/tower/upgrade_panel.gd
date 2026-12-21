@@ -16,6 +16,9 @@ var tower = null
 const AnimIcon = preload("res://scripts/anim_icon.gd")
 var pf_nodes: Array = []      # kontrol tab PROFIL (pilih bingkai)
 var pf_btns := {}
+var sh_nodes: Array = []      # kontrol tab SHOP (potion)
+var sh_stock := {}
+var sh_btns := {}
 var tab := 0
 var tr_nodes: Array = []      # kontrol tab TRADE
 var tr_price: Label
@@ -49,9 +52,10 @@ func _ready() -> void:
 	box.size = Vector2(640, 390)
 	add_child(box)
 	_tab_button("UPGRADE", Vector2(336, 66), 0)
-	_tab_button("PENJAGA", Vector2(464, 66), 1)
-	_tab_button("TRADE", Vector2(592, 66), 2)
-	_tab_button("PROFIL", Vector2(720, 66), 3)
+	_tab_button("PENJAGA", Vector2(442, 66), 1)
+	_tab_button("TRADE", Vector2(548, 66), 2)
+	_tab_button("PROFIL", Vector2(654, 66), 3)
+	_tab_button("SHOP", Vector2(760, 66), 4)
 	coin_label = _label("", Vector2(320, 104), 17, Color("ffd166"), 640)
 	var close := Button.new()
 	close.text = "X"
@@ -68,6 +72,7 @@ func _ready() -> void:
 		_guard_row(i, 128.0 + 92.0 * i)
 	_build_trade()
 	_build_profile()
+	_build_shop()
 	note = _label("", Vector2(320, 414), 18, Color("ff9f9f"), 640)
 	http = HTTPRequest.new()
 	http.timeout = 12.0
@@ -96,8 +101,8 @@ func _tab_button(text: String, pos: Vector2, idx: int) -> void:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.size = Vector2(120, 40)
-	b.add_theme_font_size_override("font_size", 19)
+	b.size = Vector2(100, 40)
+	b.add_theme_font_size_override("font_size", 17)
 	b.pressed.connect(_show_tab.bind(idx))
 	add_child(b)
 	tab_btns.append(b)
@@ -113,6 +118,8 @@ func _show_tab(idx: int) -> void:
 		n.visible = idx == 2
 	for n in pf_nodes:
 		n.visible = idx == 3
+	for n in sh_nodes:
+		n.visible = idx == 4
 	for i in tab_btns.size():
 		tab_btns[i].disabled = i == idx
 	note.text = ""
@@ -230,6 +237,7 @@ func _refresh() -> void:
 	coin_label.text = "ShadowCoin %s    KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
 	coin_label.visible = tab != 2
 	_refresh_profile()
+	_refresh_shop()
 	_refresh_trade()
 	for r in ROWS:
 		var id: String = str(r.id)
@@ -474,3 +482,68 @@ func _refresh_profile() -> void:
 			var on: bool = Game.border == id
 			b.text = ("DIPAKAI  " if on else "PAKAI  ") + str(o[1])
 			b.disabled = on
+
+
+# ---------------------------------------------------------------- tab SHOP (potion)
+
+const SHOP_ITEMS := [
+	["hp", "POTION HP", "Pulihkan 40% HP. Otomatis dipakai saat HP < 40%.", "res://modes/tower/images/potion_hp.png"],
+	["chakra", "POTION CHAKRA", "Pulihkan 50% chakra. Otomatis dipakai saat chakra < 20%.", "res://modes/tower/images/potion_chakra.png"],
+]
+
+
+func _build_shop() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(1, 1, 1, 0.07)
+	bg.position = Vector2(336, 130)
+	bg.size = Vector2(608, 270)
+	add_child(bg)
+	sh_nodes.append(bg)
+	for i in SHOP_ITEMS.size():
+		var it: Array = SHOP_ITEMS[i]
+		var y: float = 142.0 + 122.0 * i
+		var icon := TextureRect.new()
+		if ResourceLoader.exists(str(it[3])):
+			icon.texture = load(str(it[3]))
+		icon.position = Vector2(350, y)
+		icon.size = Vector2(96, 96)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(icon)
+		sh_nodes.append(icon)
+		var nm := _label(str(it[1]), Vector2(456, y + 2), 24, Color("ffe27a"), 300)
+		nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sh_nodes.append(nm)
+		var ds := _label(str(it[2]), Vector2(456, y + 36), 14, Color(1, 1, 1, 0.7), 330)
+		ds.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		ds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ds.size = Vector2(330, 44)
+		sh_nodes.append(ds)
+		var st := _label("", Vector2(456, y + 72), 18, Color("7bd88f"), 300)
+		st.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sh_nodes.append(st)
+		sh_stock[str(it[0])] = st
+		var b := Button.new()
+		b.text = "BELI  %d" % Game.POTION_PRICE
+		b.position = Vector2(790, y + 20)
+		b.size = Vector2(140, 56)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(_buy_potion.bind(str(it[0])))
+		add_child(b)
+		sh_nodes.append(b)
+		sh_btns[str(it[0])] = b
+
+
+func _buy_potion(kind: String) -> void:
+	if not Game.buy_potion(kind):
+		note.text = "ShadowCoin tidak cukup"
+	else:
+		note.text = ""
+	_refresh()
+
+
+func _refresh_shop() -> void:
+	for k in sh_stock:
+		sh_stock[k].text = "Stok: %d" % int(Game.potions[k])
+		sh_btns[k].disabled = int(Game.coins["shadow"]) < Game.POTION_PRICE

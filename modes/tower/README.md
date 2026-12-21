@@ -61,3 +61,8 @@ Bukan anti-curang (kode bisa diedit); ini hanya cadangan.
 Di menu tower ada tab TRADE. Harga 1 KageCoin = harga 1 BTC dalam rupiah, dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
 Harga diambil real-time lewat internet (CoinGecko, cadangan Indodax) saat tab dibuka, tiap 30 detik, dan lewat tombol REFRESH.
 Beli/jual hanya bisa bila harga diambil kurang dari 3 menit lalu (`Game.BTC_FRESH_SEC`). Logika: `Game.buy_kage()` / `Game.sell_kage()`.
+
+## Potion & SHOP
+Pemain tidak lagi pulih HP di dekat tower dan chakra tidak pulih sendiri (chakra tetap naik saat memukul / terkena). Pemulihan lewat potion:
+potion HP (+40% HP) dipakai otomatis saat HP < 40%, potion chakra (+50%) saat chakra < 20% (`tower_mode._auto_potions`). Beli di tab SHOP menu tower,
+1 potion = 1000 ShadowCoin (`Game.POTION_PRICE`). Stok tersimpan di profil (`pot_hp`, `pot_ch`) dan ikut kode save.

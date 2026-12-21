@@ -9,6 +9,10 @@ const TowerScript = preload("res://modes/tower/tower.gd")
 const AnimIconScript = preload("res://scripts/anim_icon.gd")
 
 const MAP_PATH := "res://modes/tower/images/map.png"
+const POTION_HP_FRAC := 0.4        # satu potion HP memulihkan 40% HP maks
+const POTION_CH_FRAC := 0.5        # satu potion chakra memulihkan 50% chakra maks
+const POTION_HP_BELOW := 0.4       # dipakai otomatis saat HP di bawah 40%
+const POTION_CH_BELOW := 0.2       # dipakai otomatis saat chakra di bawah 20%
 const MAP_BOSS_PATH := "res://modes/tower/images/map_boss.jpg"
 const LANE_MIN := 590.0
 const LANE_MAX := 700.0
@@ -47,6 +51,7 @@ var tower = null
 var over_msg := ""
 var map_tex: Texture2D = null
 var map_boss_tex: Texture2D = null
+var potion_cd := {"hp": 0.0, "chakra": 0.0}
 var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
 var boss = null
 var boss_name := ""
@@ -68,6 +73,7 @@ func _ready() -> void:
 	add_child(tower)
 	tower.apply_upgrades(true)
 	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
+	player.no_regen = true
 	# survival: satu karakter pilihan (tanpa ganti karakter), tanpa GIF cut-in
 	Game.cutins_enabled = false
 	var ci := Game.char_index_by_id(Game.char_id)
@@ -103,6 +109,7 @@ func _reset_boss_timer() -> void:
 
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
+	_auto_potions(delta)
 	var boss_alive: bool = boss != null and is_instance_valid(boss) and not boss.is_dead()
 	var target_blend: float = 1.0 if boss_alive else 0.0
 	if boss_blend != target_blend:
@@ -435,3 +442,34 @@ func show_kage_popup(amount: int) -> void:
 	tw.tween_interval(2.2)
 	tw.tween_property(root, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(layer.queue_free)
+
+
+## Potion dipakai otomatis: HP < 40% atau chakra < 20% (jeda 2 detik per jenis).
+func _auto_potions(delta: float) -> void:
+	for k in potion_cd:
+		potion_cd[k] = maxf(0.0, float(potion_cd[k]) - delta)
+	if game_over or player == null or not is_instance_valid(player) or player.is_dead():
+		return
+	if float(potion_cd["hp"]) <= 0.0 and player.hp / maxf(player.max_hp, 1.0) < POTION_HP_BELOW and Game.use_potion("hp"):
+		player.hp = minf(player.max_hp, player.hp + player.max_hp * POTION_HP_FRAC)
+		potion_cd["hp"] = 2.0
+		_potion_text("+HP", Color("ff6b7a"))
+	if float(potion_cd["chakra"]) <= 0.0 and player.energy / maxf(player.max_energy, 1.0) < POTION_CH_BELOW and Game.use_potion("chakra"):
+		player.energy = minf(player.max_energy, player.energy + player.max_energy * POTION_CH_FRAC)
+		potion_cd["chakra"] = 2.0
+		_potion_text("+CHAKRA", Color("6ec6ff"))
+
+
+func _potion_text(msg: String, col: Color) -> void:
+	var lab := Label.new()
+	lab.text = msg
+	lab.add_theme_font_size_override("font_size", 24)
+	lab.add_theme_color_override("font_color", col)
+	lab.add_theme_constant_override("outline_size", 6)
+	lab.add_theme_color_override("font_outline_color", Color.BLACK)
+	lab.position = player.position + Vector2(-40.0 + (30.0 if msg == "+CHAKRA" else 0.0), -190.0)
+	lab.z_index = 30
+	add_child(lab)
+	var tw := lab.create_tween()
+	tw.tween_property(lab, "position:y", lab.position.y - 50.0, 0.9)
+	tw.tween_callback(lab.queue_free)

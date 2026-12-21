@@ -56,6 +56,7 @@ var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_retarget := 0.0
+var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
 var prev_anim := ""     # pratinjau animasi (mode latihan)
 var prev_left := 0.0
@@ -201,7 +202,8 @@ func _physics_process(delta: float) -> void:
 		prev_left -= delta
 		velocity.x = 0.0
 	elif state != S.DEAD:
-		energy = minf(max_energy, energy + 8.0 * delta)
+		if not no_regen:
+			energy = minf(max_energy, energy + 8.0 * delta)
 		if is_player:
 			_gather_player_input()
 		elif not is_dummy:
@@ -260,10 +262,7 @@ func _gather_auto(delta: float) -> void:
 		if f.team != team and not f.is_dead():
 			foes.append(f)
 	var frac := hp / maxf(max_hp, 1.0)
-	if frac < 0.35:
-		auto_recover = true
-	elif frac > 0.85:
-		auto_recover = false
+	auto_recover = false   # tower tidak lagi memulihkan pemain; HP dipulihkan lewat potion
 
 	# tanpa tower (mis. mode lain): lawan musuh terdekat
 	if tw == null:

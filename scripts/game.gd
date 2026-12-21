@@ -138,6 +138,8 @@ const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
 static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 const GUARD_UNLOCK := [0, 20, 30]     # level pemain untuk membuka penjaga ke-1, ke-2, ke-3
+const POTION_PRICE := 1000              # ShadowCoin per potion
+static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
@@ -245,6 +247,8 @@ static func login(n: String) -> void:
 	char_id = str(d.get("char", ""))
 	for k in tower_up:
 		tower_up[k] = clampi(int(d.get("up_" + k, 0)), 0, UP_MAX)
+	potions["hp"] = maxi(0, int(d.get("pot_hp", 0)))
+	potions["chakra"] = maxi(0, int(d.get("pot_ch", 0)))
 	border = str(d.get("border", "green"))
 	if not BORDERS.has(border):
 		border = "green"
@@ -267,7 +271,7 @@ static func login(n: String) -> void:
 static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
-		"guards": guards, "owned": owned, "border": border}
+		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"]}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
@@ -292,7 +296,7 @@ static func make_code(d: Dictionary) -> String:
 		"shadow": int(d.get("shadow", 0)), "jounin": int(d.get("jounin", 0)), "kage": int(d.get("kage", 0)),
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
-		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")),
+		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
 	}
 	var json: String = JSON.stringify(clean)
 	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
@@ -324,6 +328,7 @@ static func decode_code(code: String) -> Dictionary:
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 		"guards": _str_list(d.get("guards", []), 3), "owned": _str_list(d.get("owned", []), 200),
+		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
 	}
 
@@ -470,3 +475,22 @@ static func sell_kage() -> String:
 	coins["shadow"] = int(coins["shadow"]) + kage_price()
 	save_profile()
 	return ""
+
+
+# ---------------------------------------------------------------- potion
+
+static func buy_potion(kind: String) -> bool:
+	if int(coins["shadow"]) < POTION_PRICE:
+		return false
+	coins["shadow"] = int(coins["shadow"]) - POTION_PRICE
+	potions[kind] = int(potions[kind]) + 1
+	save_profile()
+	return true
+
+
+static func use_potion(kind: String) -> bool:
+	if int(potions[kind]) < 1:
+		return false
+	potions[kind] = int(potions[kind]) - 1
+	save_profile()
+	return true

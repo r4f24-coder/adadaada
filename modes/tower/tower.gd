@@ -84,7 +84,6 @@ func _process(delta: float) -> void:
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if f.is_player and not f.is_dead() and in_heal_zone(f):
 				healing = true
-				f.hp = minf(f.max_hp, f.hp + f.max_hp * PLAYER_HEAL * delta)
 				hp = minf(max_hp, hp + max_hp * TOWER_HEAL * delta)
 	queue_redraw()
 

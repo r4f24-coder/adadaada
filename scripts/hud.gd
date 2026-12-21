@@ -371,7 +371,24 @@ func _text(font, pos: Vector2, text: String, size: int, col: Color, width: float
 
 
 ## Jumlah koin (tersimpan di HP) di kanan atas, dengan latar gelap supaya angkanya terlihat.
+func _draw_potions(font) -> void:
+	var items := [["potion_hp", "hp", 100.0], ["potion_chakra", "chakra", 230.0]]
+	for it in items:
+		var key: String = it[0]
+		var x: float = it[2]
+		draw_rect(Rect2(x, 100, 120, 36), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(x, 100, 120, 36), Color(1, 1, 1, 0.3), false, 2.0)
+		if not coin_tex.has(key):
+			var path := "res://modes/tower/images/%s.png" % key
+			coin_tex[key] = load(path) if ResourceLoader.exists(path) else null
+		var t = coin_tex[key]
+		if t != null:
+			draw_texture_rect(t, Rect2(x + 2.0, 102.0, 32, 32), false)
+		_text(font, Vector2(x + 40.0, 126.0), "x%d" % int(Game.potions[it[1]]), 22, Color("ffe27a"), 76.0)
+
+
 func _draw_wallet(font) -> void:
+	_draw_potions(font)
 	var w: Dictionary = Game.wallet()
 	var kinds := ["shadow", "jounin", "kage"]
 	var xs := [370.0, 630.0, 890.0]   # tiga kotak koin terpisah di bagian atas
