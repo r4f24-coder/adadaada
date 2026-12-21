@@ -18,6 +18,7 @@ var tr_nodes: Array = []      # kontrol tab TRADE
 var tr_price: Label
 var tr_info: Label
 var tr_hold: Label
+var tr_hold2: Label
 var tr_buy: Button
 var tr_sell: Button
 var http: HTTPRequest
@@ -220,6 +221,7 @@ func _fmt(v: int) -> String:
 
 func _refresh() -> void:
 	coin_label.text = "ShadowCoin %s    KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
+	coin_label.visible = tab != 2
 	_refresh_trade()
 	for r in ROWS:
 		var id: String = str(r.id)
@@ -258,6 +260,21 @@ func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
 	return l
 
 
+func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> void:
+	var path := "res://modes/tower/images/%scoin.png" % kind
+	if not ResourceLoader.exists(path):
+		return
+	var t := TextureRect.new()
+	t.texture = load(path)
+	t.position = pos
+	t.size = sz
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(t)
+	tr_nodes.append(t)
+
+
 func _tr_button(text: String, pos: Vector2, sz: Vector2, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -277,14 +294,21 @@ func _build_trade() -> void:
 	bg.size = Vector2(608, 270)
 	add_child(bg)
 	tr_nodes.append(bg)
-	_tr_label("HARGA 1 KAGECOIN  (= 1 BTC)", Vector2(336, 138), 20, Color(1, 1, 1, 0.8), 608)
-	tr_price = _tr_label("...", Vector2(336, 166), 36, Color("ffe27a"), 608)
-	tr_info = _tr_label("", Vector2(336, 216), 16, Color(1, 1, 1, 0.65), 608)
-	tr_hold = _tr_label("", Vector2(336, 244), 20, Color("7bd88f"), 608)
+	_tr_icon("kage", Vector2(372, 160), Vector2(56, 56))
+	_tr_label("=", Vector2(432, 168), 34, Color(1, 1, 1, 0.8), 40)
+	_tr_icon("shadow", Vector2(478, 162), Vector2(52, 52))
+	tr_price = _tr_label("...", Vector2(540, 166), 36, Color("ffe27a"), 400)
+	tr_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tr_info = _tr_label("", Vector2(336, 222), 16, Color(1, 1, 1, 0.65), 608)
+	_tr_icon("shadow", Vector2(372, 248), Vector2(34, 34))
+	tr_hold = _tr_label("", Vector2(412, 250), 22, Color("ffe27a"), 260)
+	tr_hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_tr_icon("kage", Vector2(690, 246), Vector2(34, 40))
+	tr_hold2 = _tr_label("", Vector2(730, 250), 22, Color("ffe27a"), 200)
+	tr_hold2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tr_buy = _tr_button("BELI 1 KAGE", Vector2(356, 292), Vector2(190, 64), _tr_buy)
 	tr_sell = _tr_button("JUAL 1 KAGE", Vector2(560, 292), Vector2(190, 64), _tr_sell)
 	_tr_button("REFRESH", Vector2(764, 292), Vector2(160, 64), _fetch_price)
-	_tr_label("1 ShadowCoin = Rp 1. Harga BTC diambil real-time lewat internet.", Vector2(336, 366), 15, Color(1, 1, 1, 0.5), 608)
 
 
 func _tr_buy() -> void:
@@ -358,7 +382,7 @@ func _process(delta: float) -> void:
 func _refresh_trade() -> void:
 	var price: int = Game.kage_price()
 	if price > 0:
-		tr_price.text = "%s ShadowCoin" % _fmt(price)
+		tr_price.text = _fmt(price)
 		var age: int = int(Time.get_unix_time_from_system()) - Game.btc_time
 		var arrow := ""
 		if Game.btc_prev > 0.0 and Game.btc_price > Game.btc_prev:
@@ -366,9 +390,10 @@ func _refresh_trade() -> void:
 		elif Game.btc_prev > 0.0 and Game.btc_price < Game.btc_prev:
 			arrow = "  \u25BC"
 		if not fetching:
-			tr_info.text = "Sumber: %s  |  diperbarui %d detik lalu%s" % [Game.btc_source, age, arrow]
+			tr_info.text = "diperbarui %d detik lalu%s" % [age, arrow]
 	elif not fetching:
 		tr_price.text = "-"
-	tr_hold.text = "Milikmu: %s ShadowCoin   |   %s KageCoin" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
+	tr_hold.text = _fmt(int(Game.coins["shadow"]))
+	tr_hold2.text = _fmt(int(Game.coins["kage"]))
 	tr_buy.disabled = not Game.price_fresh() or int(Game.coins["shadow"]) < price
 	tr_sell.disabled = not Game.price_fresh() or int(Game.coins["kage"]) < 1
