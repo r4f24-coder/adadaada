@@ -119,7 +119,7 @@ func ult_update(t: float, _delta: float) -> bool:
 	while _stage - 1 < want and _stage >= 1 and _stage - 1 < pulses:
 		_stage += 1
 		var last := _stage - 1 == pulses
-		var cx := f.position.x + f.facing * 260.0
+		var cx: float = f.position.x + f.facing * 260.0
 		f.do_hit_radius(float(f.stat("ultimate_damage", 140.0)) / float(pulses) * (1.5 if last else 1.0), float(f.stat("ultimate_aoe", 420.0)), last,
 				f.facing * 380.0 if last else 0.0, -360.0 if last else 0.0, cx)
 		_dome(Vector2(cx + randf_range(-160.0, 160.0), f.position.y), 2.6)

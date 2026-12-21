@@ -111,8 +111,10 @@ static func apply_entry(f, c: Dictionary) -> void:
 	var ms = null
 	if c.script != "":
 		var scr = load(c.script)
-		if scr != null:
+		if scr != null and scr.can_instantiate():
 			ms = scr.new()
+		else:
+			skin_error = "JURUS %s: skrip gagal dimuat (cek galat penulisan): %s" % [c.name, c.script]
 	f.set_moveset(ms if ms != null else MovesetScript.new())
 
 	# tampilan sprite
