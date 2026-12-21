@@ -103,7 +103,10 @@ func _reset_boss_timer() -> void:
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
 	var boss_alive: bool = boss != null and is_instance_valid(boss) and not boss.is_dead()
-	boss_blend = move_toward(boss_blend, 1.0 if boss_alive else 0.0, delta * 0.8)
+	var target_blend: float = 1.0 if boss_alive else 0.0
+	if boss_blend != target_blend:
+		boss_blend = move_toward(boss_blend, target_blend, delta * 0.8)
+		queue_redraw()   # peta hanya digambar ulang bila diminta
 	if game_over:
 		return
 	# simpan otomatis tiap 10 detik
