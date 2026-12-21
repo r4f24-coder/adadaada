@@ -2,6 +2,9 @@ extends Control
 ## Layar masuk mode Lindungi Tower: isi nickname. Koin disimpan di folder user per nickname.
 
 const Game = preload("res://scripts/game.gd")
+const SkinScript = preload("res://scripts/skin_sprite.gd")
+
+const HERO_ID := "naruto"   # satu-satunya karakter di mode survival
 
 var edit: LineEdit
 var info: Label
@@ -11,6 +14,8 @@ var popup: Control
 var code_edit: TextEdit
 var popup_msg: Label
 var pending_overwrite := false
+var hero_skin = null
+var hero_holder: Node2D = null
 
 
 func _ready() -> void:
@@ -22,6 +27,7 @@ func _ready() -> void:
 
 	_label("LINDUNGI TOWER", Vector2(0, 90), 56, Color.WHITE)
 	_label("Masukkan nickname", Vector2(0, 200), 28, Color("ffd166"))
+	_build_hero()
 
 	edit = LineEdit.new()
 	edit.position = Vector2(390, 260)
@@ -111,11 +117,10 @@ func _start() -> void:
 	if Game._safe(edit.text) == "":
 		return
 	Game.login(edit.text)
-	# level 0 / belum punya karakter: pilih 1 dari 3 dulu
-	if Game.char_index_by_id(Game.char_id) < 0:
-		get_tree().change_scene_to_file("res://modes/tower/char_select.tscn")
-	else:
-		get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
+	# survival hanya memakai satu karakter
+	Game.char_id = HERO_ID
+	Game.save_profile()
+	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
 
 
 func _back() -> void:
@@ -210,3 +215,48 @@ func _close_popup() -> void:
 	if popup != null:
 		popup.queue_free()
 		popup = null
+
+
+# ---------------------------------------------------------------- karakter
+
+func _build_hero() -> void:
+	var ci: int = Game.char_index_by_id(HERO_ID)
+	if ci < 0:
+		ci = 0
+	var c: Dictionary = Game.chars()[ci]
+	var panel := ColorRect.new()
+	panel.color = Color(0, 0, 0, 0.35)
+	panel.position = Vector2(60, 250)
+	panel.size = Vector2(220, 300)
+	add_child(panel)
+	var s = SkinScript.new()
+	if c.json != "" and s.setup(c.json):
+		hero_holder = Node2D.new()
+		hero_holder.position = Vector2(170, 440)
+		add_child(hero_holder)
+		hero_holder.add_child(s)
+		hero_skin = s
+	else:
+		s.free()
+		var sw := ColorRect.new()
+		sw.color = c.color
+		sw.position = Vector2(130, 340)
+		sw.size = Vector2(80, 80)
+		add_child(sw)
+	var l := Label.new()
+	l.text = str(c.name)
+	l.position = Vector2(60, 480)
+	l.size = Vector2(220, 40)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 28)
+	add_child(l)
+
+
+func _process(_delta: float) -> void:
+	if hero_skin == null:
+		return
+	hero_skin.pose("idle", Time.get_ticks_msec() / 1000.0, -1.0, 1, false)
+	if hero_skin.tex != null:
+		var hh: float = hero_skin.tex.get_size().y * hero_skin.scale_f
+		var k: float = clampf(190.0 / maxf(hh, 1.0), 0.2, 2.4)
+		hero_holder.scale = Vector2(k, k)
