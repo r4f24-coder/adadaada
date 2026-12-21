@@ -11,6 +11,10 @@ var show_touch := true
 var coin_tex := {}
 var avatar_tex: Texture2D = null
 var avatar_for := "__none__"
+var kage_anim: Texture2D = null   # kagecoin_anim.png (kilau + aura)
+var kage_frames := 0
+var ring2_tex: Texture2D = null   # pfp2: ring hijau berputar (avatar_ring2_anim.png)
+var ring2_frames := 0
 var ring_tex: Texture2D = null   # bingkai animasi avatar_ring_anim.png (strip, 80 ms/frame)
 var ring_frames := 0
 var avatar_frames := 1          # >1 bila memakai avatar_<id>_anim.png (strip kotak berjajar ke kanan)
@@ -323,10 +327,10 @@ func _draw() -> void:
 
 	if "boss" in main and main.boss != null and is_instance_valid(main.boss) and not main.boss.is_dead():
 		var bb = main.boss
-		draw_rect(Rect2(448, 14, 384, 20), Color(0, 0, 0, 0.65))
-		draw_rect(Rect2(450, 16, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 16), Color("b23a8e"))
-		draw_string_outline(font, Vector2(448, 52), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, 5, Color.BLACK)
-		draw_string(font, Vector2(448, 52), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
+		draw_rect(Rect2(448, 62, 384, 20), Color(0, 0, 0, 0.65))
+		draw_rect(Rect2(450, 64, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 16), Color("b23a8e"))
+		draw_string_outline(font, Vector2(448, 100), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, 5, Color.BLACK)
+		draw_string(font, Vector2(448, 100), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
 
 	if "tower" in main and main.tower != null:
 		_draw_wallet(font)
@@ -373,20 +377,33 @@ func _text(font, pos: Vector2, text: String, size: int, col: Color, width: float
 func _draw_wallet(font) -> void:
 	var w: Dictionary = Game.wallet()
 	var kinds := ["shadow", "jounin", "kage"]
-	draw_rect(Rect2(980, 10, 216, 104), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(980, 10, 216, 104), Color(1, 1, 1, 0.35), false, 2.0)
+	var xs := [370.0, 630.0, 890.0]   # tiga kotak koin terpisah di bagian atas
+	if kage_anim == null and kage_frames == 0:
+		kage_frames = 1
+		var kp := "res://modes/tower/images/kagecoin_anim.png"
+		if ResourceLoader.exists(kp):
+			kage_anim = load(kp)
+			kage_frames = maxi(1, int(kage_anim.get_width() / maxi(1, kage_anim.get_height() * 8 / 9)))
 	for i in kinds.size():
 		var k: String = kinds[i]
-		var y := 16.0 + i * 32.0
+		var x: float = xs[i]
+		draw_rect(Rect2(x, 8, 210, 42), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(x, 8, 210, 42), Color(1, 1, 1, 0.35), false, 2.0)
 		if not coin_tex.has(k):
 			var path := "res://modes/tower/images/%scoin.png" % k
 			coin_tex[k] = load(path) if ResourceLoader.exists(path) else null
 		var t = coin_tex[k]
-		if t != null:
+		if k == "kage" and kage_anim != null:
+			# bingkai 128x144 per frame, 80 ms/frame (kilau + aura)
+			var fw: float = float(kage_anim.get_width()) / float(kage_frames)
+			var fh: float = float(kage_anim.get_height())
+			var fr: int = int(Time.get_ticks_msec() / 80) % kage_frames
+			draw_texture_rect_region(kage_anim, Rect2(x + 2.0, 1.0, 54.0, 54.0 * fh / fw), Rect2(float(fr) * fw, 0.0, fw, fh))
+		elif t != null:
 			var ts: Vector2 = t.get_size()
-			var sc: float = minf(26.0 / ts.x, 26.0 / ts.y)
-			draw_texture_rect(t, Rect2(1005.0 - ts.x * sc * 0.5, y + 13.0 - ts.y * sc * 0.5, ts.x * sc, ts.y * sc), false)
-		_text(font, Vector2(1028, y + 21.0), _fmt(int(w.get(k, 0))), 22, Color("ffe27a"), 160.0)
+			var sc: float = minf(34.0 / ts.x, 34.0 / ts.y)
+			draw_texture_rect(t, Rect2(x + 22.0 - ts.x * sc * 0.5, 29.0 - ts.y * sc * 0.5, ts.x * sc, ts.y * sc), false)
+		_text(font, Vector2(x + 56.0, 38.0), _fmt(int(w.get(k, 0))), 22, Color("ffe27a"), 148.0)
 
 
 ## Panel kiri atas mode tower: bulatan ikon, HP, chakra, nama, level + XP.
@@ -456,6 +473,18 @@ func _draw_avatar(c: Vector2, r: float, p) -> void:
 		if ResourceLoader.exists(rp):
 			ring_tex = load(rp)
 			ring_frames = maxi(1, int(ring_tex.get_width() / maxi(1, ring_tex.get_height())))
+	if ring2_tex == null and ring2_frames == 0:
+		ring2_frames = 1
+		var r2p := "res://modes/tower/images/avatar_ring2_anim.png"
+		if ResourceLoader.exists(r2p):
+			ring2_tex = load(r2p)
+			ring2_frames = maxi(1, int(ring2_tex.get_width() / maxi(1, ring2_tex.get_height())))
+	if ring2_tex != null:
+		# lingkaran hijau berputar di sekeliling bingkai (frame 200x200, jari-jari ~75)
+		var s2: float = (r + 10.0) / 75.0
+		var h2: float = float(ring2_tex.get_height())
+		var f2: int = int(Time.get_ticks_msec() / 80) % ring2_frames
+		draw_texture_rect_region(ring2_tex, Rect2(c.x - 100.0 * s2, c.y - 100.0 * s2, h2 * s2, h2 * s2), Rect2(float(f2) * h2, 0.0, h2, h2))
 	if ring_tex != null:
 		# lubang bingkai berjari-jari ~59 px dari 144 px dan titik tengahnya sedikit bergeser (75,75)
 		var sc: float = (r + 3.0) / 59.0

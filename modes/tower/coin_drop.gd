@@ -13,6 +13,7 @@ var air := true
 var life := 30.0
 var t := 0.0
 var _tex: Texture2D = null
+var _anim: Texture2D = null     # kagecoin_anim.png (kilau + aura), 128x144 per frame
 var _done := false
 
 
@@ -21,6 +22,8 @@ func _ready() -> void:
 	var path: String = IMG_DIR + kind + "coin.png"
 	if ResourceLoader.exists(path):
 		_tex = load(path)
+	if kind == "kage" and ResourceLoader.exists(IMG_DIR + "kagecoin_anim.png"):
+		_anim = load(IMG_DIR + "kagecoin_anim.png")
 	vel = Vector2(randf_range(-90.0, 90.0), randf_range(-340.0, -220.0))
 	z_index = clampi(int((ground_y - 400.0) / 12.0), 1, 19)
 
@@ -74,7 +77,15 @@ func _draw() -> void:
 	if life < 5.0 and int(t * 8.0) % 2 == 0:
 		return
 	var bob := 0.0 if air else sin(t * 5.0) * 4.0
-	if _tex != null:
+	if _anim != null:
+		var fh: float = float(_anim.get_height())
+		var fw: float = fh * 8.0 / 9.0
+		var n: int = maxi(1, int(float(_anim.get_width()) / fw))
+		var fr: int = int(t * 12.5) % n
+		var dw: float = 64.0
+		var dh: float = dw * fh / fw
+		draw_texture_rect_region(_anim, Rect2(-dw * 0.5, -dh + 6.0 + bob, dw, dh), Rect2(float(fr) * fw, 0.0, fw, fh))
+	elif _tex != null:
 		var sz := _tex.get_size() * 0.9
 		draw_texture_rect(_tex, Rect2(-sz.x * 0.5, -sz.y - 10.0 + bob, sz.x, sz.y), false)
 	else:
