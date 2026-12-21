@@ -37,19 +37,22 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 	return t >= dur
 
 
-# ---- S1: meluncur ------------------------------------------------------------
+# ---- S1: meluncur; kena musuh sepanjang jalur (3 denyut, yang terakhir melempar) ----
 func _update_dash(t: float, dur: float) -> void:
 	var k := t / dur
 	if k < 0.35:
 		f.velocity.x = 0.0
-	elif k < 0.8:
-		f.velocity.x = f.facing * float(f.stat("skill1_dash", 900.0))
-		if _stage == 0:
-			_stage = 1
-			f.do_hit_radius(float(f.stat("skill1_damage", 55.0)), float(f.stat("skill1_aoe", 220.0)), true,
-					f.facing * 360.0, -300.0, f.position.x + f.facing * 120.0)
-	else:
+		return
+	if k >= 0.8:
 		f.velocity.x = 0.0
+		return
+	f.velocity.x = f.facing * float(f.stat("skill1_dash", 900.0))
+	var want: int = clampi(int((k - 0.35) / 0.45 * 3.0) + 1, 1, 3)
+	while _stage < want:
+		_stage += 1
+		var last: bool = _stage == 3
+		f.do_hit_radius(float(f.stat("skill1_damage", 55.0)) / 3.0 * (1.5 if last else 1.0), float(f.stat("skill1_aoe", 220.0)), last,
+				f.facing * 360.0 if last else 0.0, -300.0 if last else 0.0, f.position.x + f.facing * 110.0)
 
 
 # ---- S2: serangan beruntun ---------------------------------------------------
