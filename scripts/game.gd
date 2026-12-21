@@ -121,7 +121,7 @@ static func apply_entry(f, c: Dictionary) -> void:
 			skin_error = "Karakter %s: file .json tidak ditemukan di characters/%s/" % [c.name, c.id]
 		return
 	var ok: bool = f.set_skin(c.json)
-	if f.is_player and (not ok or f.skin_msg != ""):
+	if not ok or (f.is_player and f.skin_msg != ""):
 		skin_error = "SKIN %s %s: %s" % [c.name, "GAGAL" if not ok else "peringatan", f.skin_msg]
 
 
