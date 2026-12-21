@@ -57,6 +57,9 @@ var over_msg := ""
 var map_tex: Texture2D = null
 var map_boss_tex: Texture2D = null
 var respawn_t := 0.0
+var hero_id := ""                  # karakter utama sesi ini
+var slot_char := ["", "", ""]      # id karakter yang sekarang menjaga slot (bila hasil ganti POV)
+var pov_cd := 0.0
 var tower_respawn_t := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
 var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
@@ -85,6 +88,7 @@ func _ready() -> void:
 	Game.cutins_enabled = false
 	var ci := Game.char_index_by_id(Game.char_id)
 	player.set_team([maxi(ci, 0)])
+	hero_id = Game.char_id
 	_base_hp = player.max_hp
 	player.auto_attack = Game.auto_attack
 	player.ai_mult = 1.5
@@ -117,6 +121,9 @@ func _reset_boss_timer() -> void:
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
 	_auto_potions(delta)
+	pov_cd = maxf(0.0, pov_cd - delta)
+	if Input.is_action_just_pressed("swap"):
+		cycle_control()
 	if tower_respawn_t > 0.0 and tower != null:
 		tower_respawn_t -= delta
 		if tower_respawn_t <= 0.0:
@@ -209,7 +216,7 @@ func open_upgrade() -> void:
 	upgrade_panel = UpgradeScript.new()
 	upgrade_panel.tower = tower
 	upgrade_panel.closed.connect(close_upgrade)
-	upgrade_panel.guards_changed.connect(sync_guards)
+	upgrade_panel.guards_changed.connect(_on_guards_changed)
 	panel_layer.add_child(upgrade_panel)
 
 
@@ -224,9 +231,9 @@ func close_upgrade() -> void:
 ## Pasang/lepas penjaga sesuai profil dan level (maksimal 3, slot dibuka di level 0 / 20 / 30).
 func sync_guards() -> void:
 	for i in 3:
-		var want: String = str(Game.guards[i])
+		var want: String = str(slot_char[i]) if str(slot_char[i]) != "" else str(Game.guards[i])
 		var ci: int = Game.char_index_by_id(want) if want != "" else -1
-		var ok: bool = ci >= 0 and Game.guard_unlocked(i) and Game.owned_chars().has(want)
+		var ok: bool = ci >= 0 and Game.guard_unlocked(i) and (Game.owned_chars().has(want) or want == hero_id)
 		var g = guard_nodes[i]
 		if g != null and not is_instance_valid(g):
 			g = null
@@ -239,11 +246,92 @@ func sync_guards() -> void:
 			_spawn_guard(i, ci)
 
 
+func _on_guards_changed() -> void:
+	# susunan penjaga diubah lewat menu: kembalikan kendali ke karakter utama dulu
+	_swap_back()
+	slot_char = ["", "", ""]
+	sync_guards()
+
+
+func has_guards() -> bool:
+	for g in guard_nodes:
+		if g != null and is_instance_valid(g):
+			return true
+	return false
+
+
+func _char_id_of(f) -> String:
+	return str(Game.chars()[f.char_idx].id)
+
+
+## Ganti sudut pandang: kendali pindah ke penjaga berikutnya, karakter lama jadi penjaga di slot itu.
+func cycle_control() -> void:
+	if pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
+		return
+	var start: int = 0
+	for i in 3:
+		if guard_nodes[i] != null and is_instance_valid(guard_nodes[i]) and guard_nodes[i].has_meta("pov_last"):
+			start = i + 1
+	for k in 3:
+		var i: int = (start + k) % 3
+		var g = guard_nodes[i]
+		if g != null and is_instance_valid(g) and not g.is_dead():
+			_swap_roles(i)
+			return
+
+
+func _swap_roles(i: int) -> void:
+	var a = player
+	var b = guard_nodes[i]
+	if b == null or not is_instance_valid(b):
+		return
+	for n in guard_nodes:
+		if n != null and is_instance_valid(n) and n.has_meta("pov_last"):
+			n.remove_meta("pov_last")
+	# pemain lama -> penjaga
+	a.set_meta("base_hp", _base_hp)
+	a.set_meta("pov_last", true)
+	a.is_player = false
+	a.no_regen = false
+	a.auto_attack = false
+	a.guard_tower = tower
+	a.guard_slot = i
+	a.ai_mult = 1.3
+	a.forced_target = null
+	# penjaga -> pemain
+	b.is_player = true
+	b.no_regen = true
+	b.auto_attack = Game.auto_attack
+	b.guard_tower = null
+	b.ai_mult = 1.5
+	b.forced_target = null
+	b.auto_recover = false
+	_base_hp = float(b.get_meta("base_hp", b.max_hp))
+	slot_char[i] = _char_id_of(a)
+	guard_nodes[i] = a
+	player = b
+	Game.char_id = _char_id_of(b)
+	pov_cd = 1.0
+	banner_msg = "KENDALI: %s" % str(Game.chars()[b.char_idx].name).to_upper()
+	banner_t = 1.5
+	_apply_level(false)
+
+
+func _swap_back() -> void:
+	if player == null or not is_instance_valid(player) or _char_id_of(player) == hero_id:
+		return
+	for i in 3:
+		if str(slot_char[i]) == hero_id and guard_nodes[i] != null and is_instance_valid(guard_nodes[i]):
+			_swap_roles(i)
+			return
+
+
 func _spawn_guard(i: int, ci: int) -> void:
 	var g = _spawn(0, Vector2(tower.position.x + (-190.0 if i != 1 else 190.0), 640.0), false, Color("3b6ea5"), Color("4cc9f0"))
 	g.set_team([ci])
 	g.guard_tower = tower
 	g.guard_slot = i
+	g.set_meta("base_hp", g.max_hp)
 	g.ai_mult = 1.3
 	g.dmg_mult = 1.0 + 0.03 * Game.level()
 	g.hp = g.max_hp

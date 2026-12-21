@@ -113,6 +113,8 @@ func _release_all() -> void:
 
 
 func _visible(a: String) -> bool:
+	if a == "swap" and stick_on and main.has_method("has_guards"):
+		return main.has_guards()   # mode tower: tombol GANTI = ganti sudut pandang ke penjaga
 	if _auto_on():
 		return false  # mode AUTO: tombol serang/skill disembunyikan
 	var p = _me()
@@ -179,8 +181,12 @@ func _draw_buttons() -> void:
 				cost = p.moveset.ult_cost()
 				is_ready = p.energy >= cost
 			elif a == "swap":
-				is_ready = p.swap_cd <= 0.0 and p._next_alive() >= 0
-				cd = clampf(p.swap_cd / 1.5, 0.0, 1.0)
+				if stick_on and main.has_method("has_guards"):
+					is_ready = main.pov_cd <= 0.0
+					cd = clampf(main.pov_cd / 1.0, 0.0, 1.0)
+				else:
+					is_ready = p.swap_cd <= 0.0 and p._next_alive() >= 0
+					cd = clampf(p.swap_cd / 1.5, 0.0, 1.0)
 		draw_circle(c, r, Color(0, 0, 0, 0.30))
 		draw_circle(c, r, Color(tint.r, tint.g, tint.b, 0.40 if on else (0.22 if is_ready else 0.06)))
 		draw_arc(c, r, 0.0, TAU, 40, Color(tint.r, tint.g, tint.b, 0.95 if is_ready else 0.35), 4.0 if a == "ult" and is_ready else 3.0)

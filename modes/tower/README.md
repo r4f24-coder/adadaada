@@ -70,3 +70,7 @@ potion HP (+40% HP) dipakai otomatis saat HP < 40%, potion chakra (+50%) saat ch
 ## Level monster, bos, dan tower terbakar
 Monster kecil muncul dengan level acak 1 sampai level akun (label "Lv N" di atas bar HP). ATK naik 8% per level monster, HP +5% per level, XP = 5 x level monster. Drop koin tidak berubah.
 Bos Deidara: HP 1200 x (1 + 6% per level pemain), punya area damage di sekelilingnya (`boss_aura.gd`, kuras HP musuh bos yang berdiri di dalamnya), dan selama bos hidup tower terbakar (0,6% HP maks per detik, dikurangi armor).
+
+## Ganti sudut pandang (POV)
+Bila ada penjaga, tombol GANTI (atau tombol keyboard swap) memindahkan kendali ke penjaga berikutnya; karakter yang tadi dimainkan menjadi penjaga di slot itu (`tower_mode.cycle_control`).
+Menekan lagi berputar ke penjaga lain. Mengubah susunan penjaga lewat menu mengembalikan kendali ke karakter utama.
