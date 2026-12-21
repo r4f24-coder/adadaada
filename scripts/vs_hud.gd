@@ -24,6 +24,8 @@ func _draw() -> void:
 	if Game.skin_error != "":
 		draw_string(font, Vector2(20, 126), Game.skin_error, HORIZONTAL_ALIGNMENT_LEFT, 1240, 20, Color("ffd166"))
 
+	draw_string(font, Vector2(20, 706), _dbg(a, "P1") + "   " + _dbg(b, "P2") + "   build " + str(_build()), HORIZONTAL_ALIGNMENT_LEFT, 1240, 16, Color(1, 1, 1, 0.55))
+
 	if is_instance_valid(a):
 		_bar(40, 520, a.hp / a.max_hp, Color("e63946"), false, 24, 28)
 		_bar(40, 380, a.energy / a.max_energy, Color("3fa7ff"), false, 60, 12)
@@ -56,3 +58,21 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, 340), main.message, HORIZONTAL_ALIGNMENT_CENTER, 1280, 72)
 	if main.sub_message != "":
 		draw_string(font, Vector2(0, 400), main.sub_message, HORIZONTAL_ALIGNMENT_CENTER, 1280, 24)
+
+
+## Baris diagnosis: karakter, sprite terpasang atau tidak, dan peringatan pemuatan.
+func _dbg(f, tag: String) -> String:
+	if f == null or not is_instance_valid(f):
+		return tag + ": -"
+	var nm: String = str(Game.chars()[f.char_idx].id)
+	var ok: String = "sprite ok" if f.skin != null else "TANPA SPRITE"
+	var msg: String = str(f.skin_msg)
+	return "%s: %s (%s)%s" % [tag, nm, ok, (" [" + msg + "]") if msg != "" else ""]
+
+
+func _build() -> int:
+	if FileAccess.file_exists("res://build_info.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://build_info.json"))
+		if typeof(d) == TYPE_DICTIONARY:
+			return int(d.get("build", 0))
+	return 0
