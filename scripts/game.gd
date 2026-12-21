@@ -134,6 +134,9 @@ const LAST_NICK := "user://last_nick.txt"
 static var nick := ""
 static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
 static var kills := 0
+const UP_MAX := 10
+const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
+static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 static var xp := 0              # XP total pemain mode survival (100 XP = 1 level)
 static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
@@ -234,6 +237,8 @@ static func login(n: String) -> void:
 	kills = int(d.get("kills", 0))
 	xp = int(d.get("xp", 0))
 	char_id = str(d.get("char", ""))
+	for k in tower_up:
+		tower_up[k] = clampi(int(d.get("up_" + k, 0)), 0, UP_MAX)
 	var f := FileAccess.open(LAST_NICK, FileAccess.WRITE)
 	if f != null:
 		f.store_string(nick)
@@ -241,7 +246,8 @@ static func login(n: String) -> void:
 
 
 static func _profile_dict() -> Dictionary:
-	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id}
+	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
+		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"]}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
@@ -265,6 +271,7 @@ static func make_code(d: Dictionary) -> String:
 		"nickname": str(d.get("nickname", "")),
 		"shadow": int(d.get("shadow", 0)), "jounin": int(d.get("jounin", 0)), "kage": int(d.get("kage", 0)),
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
+		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
 	}
 	var json: String = JSON.stringify(clean)
 	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
@@ -294,6 +301,7 @@ static func decode_code(code: String) -> Dictionary:
 		"nickname": n,
 		"shadow": maxi(0, int(d.get("shadow", 0))), "jounin": maxi(0, int(d.get("jounin", 0))), "kage": maxi(0, int(d.get("kage", 0))),
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
+		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 	}
 
 
@@ -332,3 +340,26 @@ static func setup_input() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = k
 			InputMap.action_add_event(a, ev)
+
+
+# ---------------------------------------------------------------- upgrade tower
+
+static func up_level(kind: String) -> int:
+	return int(tower_up.get(kind, 0))
+
+
+## Biaya ShadowCoin upgrade berikutnya; -1 bila sudah maksimal.
+static func up_cost(kind: String) -> int:
+	if up_level(kind) >= UP_MAX:
+		return -1
+	return int(UP_BASE[kind]) * (up_level(kind) + 1)
+
+
+static func buy_up(kind: String) -> bool:
+	var c: int = up_cost(kind)
+	if c < 0 or int(coins["shadow"]) < c:
+		return false
+	coins["shadow"] = int(coins["shadow"]) - c
+	tower_up[kind] = up_level(kind) + 1
+	save_profile()
+	return true

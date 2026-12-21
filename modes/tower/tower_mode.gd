@@ -22,6 +22,8 @@ const BOSS_JSON := "res://characters/_deidara/deidara.json"
 const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
+const UpgradeScript = preload("res://modes/tower/upgrade_panel.gd")
+const MONSTER_ATK_PER_LEVEL := 0.08   # ATK monster kecil naik 8% tiap level pemain
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
 const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
 
@@ -30,6 +32,10 @@ var kills := 0            # jumlah musuh dikalahkan di sesi ini
 var spawn_t := 1.0
 var save_t := 0.0
 var paused_menu := false
+var upgrade_open := false
+var panel_layer: CanvasLayer = null
+var hud_node = null
+var upgrade_panel = null
 var game_over := false
 var banner_t := 0.0
 var tower = null
@@ -51,6 +57,7 @@ func _ready() -> void:
 	tower = TowerScript.new()
 	tower.destroyed.connect(_on_tower_destroyed)
 	add_child(tower)
+	tower.apply_upgrades(true)
 	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
 	# survival: satu karakter pilihan (tanpa ganti karakter), tanpa GIF cut-in
 	Game.cutins_enabled = false
@@ -66,6 +73,10 @@ func _ready() -> void:
 	var hud := HudScript.new()
 	hud.main = self
 	layer.add_child(hud)
+	hud_node = hud
+	panel_layer = CanvasLayer.new()
+	panel_layer.layer = 5
+	add_child(panel_layer)
 
 	for i in range(1, MONSTER_COUNT + 1):
 		var dir := "%s/monster_%d" % [MONSTER_DIR, i]
@@ -105,6 +116,15 @@ func _process(delta: float) -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if not game_over and not paused_menu and not upgrade_open and tower != null and not tower.is_dead():
+		var tap := false
+		if e is InputEventScreenTouch and e.pressed:
+			tap = true
+		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
+			tap = true
+		if tap and Rect2(tower.position.x - 120.0, tower.position.y - 340.0, 240.0, 400.0).has_point(e.position):
+			open_upgrade()
+			return
 	if game_over and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed)):
 		get_tree().reload_current_scene()
 
@@ -127,6 +147,30 @@ func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 	return f
 
 
+func open_upgrade() -> void:
+	upgrade_open = true
+	if hud_node != null and hud_node.has_method("_release_all"):
+		hud_node._release_all()
+	get_tree().paused = true
+	upgrade_panel = UpgradeScript.new()
+	upgrade_panel.tower = tower
+	upgrade_panel.closed.connect(close_upgrade)
+	panel_layer.add_child(upgrade_panel)
+
+
+func close_upgrade() -> void:
+	upgrade_open = false
+	get_tree().paused = false
+	if upgrade_panel != null and is_instance_valid(upgrade_panel):
+		upgrade_panel.queue_free()
+	upgrade_panel = null
+	Game.save_profile()
+
+
+func _monster_dmg() -> float:
+	return 0.7 * (1.0 + MONSTER_ATK_PER_LEVEL * Game.level())
+
+
 func _spawn_monster(pos: Vector2):
 	var f = _spawn(1, pos, false, Color("a23b3b"), Color("dddddd"))
 	var c: Dictionary = monster_entries[randi() % monster_entries.size()]
@@ -134,7 +178,7 @@ func _spawn_monster(pos: Vector2):
 	f.max_hp = 45.0
 	f.hp = f.max_hp
 	f.speed = randf_range(110.0, 160.0)
-	f.dmg_mult = 0.7
+	f.dmg_mult = _monster_dmg()
 	return f
 
 
@@ -176,9 +220,12 @@ func _apply_level(first: bool) -> void:
 		_shown_level = lv
 		player.hp = player.max_hp   # naik level = HP penuh
 		player.energy = player.max_energy
-		banner_msg = "LEVEL %d!" % lv
+		banner_msg = "LEVEL %d! MONSTER LEBIH KUAT" % lv
+		for m in get_tree().get_nodes_in_group("fighters"):
+			if m.team == 1 and not m.has_meta("boss"):
+				m.dmg_mult = _monster_dmg()
 		if lv == BOSS_MIN_LEVEL:
-			banner_msg = "LEVEL %d! BOS MULAI MUNCUL" % lv
+			banner_msg = "LEVEL %d! BOS MULAI MUNCUL, MONSTER LEBIH KUAT" % lv
 		banner_t = 2.5
 		Game.save_profile()
 	else:

@@ -4,8 +4,14 @@ extends Node2D
 
 signal destroyed
 
+const Game = preload("res://scripts/game.gd")
+
 const TEX_PATH := "res://modes/tower/images/tower.png"
 
+const BASE_HP := 1500.0
+const HP_PER_LV := 250.0       # upgrade HP: +250 HP maksimum per level
+const REGEN_PER_LV := 0.004    # upgrade regenerasi: +0,4% HP maks per detik per level
+const ARMOR_PER_LV := 0.05     # upgrade armor: -5% damage diterima per level
 var max_hp := 1500.0
 var hp := 1500.0
 var ground_y := 650.0       # y dasar tower sekaligus lane tempat musuh berdiri
@@ -29,6 +35,16 @@ func _ready() -> void:
 		_tex = load(TEX_PATH)
 
 
+## Terapkan level upgrade dari profil. full = isi HP penuh (awal permainan).
+func apply_upgrades(full: bool) -> void:
+	var old_max := max_hp
+	max_hp = BASE_HP + HP_PER_LV * Game.up_level("hp")
+	if full:
+		hp = max_hp
+	else:
+		hp = minf(max_hp, hp + (max_hp - old_max))
+
+
 func is_dead() -> bool:
 	return dead
 
@@ -43,7 +59,7 @@ func edge_x(from_x: float) -> float:
 func take_damage(amount: float) -> void:
 	if dead:
 		return
-	hp = maxf(0.0, hp - amount)
+	hp = maxf(0.0, hp - amount * (1.0 - ARMOR_PER_LV * Game.up_level("armor")))
 	flash = 0.18
 	if hp <= 0.0:
 		dead = true
@@ -64,6 +80,7 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
 	healing = false
 	if not dead:
+		hp = minf(max_hp, hp + max_hp * REGEN_PER_LV * Game.up_level("regen") * delta)
 		for f in get_tree().get_nodes_in_group("fighters"):
 			if f.is_player and not f.is_dead() and in_heal_zone(f):
 				healing = true
@@ -98,3 +115,5 @@ func _draw() -> void:
 		var txt := "%d / %d" % [int(hp), int(max_hp)]
 		draw_string_outline(font, Vector2(-78, 49), txt, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, 4, Color.BLACK)
 		draw_string(font, Vector2(-78, 49), txt, HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, Color.WHITE)
+		draw_string_outline(font, Vector2(-78, 70), "KETUK TOWER: UPGRADE", HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, 4, Color.BLACK)
+		draw_string(font, Vector2(-78, 70), "KETUK TOWER: UPGRADE", HORIZONTAL_ALIGNMENT_CENTER, 156.0, 12, Color("ffd166"))

@@ -44,3 +44,9 @@ Total XP sampai level 10 = 4600. Fungsinya ada di `scripts/game.gd` (`xp_needed`
 Layar nickname: **SALIN KODE SAVE** menyalin profil nickname yang diketik; **MASUKKAN KODE SAVE** memulihkannya
 (juga setelah hapus data / ganti HP). Menu jeda punya tombol salin juga. Format: `SB1-<base64 json>-<cek 6 hex>`.
 Bukan anti-curang (kode bisa diedit); ini hanya cadangan.
+
+## Upgrade tower dan ATK monster
+- Ketuk tower: game dijeda dan menu UPGRADE terbuka (`upgrade_panel.gd`). Dibayar dengan ShadowCoin, tersimpan di profil (`up_hp`, `up_regen`, `up_armor`).
+  HP Tower +250 maks/level, Regenerasi +0,4% HP/detik/level, Armor -5% damage diterima/level; maksimal level 10.
+  Biaya = dasar (1.000 / 1.500 / 2.000) x (level + 1). Konstanta di `Game.UP_BASE`, `tower.gd`.
+- ATK monster kecil = 0,7 x (1 + 0,08 x level pemain); monster yang sudah ada ikut naik saat pemain naik level (bos tidak).
