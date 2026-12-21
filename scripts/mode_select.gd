@@ -20,8 +20,9 @@ func _ready() -> void:
 	t.add_theme_font_size_override("font_size", 72)
 	add_child(t)
 
-	_btn("1 vs 1", Vector2(340, 330), "res://menu.tscn")
-	_btn("SURVIVAL", Vector2(680, 330), "res://modes/tower/nickname.tscn")
+	_btn("1 vs 1", Vector2(190, 330), "res://menu.tscn")
+	_btn("SURVIVAL", Vector2(510, 330), "res://modes/tower/nickname.tscn")
+	_btn("LATIHAN", Vector2(830, 330), "res://modes/training/training.tscn")
 
 	# info versi (bantu memastikan pembaruan aktif): nomor build yang berjalan + hasil pembaruan terakhir
 	var build := 0
@@ -48,7 +49,7 @@ func _ready() -> void:
 	add_child(info)
 
 	var h := Label.new()
-	h.text = "1 vs 1: lawan CPU, tim 3 karakter      SURVIVAL: lindungi tower, naik level"
+	h.text = "1 vs 1: lawan CPU, tim 3 karakter      SURVIVAL: lindungi tower   LATIHAN: musuh diam"
 	h.position = Vector2(0, 520)
 	h.size = Vector2(1280, 40)
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

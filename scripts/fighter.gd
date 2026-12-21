@@ -56,6 +56,10 @@ var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_retarget := 0.0
+var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
+var prev_anim := ""     # pratinjau animasi (mode latihan)
+var prev_left := 0.0
+var prev_dur := 1.0
 var ai_mult := 1.0  # skala agresivitas CPU (0.5 mudah, 1.8 sulit)
 
 var skin = null       # node skin_sprite.gd bila memakai sprite atlas
@@ -89,6 +93,14 @@ func _ready() -> void:
 	if moveset == null:
 		set_moveset(MovesetScript.new())
 	_reset_intent()
+
+
+## Putar animasi `name` apa adanya (pratinjau, mode latihan) selama `dur` detik.
+func play_preview(name: String, dur: float) -> void:
+	prev_anim = name
+	prev_dur = maxf(dur, 0.2)
+	prev_left = prev_dur
+	velocity.x = 0.0
 
 
 func is_dead() -> bool:
@@ -135,6 +147,8 @@ func set_skin(path: String) -> bool:
 
 ## Pilih animasi skin sesuai state: [nama, waktu, durasi].
 func _skin_anim() -> Array:
+	if prev_left > 0.0:
+		return [prev_anim, prev_dur - prev_left, prev_dur]
 	match state:
 		S.WALK:
 			return ["walk", anim_t, -1.0]
@@ -181,12 +195,17 @@ func _physics_process(delta: float) -> void:
 		combo = 0
 
 	_reset_intent()
-	if state != S.DEAD:
+	if prev_left > 0.0:
+		prev_left -= delta
+		velocity.x = 0.0
+	elif state != S.DEAD:
 		energy = minf(max_energy, energy + 8.0 * delta)
 		if is_player:
 			_gather_player_input()
-		else:
+		elif not is_dummy:
 			_gather_ai(delta)
+		elif hp < max_hp * 0.5 and hp > 0.0:
+			hp = max_hp
 
 	_update_state(delta)
 
