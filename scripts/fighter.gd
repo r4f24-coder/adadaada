@@ -953,24 +953,38 @@ func _draw() -> void:
 
 # ---------------------------------------------------------------- overlay (mode skin)
 
-## Aura bintang maksimal: lidah api gelap berpinggir hijau-biru yang naik dari kaki, dan lingkaran menyala di lantai.
+## Aura bintang maksimal: lingkaran menyala di lantai, cahaya hijau-biru di sekeliling badan,
+## dan pita energi gelap berinti terang yang naik dari kaki (digambar di belakang sprite).
 func _draw_aura() -> void:
 	var t: float = float(Time.get_ticks_msec()) / 1000.0
 	var h: float = skin.display_height
-	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.3), Vector2.ZERO))
 	var pulse: float = 0.5 + 0.5 * sin(t * 4.0)
-	draw_circle(Vector2.ZERO, 50.0, Color(0.1, 0.8, 0.75, 0.18 + 0.1 * pulse))
-	draw_arc(Vector2.ZERO, 50.0, 0.0, TAU, 40, Color(0.3, 1.0, 0.9, 0.5 + 0.3 * pulse), 3.0)
+	# lingkaran di lantai
+	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.3), Vector2.ZERO))
+	draw_circle(Vector2.ZERO, 52.0, Color(0.1, 0.8, 0.75, 0.22 + 0.1 * pulse))
+	draw_arc(Vector2.ZERO, 52.0, 0.0, TAU, 40, Color(0.3, 1.0, 0.9, 0.6 + 0.3 * pulse), 3.0)
+	# cahaya di sekeliling badan (lonjong tegak)
+	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1.15), Vector2.ZERO))
+	for k in 8:
+		var r: float = 22.0 + float(k) * 6.0
+		var al: float = 0.30 * (1.0 - float(k) / 8.0) * (0.8 + 0.4 * pulse)
+		draw_circle(Vector2(0.0, -h * 0.5 / 1.15), r, Color(0.1, 0.9, 0.85, al))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	for i in 14:
-		var ph: float = fmod(t * 0.85 + float(i) * 0.317, 1.0)
-		var x: float = -38.0 + float(i) * 5.8 + sin(t * 2.5 + float(i) * 1.7) * 6.0
-		var y: float = -ph * h * 1.1
-		var w: float = 15.0 * (1.0 - ph) + 3.0
-		var lean: float = sin(t * 3.0 + float(i)) * 10.0
-		var tip: Vector2 = Vector2(x + lean, y - 20.0 - 26.0 * (1.0 - ph))
-		draw_colored_polygon(PackedVector2Array([Vector2(x - w, y), Vector2(x + w, y), tip]), Color(0.03, 0.08, 0.12, 0.6 * (1.0 - ph) + 0.1))
-		draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.55, y - 2.0), Vector2(x + w * 0.55, y - 2.0), tip + Vector2(0.0, 4.0)]), Color(0.2, 0.95, 0.85, 0.45 * (1.0 - ph)))
+	# pita energi yang naik
+	for i in 12:
+		var ph: float = fmod(t * 0.7 + float(i) * 0.2718, 1.0)
+		var life: float = sin(ph * PI)
+		var x0: float = -34.0 + float((i * 37) % 68)
+		var y0: float = -6.0 - float((i * 13) % 26)
+		var prev: Vector2 = Vector2(x0, y0)
+		for sidx in range(1, 15):
+			var f: float = float(sidx) / 14.0
+			var s: float = f * ph
+			var cur: Vector2 = Vector2(x0 + sin(t * 2.2 + float(i) + s * 5.0) * 24.0 * s + x0 * 0.25 * s, y0 - s * h * 1.25)
+			var wd: float = maxf(2.0, 17.0 * (1.0 - f) * life + 2.0)
+			draw_line(prev, cur, Color(0.03, 0.09, 0.13, 0.8 * life * (1.0 - f * 0.5)), wd)
+			draw_line(prev, cur, Color(0.25, 1.0, 0.9, 0.8 * life * (1.0 - f)), maxf(1.0, wd * 0.3))
+			prev = cur
 
 
 func _draw_overlay() -> void:
