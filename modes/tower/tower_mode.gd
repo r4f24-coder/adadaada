@@ -22,7 +22,8 @@ const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
 const MAX_MONSTERS := 7
 const BOSS_MIN_LEVEL := 10
-const RESPAWN_TIME := 3.0       # detik sebelum pahlawan bangkit lagi
+const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
+const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
 const XP_MONSTER := 5            # XP dasar; monster level N memberi XP_MONSTER * N
 const BOSS_HP_BASE := 1200.0     # HP bos (dikali 1 + 6% per level pemain)
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
@@ -56,6 +57,7 @@ var over_msg := ""
 var map_tex: Texture2D = null
 var map_boss_tex: Texture2D = null
 var respawn_t := 0.0
+var tower_respawn_t := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
 var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
 var boss = null
@@ -115,6 +117,12 @@ func _reset_boss_timer() -> void:
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
 	_auto_potions(delta)
+	if tower_respawn_t > 0.0 and tower != null:
+		tower_respawn_t -= delta
+		if tower_respawn_t <= 0.0:
+			tower.rebuild()
+			banner_msg = "TOWER DIBANGUN ULANG"
+			banner_t = 2.5
 	if respawn_t > 0.0 and not game_over:
 		respawn_t -= delta
 		if respawn_t <= 0.0 and player != null and is_instance_valid(player):
@@ -353,15 +361,18 @@ func _drop_coins(f, is_boss: bool) -> void:
 
 
 func _on_tower_destroyed() -> void:
-	if not game_over:
-		game_over = true
-		over_msg = "TOWER HANCUR"
+	if tower_respawn_t <= 0.0:
+		tower_respawn_t = TOWER_REBUILD_TIME
+		banner_msg = "TOWER HANCUR! DIBANGUN ULANG %d DETIK" % int(TOWER_REBUILD_TIME)
+		banner_t = 3.0
 
 
 func _on_died(f) -> void:
 	if f == player or f.is_player:
 		if not game_over:
 			respawn_t = RESPAWN_TIME   # tanpa layar game over: bangkit lagi di dekat tower
+			banner_msg = "PAHLAWAN GUGUR, BANGKIT %d DETIK LAGI" % int(RESPAWN_TIME)
+			banner_t = 3.0
 			Game.save_profile()
 		return
 	if f.team != 1 or game_over:

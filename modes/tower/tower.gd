@@ -47,6 +47,13 @@ func apply_upgrades(full: bool) -> void:
 		hp = minf(max_hp, hp + (max_hp - old_max))
 
 
+## Bangun ulang tower dengan HP penuh (mode survival tidak memakai layar game over).
+func rebuild() -> void:
+	dead = false
+	hp = max_hp
+	flash = 0.0
+
+
 func is_dead() -> bool:
 	return dead
 
