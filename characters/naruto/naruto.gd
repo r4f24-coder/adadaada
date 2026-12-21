@@ -95,19 +95,19 @@ func ult_start() -> void:
 	_stage = 0
 
 
-## Sinar keluar di frame merunduk (>= 86% animasi), lalu 3 denyut AOE; hit terakhir melempar.
+## Sinar (pangkalnya tepat di mulut: beam_x, beam_y, beam_scale di json) keluar di frame merunduk (>= 86% animasi), lalu 3 denyut AOE; hit terakhir melempar.
 func ult_update(t: float, _delta: float) -> bool:
 	f.velocity.x = 0.0
 	var k := t / ult_duration()
 	if _stage == 0 and k >= 0.86:
 		_stage = 1
-		fx_play_tex(f.position + Vector2(f.facing * 340.0, -105.0), fx_prefix("Jiuwei_"),
-				{"duration": ult_duration() * 0.14, "scale": 2.8, "flip": float(f.facing)})
+		fx_play_tex(f.position + Vector2(f.facing * float(f.stat("beam_x", 385.0)), -float(f.stat("beam_y", 40.0))), fx_prefix("Jiuwei_"),
+				{"duration": ult_duration() * 0.14, "scale": float(f.stat("beam_scale", 2.0)), "flip": float(f.facing)})
 	if _stage >= 1 and _stage <= 3 and k >= 0.86:
 		var want: int = clampi(int((k - 0.86) / 0.13 * 3.0) + 1, 0, 3)
 		while _stage <= want and _stage <= 3:
 			var last: bool = _stage == 3
-			var cx: float = f.position.x + f.facing * 340.0
+			var cx: float = f.position.x + f.facing * 420.0
 			f.do_hit_radius(float(f.stat("ultimate_damage", 150.0)) / 3.0 * (1.5 if last else 1.0), float(f.stat("ultimate_aoe", 460.0)), last,
 					f.facing * 380.0 if last else 0.0, -360.0 if last else 0.0, cx)
 			_stage += 1

@@ -32,7 +32,10 @@
     "ultimate_duration": 3.6,
     "ultimate_damage": 150,
     "ultimate_aoe": 460,
-    "ultimate_range": 700
+    "ultimate_range": 700,
+    "beam_x": 385,
+    "beam_y": 40,
+    "beam_scale": 2.0
   },
   "scale": 2.0,
   "anchor": [
