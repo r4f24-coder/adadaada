@@ -22,6 +22,7 @@ const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
 const MAX_MONSTERS := 7
 const BOSS_MIN_LEVEL := 10
+const RESPAWN_TIME := 3.0       # detik sebelum pahlawan bangkit lagi
 const XP_MONSTER := 5            # XP dasar; monster level N memberi XP_MONSTER * N
 const BOSS_HP_BASE := 1200.0     # HP bos (dikali 1 + 6% per level pemain)
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
@@ -54,6 +55,7 @@ var tower = null
 var over_msg := ""
 var map_tex: Texture2D = null
 var map_boss_tex: Texture2D = null
+var respawn_t := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
 var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
 var boss = null
@@ -113,6 +115,12 @@ func _reset_boss_timer() -> void:
 func _process(delta: float) -> void:
 	banner_t = maxf(0.0, banner_t - delta)
 	_auto_potions(delta)
+	if respawn_t > 0.0 and not game_over:
+		respawn_t -= delta
+		if respawn_t <= 0.0 and player != null and is_instance_valid(player):
+			player.position = Vector2(tower.position.x - 150.0, 650.0)
+			player.ground_y = 650.0
+			player.revive()
 	var boss_alive: bool = boss != null and is_instance_valid(boss) and not boss.is_dead()
 	var target_blend: float = 1.0 if boss_alive else 0.0
 	if boss_blend != target_blend:
@@ -353,8 +361,7 @@ func _on_tower_destroyed() -> void:
 func _on_died(f) -> void:
 	if f == player or f.is_player:
 		if not game_over:
-			game_over = true
-			over_msg = "PAHLAWAN GUGUR"
+			respawn_t = RESPAWN_TIME   # tanpa layar game over: bangkit lagi di dekat tower
 			Game.save_profile()
 		return
 	if f.team != 1 or game_over:

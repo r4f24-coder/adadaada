@@ -794,6 +794,23 @@ func _die(vel: Vector2, by) -> void:
 		died.emit(self)
 
 
+## Bangkit kembali dengan HP dan chakra penuh (dipakai mode survival setelah pahlawan gugur).
+func revive() -> void:
+	hp = max_hp
+	energy = max_energy
+	velocity = Vector2.ZERO
+	skill_cds = [0.0, 0.0, 0.0, 0.0]
+	combo = 0
+	queued = false
+	grabber = null
+	holding = false
+	root_t = 0.0
+	pending_swap = false
+	modulate.a = 1.0
+	invuln = 2.0
+	_set_state(S.IDLE)
+
+
 func _revive_next() -> void:
 	var nxt := _next_alive()
 	if nxt < 0:
