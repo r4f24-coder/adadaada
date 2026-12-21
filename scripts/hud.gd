@@ -48,6 +48,8 @@ func _ready() -> void:
 	if stick_on:
 		buttons.erase("left")
 		buttons.erase("right")
+		buttons["ult"] = [Vector2(1200, 420), 58.0, "ULT"]     # di samping S3
+		buttons["swap"] = [Vector2(1238, 222), 38.0, ""]       # ganti hero (ikon panah)
 
 
 func _exit_tree() -> void:
@@ -193,7 +195,10 @@ func _draw_buttons() -> void:
 		if cd > 0.0:
 			draw_arc(c, r - 7.0, -PI / 2.0, -PI / 2.0 + TAU * cd, 40, Color(1, 1, 1, 0.7), 5.0)
 		var label_col := Color(1, 1, 1, 0.95 if is_ready else 0.45)
-		draw_string(font, c + Vector2(-r, 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 24 if a != "swap" else 16, label_col)
+		if a == "swap" and stick_on:
+			_draw_swap_icon(c, r * 0.5, label_col)
+		else:
+			draw_string(font, c + Vector2(-r, 8), b[2], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 24 if a != "swap" else 16, label_col)
 		if cost > 0.0 and a != "ult":
 			draw_string(font, c + Vector2(-r, r - 8.0), str(int(cost)), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 14, Color(0.6, 0.85, 1.0, 0.8))
 
@@ -391,6 +396,18 @@ func _draw_potions(font) -> void:
 		if t != null:
 			draw_texture_rect(t, Rect2(x + 2.0, 102.0, 32, 32), false)
 		_text(font, Vector2(x + 40.0, 126.0), "x%d" % int(Game.potions[it[1]]), 22, Color("ffe27a"), 76.0)
+
+
+## Ikon ganti hero: dua panah melingkar saling mengejar.
+func _draw_swap_icon(c: Vector2, rad: float, col: Color) -> void:
+	for k in 2:
+		var a0: float = float(k) * PI + 0.35
+		var a1: float = a0 + PI - 0.7
+		draw_arc(c, rad, a0, a1, 20, col, 4.0)
+		var tip: Vector2 = c + Vector2(cos(a1), sin(a1)) * rad
+		var dir: Vector2 = Vector2(-sin(a1), cos(a1))   # arah singgung
+		var nrm: Vector2 = Vector2(cos(a1), sin(a1))
+		draw_colored_polygon(PackedVector2Array([tip + dir * 9.0, tip - nrm * 7.0, tip + nrm * 7.0]), col)
 
 
 func _draw_wallet(font) -> void:
