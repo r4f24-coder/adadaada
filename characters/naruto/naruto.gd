@@ -141,7 +141,6 @@ func _lock_target() -> void:
 	for e in f.enemies_around(_victim.position.x, _victim.ground_y, float(f.stat("ultimate_aoe", 460.0))):
 		if e != _victim:
 			e.root(float(f.stat("ultimate_lock", 2.5)))
-	fx_play_tex(_victim.position + Vector2(0, -90), fx_prefix("FudonSRK_Dead_"), {"fps": 18.0, "scale": 1.8})
 
 
 func _fire(last: bool) -> void:
@@ -151,7 +150,6 @@ func _fire(last: bool) -> void:
 	if _victim_ok() and _held:
 		_victim._drain(dmg * f.dmg_mult)
 	f.do_hit_radius(dmg, float(f.stat("ultimate_aoe", 460.0)), last, f.facing * 380.0 if last else 0.0, -360.0 if last else 0.0, cx)
-	_dome(Vector2(cx + randf_range(-140.0, 140.0), f.position.y), 2.6)
 	if last:
 		_release(true)
 
