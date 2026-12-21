@@ -11,6 +11,8 @@ var show_touch := true
 var coin_tex := {}
 var avatar_tex: Texture2D = null
 var avatar_for := "__none__"
+var ring_tex: Texture2D = null   # bingkai animasi avatar_ring_anim.png (strip, 80 ms/frame)
+var ring_frames := 0
 var avatar_frames := 1          # >1 bila memakai avatar_<id>_anim.png (strip kotak berjajar ke kanan)
 var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
 var stick_idx := -1
@@ -448,4 +450,18 @@ func _draw_avatar(c: Vector2, r: float, p) -> void:
 		draw_circle(c, r, p.body_color)
 		var ini: String = Game.char_id.substr(0, 1).to_upper() if Game.char_id != "" else "?"
 		_text(ThemeDB.fallback_font, c + Vector2(-r, 14.0), ini, 40, Color.WHITE, r * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_arc(c, r + 2.0, 0.0, TAU, 48, Color("ffd166"), 4.0)
+	if ring_tex == null and ring_frames == 0:
+		ring_frames = 1
+		var rp := "res://modes/tower/images/avatar_ring_anim.png"
+		if ResourceLoader.exists(rp):
+			ring_tex = load(rp)
+			ring_frames = maxi(1, int(ring_tex.get_width() / maxi(1, ring_tex.get_height())))
+	if ring_tex != null:
+		# lubang bingkai berjari-jari ~59 px dari 144 px dan titik tengahnya sedikit bergeser (75,75)
+		var sc: float = (r + 3.0) / 59.0
+		var fh: float = float(ring_tex.get_height())
+		var fr2: int = int(Time.get_ticks_msec() / 80) % ring_frames
+		var dest := Rect2(c.x - 75.0 * sc, c.y - 75.0 * sc, fh * sc, fh * sc)
+		draw_texture_rect_region(ring_tex, dest, Rect2(float(fr2) * fh, 0.0, fh, fh))
+	else:
+		draw_arc(c, r + 2.0, 0.0, TAU, 48, Color("ffd166"), 4.0)
