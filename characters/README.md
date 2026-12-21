@@ -15,7 +15,13 @@ characters/
 Aturan nama: `characters/<id>/<id>.json` dan `characters/<id>/<id>.gd`. Nama file harus sama dengan
 nama folder. Menu otomatis membuat satu kartu per folder; tidak ada yang perlu didaftarkan di kode.
 
-## Menambah karakter baru
+## Menambah karakter baru (cara cepat)
+Semua karakter permanen di `characters/<id>/` (satu folder per karakter). Cukup:
+`python3 tools/add_char.py <id> Atlas.plist Atlas.png [Skill.plist Skill.png] --name NAMA`
+Skrip menyalin atlas, memastikan gambar cocok dengan plist, mendeteksi animasi, lalu menulis `<id>.json`
+dan kerangka `<id>.gd`. Setelah itu tinggal menulis jurus di `<id>.gd` dan push.
+
+## Menambah karakter baru (manual)
 1. Salin `characters/_template/` menjadi `characters/<id>/`.
 2. Ganti nama `template.json` jadi `<id>.json` dan `template.gd` jadi `<id>.gd`.
 3. Taruh `.plist` dan `.png` di folder itu, lalu perbaiki path `plist` dan prefix animasi di JSON.
