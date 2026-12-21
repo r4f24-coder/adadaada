@@ -23,14 +23,14 @@
     "skill2_hits": 4,
     "skill2_aoe": 260,
     "skill3_cost": 50,
-    "skill3_duration": 1.5,
+    "skill3_duration": 1.8,
     "skill3_damage": 85,
     "skill3_aoe": 300,
     "skill3_range": 650,
     "ultimate_cost": 100,
-    "ultimate_duration": 3.0,
-    "ultimate_damage": 140,
-    "ultimate_aoe": 420,
+    "ultimate_duration": 3.2,
+    "ultimate_damage": 180,
+    "ultimate_aoe": 460,
     "ultimate_range": 700,
     "fx_plist": "res://characters/naruto/Naruto_Skill.plist"
   },
@@ -66,10 +66,10 @@
       "prefix": "Naruto_Skill03_"
     },
     "skill3": {
-      "prefix": "Naruto_Skill04_"
+      "prefix": "Naruto_Skill05_"
     },
     "ultimate": {
-      "prefix": "Naruto_Skill05_"
+      "prefix": "Naruto_Skill04_"
     },
     "hurt": {
       "prefix": "Naruto_Hurt_"

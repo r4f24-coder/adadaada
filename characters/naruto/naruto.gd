@@ -3,7 +3,7 @@ extends "res://scripts/moveset.gd"
 ##  S1 : meluncur ke depan, menghantam musuh di jalur dengan bola energi (AOE kecil)
 ##  S2 : serangan beruntun bayangan; beberapa gelombang AOE di sekitar
 ##  S3 : lempar bilah angin besar; ledakan kubah AOE di titik sasaran
-##  ULT: gelombang energi raksasa menyapu; beberapa denyut AOE (tidak langsung membunuh)
+##  ULT: wujud merah raksasa menembakkan sinar merah; beberapa denyut AOE (tidak langsung membunuh)
 
 var _stage := 0
 var _spot := Vector2.ZERO
@@ -106,20 +106,20 @@ func ult_start() -> void:
 	_dash_end = 0.0
 
 
-## Denyut AOE di 55% - 90% durasi; hanya hit terakhir melempar. Tidak ada kematian otomatis.
+## Denyut AOE di 55% - 95% durasi; hanya hit terakhir melempar. Tidak ada kematian otomatis.
 func ult_update(t: float, _delta: float) -> bool:
 	f.velocity.x = 0.0
 	var k := t / ult_duration()
-	if _stage == 0 and k >= 0.5:
+	if _stage == 0 and k >= 0.55:
 		_stage = 1
 		var beam := fx_prefix("Jiuwei_")
-		fx_play_tex(f.position + Vector2(f.facing * 260.0, -90.0), beam, {"duration": ult_duration() * 0.4, "scale": 2.6, "flip": float(f.facing)})
+		fx_play_tex(f.position + Vector2(f.facing * 380.0, -110.0), beam, {"duration": ult_duration() * 0.4, "scale": 3.4, "flip": float(f.facing)})
 	var pulses := 4
-	var want := clampi(int((k - 0.5) / 0.4 * float(pulses)) + 1, 0, pulses) if k >= 0.5 else 0
+	var want := clampi(int((k - 0.55) / 0.4 * float(pulses)) + 1, 0, pulses) if k >= 0.55 else 0
 	while _stage - 1 < want and _stage >= 1 and _stage - 1 < pulses:
 		_stage += 1
 		var last := _stage - 1 == pulses
-		var cx: float = f.position.x + f.facing * 260.0
+		var cx: float = f.position.x + f.facing * 340.0
 		f.do_hit_radius(float(f.stat("ultimate_damage", 140.0)) / float(pulses) * (1.5 if last else 1.0), float(f.stat("ultimate_aoe", 420.0)), last,
 				f.facing * 380.0 if last else 0.0, -360.0 if last else 0.0, cx)
 		_dome(Vector2(cx + randf_range(-160.0, 160.0), f.position.y), 2.6)
