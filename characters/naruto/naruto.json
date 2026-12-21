@@ -32,7 +32,10 @@
     "ultimate_damage": 180,
     "ultimate_aoe": 460,
     "ultimate_range": 700,
-    "fx_plist": "res://characters/naruto/Naruto_Skill.plist"
+    "fx_plist": "res://characters/naruto/Naruto_Skill.plist",
+    "ultimate_chase_speed": 1500,
+    "ultimate_hold_distance": 200,
+    "ultimate_lock": 2.5
   },
   "scale": 2.0,
   "anchor": [
