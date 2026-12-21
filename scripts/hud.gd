@@ -11,6 +11,7 @@ var show_touch := true
 var coin_tex := {}
 var avatar_tex: Texture2D = null
 var avatar_for := "__none__"
+var avatar_frames := 1          # >1 bila memakai avatar_<id>_anim.png (strip kotak berjajar ke kanan)
 var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
 var stick_idx := -1
 var stick_vec := Vector2.ZERO
@@ -426,18 +427,22 @@ func _draw_avatar(c: Vector2, r: float, p) -> void:
 	if avatar_for != Game.char_id:
 		avatar_for = Game.char_id
 		avatar_tex = null
-		for path in ["res://modes/tower/images/avatar_%s.png" % Game.char_id, "res://modes/tower/images/avatar.png"]:
+		avatar_frames = 1
+		for path in ["res://modes/tower/images/avatar_%s_anim.png" % Game.char_id, "res://modes/tower/images/avatar_%s.png" % Game.char_id, "res://modes/tower/images/avatar.png"]:
 			if ResourceLoader.exists(path):
 				avatar_tex = load(path)
+				if path.ends_with("_anim.png"):
+					avatar_frames = maxi(1, int(avatar_tex.get_width() / maxi(1, avatar_tex.get_height())))
 				break
 	draw_circle(c, r + 4.0, Color(0, 0, 0, 0.7))
 	if avatar_tex != null:
 		var pts := PackedVector2Array()
 		var uvs := PackedVector2Array()
+		var fr: int = int(Time.get_ticks_msec() / 100) % avatar_frames   # 10 fps
 		for i in 48:
 			var a := TAU * float(i) / 48.0
 			pts.append(c + Vector2(cos(a), sin(a)) * r)
-			uvs.append(Vector2(0.5 + cos(a) * 0.5, 0.5 + sin(a) * 0.5))
+			uvs.append(Vector2((float(fr) + 0.5 + cos(a) * 0.5) / float(avatar_frames), 0.5 + sin(a) * 0.5))
 		draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, avatar_tex)
 	else:
 		draw_circle(c, r, p.body_color)
