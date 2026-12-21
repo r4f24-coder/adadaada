@@ -13,10 +13,7 @@ var avatar_tex: Texture2D = null
 var avatar_for := "__none__"
 var kage_anim: Texture2D = null   # kagecoin_anim.png (kilau + aura)
 var kage_frames := 0
-var ring2_tex: Texture2D = null   # pfp2: ring hijau berputar (avatar_ring2_anim.png)
-var ring2_frames := 0
-var ring_tex: Texture2D = null   # bingkai animasi avatar_ring_anim.png (strip, 80 ms/frame)
-var ring_frames := 0
+var ring_cache := {}              # nama bingkai -> Texture2D (strip animasi, 80 ms/frame)
 var avatar_frames := 1          # >1 bila memakai avatar_<id>_anim.png (strip kotak berjajar ke kanan)
 var stick_on := false         # mode tower: joystick analog 4 arah menggantikan tombol < >
 var stick_idx := -1
@@ -467,30 +464,21 @@ func _draw_avatar(c: Vector2, r: float, p) -> void:
 		draw_circle(c, r, p.body_color)
 		var ini: String = Game.char_id.substr(0, 1).to_upper() if Game.char_id != "" else "?"
 		_text(ThemeDB.fallback_font, c + Vector2(-r, 14.0), ini, 40, Color.WHITE, r * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
-	if ring_tex == null and ring_frames == 0:
-		ring_frames = 1
-		var rp := "res://modes/tower/images/avatar_ring_anim.png"
-		if ResourceLoader.exists(rp):
-			ring_tex = load(rp)
-			ring_frames = maxi(1, int(ring_tex.get_width() / maxi(1, ring_tex.get_height())))
-	if ring2_tex == null and ring2_frames == 0:
-		ring2_frames = 1
-		var r2p := "res://modes/tower/images/avatar_ring2_anim.png"
-		if ResourceLoader.exists(r2p):
-			ring2_tex = load(r2p)
-			ring2_frames = maxi(1, int(ring2_tex.get_width() / maxi(1, ring2_tex.get_height())))
-	if ring2_tex != null:
-		# lingkaran hijau berputar di sekeliling bingkai (frame 200x200, jari-jari ~75)
-		var s2: float = (r + 10.0) / 75.0
-		var h2: float = float(ring2_tex.get_height())
-		var f2: int = int(Time.get_ticks_msec() / 80) % ring2_frames
-		draw_texture_rect_region(ring2_tex, Rect2(c.x - 100.0 * s2, c.y - 100.0 * s2, h2 * s2, h2 * s2), Rect2(float(f2) * h2, 0.0, h2, h2))
-	if ring_tex != null:
-		# lubang bingkai berjari-jari ~59 px dari 144 px dan titik tengahnya sedikit bergeser (75,75)
-		var sc: float = (r + 3.0) / 59.0
-		var fh: float = float(ring_tex.get_height())
-		var fr2: int = int(Time.get_ticks_msec() / 80) % ring_frames
-		var dest := Rect2(c.x - 75.0 * sc, c.y - 75.0 * sc, fh * sc, fh * sc)
-		draw_texture_rect_region(ring_tex, dest, Rect2(float(fr2) * fh, 0.0, fh, fh))
+	var bname: String = Game.border
+	if bname == "green" or bname == "pink":
+		if not ring_cache.has(bname):
+			var rp := "res://modes/tower/images/avatar_ring%s_anim.png" % ("2" if bname == "green" else "")
+			ring_cache[bname] = load(rp) if ResourceLoader.exists(rp) else null
+		var rt = ring_cache[bname]
+		if rt != null:
+			var fh: float = float(rt.get_height())
+			var n: int = maxi(1, int(rt.get_width() / maxi(1, rt.get_height())))
+			var fr2: int = int(Time.get_ticks_msec() / 80) % n
+			# hijau: frame 200 px, jari-jari ~75; pink: frame 144 px, lubang ~59 px (titik tengah 75,75)
+			var sc: float = (r + 10.0) / 75.0 if bname == "green" else (r + 3.0) / 59.0
+			var mid: float = 100.0 if bname == "green" else 75.0
+			draw_texture_rect_region(rt, Rect2(c.x - mid * sc, c.y - mid * sc, fh * sc, fh * sc), Rect2(float(fr2) * fh, 0.0, fh, fh))
+		else:
+			draw_arc(c, r + 2.0, 0.0, TAU, 48, Color("ffd166"), 4.0)
 	else:
 		draw_arc(c, r + 2.0, 0.0, TAU, 48, Color("ffd166"), 4.0)

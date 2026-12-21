@@ -6,6 +6,7 @@ const FighterScript = preload("res://scripts/fighter.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const Game = preload("res://scripts/game.gd")
 const TowerScript = preload("res://modes/tower/tower.gd")
+const AnimIconScript = preload("res://scripts/anim_icon.gd")
 
 const MAP_PATH := "res://modes/tower/images/map.png"
 const MAP_BOSS_PATH := "res://modes/tower/images/map_boss.jpg"
@@ -405,16 +406,13 @@ func show_kage_popup(amount: int) -> void:
 	frame.editor_only = false
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(frame)
-	var tex_path := "res://modes/tower/images/kagecoin.png"
-	if ResourceLoader.exists(tex_path):
-		var icon := TextureRect.new()
-		icon.texture = load(tex_path)
-		icon.position = Vector2(590, 270)
-		icon.size = Vector2(100, 118)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon = AnimIconScript.new()
+	if icon.setup("res://modes/tower/images/kagecoin_anim.png", 8.0 / 9.0):
+		icon.position = Vector2(550, 228)
+		icon.size = Vector2(180, 202)
 		root.add_child(icon)
+	else:
+		icon.free()
 	var title := Label.new()
 	title.text = "DAPAT KAGECOIN!"
 	title.position = Vector2(440, 214)

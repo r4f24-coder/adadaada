@@ -13,6 +13,9 @@ const ROWS := [
 ]
 
 var tower = null
+const AnimIcon = preload("res://scripts/anim_icon.gd")
+var pf_nodes: Array = []      # kontrol tab PROFIL (pilih bingkai)
+var pf_btns := {}
 var tab := 0
 var tr_nodes: Array = []      # kontrol tab TRADE
 var tr_price: Label
@@ -46,8 +49,9 @@ func _ready() -> void:
 	box.size = Vector2(640, 390)
 	add_child(box)
 	_tab_button("UPGRADE", Vector2(336, 66), 0)
-	_tab_button("PENJAGA", Vector2(476, 66), 1)
-	_tab_button("TRADE", Vector2(616, 66), 2)
+	_tab_button("PENJAGA", Vector2(464, 66), 1)
+	_tab_button("TRADE", Vector2(592, 66), 2)
+	_tab_button("PROFIL", Vector2(720, 66), 3)
 	coin_label = _label("", Vector2(320, 104), 17, Color("ffd166"), 640)
 	var close := Button.new()
 	close.text = "X"
@@ -63,6 +67,7 @@ func _ready() -> void:
 	for i in 3:
 		_guard_row(i, 128.0 + 92.0 * i)
 	_build_trade()
+	_build_profile()
 	note = _label("", Vector2(320, 414), 18, Color("ff9f9f"), 640)
 	http = HTTPRequest.new()
 	http.timeout = 12.0
@@ -91,8 +96,8 @@ func _tab_button(text: String, pos: Vector2, idx: int) -> void:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.size = Vector2(130, 40)
-	b.add_theme_font_size_override("font_size", 20)
+	b.size = Vector2(120, 40)
+	b.add_theme_font_size_override("font_size", 19)
 	b.pressed.connect(_show_tab.bind(idx))
 	add_child(b)
 	tab_btns.append(b)
@@ -106,6 +111,8 @@ func _show_tab(idx: int) -> void:
 		n.visible = idx == 1
 	for n in tr_nodes:
 		n.visible = idx == 2
+	for n in pf_nodes:
+		n.visible = idx == 3
 	for i in tab_btns.size():
 		tab_btns[i].disabled = i == idx
 	note.text = ""
@@ -222,6 +229,7 @@ func _fmt(v: int) -> String:
 func _refresh() -> void:
 	coin_label.text = "ShadowCoin %s    KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
 	coin_label.visible = tab != 2
+	_refresh_profile()
 	_refresh_trade()
 	for r in ROWS:
 		var id: String = str(r.id)
@@ -261,6 +269,16 @@ func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
 
 
 func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> void:
+	if kind == "kage":
+		# ikon kilau beranimasi: bingkai berisi aura, jadi digambar lebih besar dari koinnya
+		var a = AnimIcon.new()
+		if a.setup("res://modes/tower/images/kagecoin_anim.png", 8.0 / 9.0):
+			a.position = pos - sz * 0.3
+			a.size = sz * 1.6
+			add_child(a)
+			tr_nodes.append(a)
+			return
+		a.free()
 	var path := "res://modes/tower/images/%scoin.png" % kind
 	if not ResourceLoader.exists(path):
 		return
@@ -397,3 +415,62 @@ func _refresh_trade() -> void:
 	tr_hold2.text = _fmt(int(Game.coins["kage"]))
 	tr_buy.disabled = not Game.price_fresh() or int(Game.coins["shadow"]) < price
 	tr_sell.disabled = not Game.price_fresh() or int(Game.coins["kage"]) < 1
+
+
+# ---------------------------------------------------------------- tab PROFIL (pilih bingkai)
+
+const BORDER_OPTS := [
+	["green", "HIJAU", "res://modes/tower/images/avatar_ring2_anim.png"],
+	["pink", "PINK", "res://modes/tower/images/avatar_ring_anim.png"],
+	["none", "POLOS", ""],
+]
+
+
+func _build_profile() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(1, 1, 1, 0.07)
+	bg.position = Vector2(336, 130)
+	bg.size = Vector2(608, 270)
+	add_child(bg)
+	pf_nodes.append(bg)
+	var t := _label("PILIH BINGKAI PROFIL", Vector2(336, 138), 20, Color(1, 1, 1, 0.85), 608)
+	pf_nodes.append(t)
+	for i in BORDER_OPTS.size():
+		var o: Array = BORDER_OPTS[i]
+		var x: float = 356.0 + 200.0 * i
+		if str(o[2]) != "":
+			var a = AnimIcon.new()
+			if a.setup(str(o[2]), 1.0):
+				a.position = Vector2(x + 20.0, 172.0)
+				a.size = Vector2(120, 120)
+				add_child(a)
+				pf_nodes.append(a)
+			else:
+				a.free()
+		else:
+			var l := _label("tanpa\nanimasi", Vector2(x, 206), 18, Color(1, 1, 1, 0.5), 160)
+			pf_nodes.append(l)
+		var b := Button.new()
+		b.position = Vector2(x, 308)
+		b.size = Vector2(160, 56)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(_pick_border.bind(str(o[0])))
+		add_child(b)
+		pf_nodes.append(b)
+		pf_btns[str(o[0])] = b
+
+
+func _pick_border(id: String) -> void:
+	Game.border = id
+	Game.save_profile()
+	_refresh()
+
+
+func _refresh_profile() -> void:
+	for o in BORDER_OPTS:
+		var id: String = str(o[0])
+		if pf_btns.has(id):
+			var b: Button = pf_btns[id]
+			var on: bool = Game.border == id
+			b.text = ("DIPAKAI  " if on else "PAKAI  ") + str(o[1])
+			b.disabled = on
