@@ -26,6 +26,9 @@ var name_label: Label
 var anim_label: Label
 var fx_label: Label
 var respawn_t := 0.0
+var hp_label: Label
+var last_hp := -1.0
+var last_dmg := 0.0
 
 
 func _ready() -> void:
@@ -97,6 +100,11 @@ func _update_labels() -> void:
 
 
 func _process(delta: float) -> void:
+	if p2 != null and is_instance_valid(p2):
+		if last_hp >= 0.0 and p2.hp < last_hp - 0.01:
+			last_dmg = last_hp - p2.hp
+		last_hp = p2.hp
+		hp_label.text = "HP boneka: %d / %d    DMG terakhir: %d" % [int(p2.hp), int(p2.max_hp), int(last_dmg)]
 	if p1 != null and is_instance_valid(p1):
 		p1.energy = p1.max_energy
 		for i in p1.skill_cds.size():
@@ -151,6 +159,13 @@ func _build_panel(layer: CanvasLayer) -> void:
 	name_label = _row(layer, 170, "KARAKTER", _prev_char, _next_char, null)
 	anim_label = _row(layer, 228, "ANIMASI", _prev_anim, _next_anim, _play_anim)
 	fx_label = _row(layer, 286, "EFEK", _prev_fx, _next_fx, _play_fx)
+	hp_label = Label.new()
+	hp_label.position = Vector2(20, 350)
+	hp_label.add_theme_font_size_override("font_size", 24)
+	hp_label.add_theme_color_override("font_color", Color("ff9f9f"))
+	hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hp_label.add_theme_constant_override("outline_size", 5)
+	layer.add_child(hp_label)
 	_btn(layer, "KELUAR", Vector2(1110, 150), Vector2(150, 56), _exit)
 
 

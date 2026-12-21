@@ -74,8 +74,8 @@ func _update_smash(t: float, dur: float) -> void:
 	f.velocity.x = 0.0
 	if _stage == 0 and t >= dur * 0.72:
 		_stage = 1
-		var e = nearest_enemy(float(f.stat("skill3_range", 650.0)))
-		var cx: float = e.position.x if e != null else f.position.x + f.facing * 300.0
+		var e = nearest_enemy(float(f.stat("skill3_range", 900.0)))
+		var cx: float = e.position.x if e != null else f.position.x
 		f.do_hit_radius(float(f.stat("skill3_damage", 85.0)), float(f.stat("skill3_aoe", 300.0)), true,
 				f.facing * 200.0, -380.0, cx)
 		hit_fx(Vector2(cx, f.position.y - 80.0), "red_damge_", 3.0)
@@ -110,8 +110,8 @@ func ult_update(t: float, _delta: float) -> bool:
 		var want: int = clampi(int((k - 0.86) / 0.13 * 3.0) + 1, 0, 3)
 		while _stage <= want and _stage <= 3:
 			var last: bool = _stage == 3
-			var cx: float = f.position.x + f.facing * 420.0
-			f.do_hit_radius(float(f.stat("ultimate_damage", 150.0)) / 3.0 * (1.5 if last else 1.0), float(f.stat("ultimate_aoe", 460.0)), last,
+			var cx: float = f.position.x + f.facing * 150.0
+			f.do_hit_radius(float(f.stat("ultimate_damage", 150.0)) / 3.0 * (1.5 if last else 1.0), float(f.stat("ultimate_aoe", 620.0)), last,
 					f.facing * 380.0 if last else 0.0, -360.0 if last else 0.0, cx)
 			_stage += 1
 	return k >= 1.0
