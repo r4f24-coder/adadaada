@@ -375,7 +375,8 @@ func _draw() -> void:
 	else:
 		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))
 	if map_boss_tex != null and boss_blend > 0.0:
-		draw_texture_rect(map_boss_tex, Rect2(0, 0, 1280, 720), false, Color(1, 1, 1, boss_blend))
+		# ukuran & posisi sama dengan peta biasa (tinggi 720, lebar 1440, dipotong kiri-kanan)
+		draw_texture_rect_region(map_boss_tex, Rect2(-80, 0, 1440, 720), Rect2(0, 45, 1440, 720), Color(1, 1, 1, boss_blend))
 
 
 ## Popup besar saat mendapat KageCoin.
