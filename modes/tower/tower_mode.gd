@@ -89,6 +89,7 @@ func _ready() -> void:
 	var ci := Game.char_index_by_id(Game.char_id)
 	player.set_team([maxi(ci, 0)])
 	hero_id = Game.char_id
+	_apply_char_mods(player, hero_id)
 	_base_hp = player.max_hp
 	player.auto_attack = Game.auto_attack
 	player.ai_mult = 1.5
@@ -246,6 +247,15 @@ func sync_guards() -> void:
 			_spawn_guard(i, ci)
 
 
+## Pasang upgrade karakter (HP/ATK/chakra) dan aura bintang maksimal.
+func _apply_char_mods(f, id: String) -> void:
+	f.up_hp = Game.char_up_mult(id, "hp")
+	f.up_atk = Game.char_up_mult(id, "atk")
+	f.max_energy = 100.0 * Game.char_up_mult(id, "ch")
+	f.energy = minf(f.energy, f.max_energy)
+	f.aura_on = Game.star_of(id) >= Game.STAR_MAX
+
+
 func _on_guards_changed() -> void:
 	# susunan penjaga diubah lewat menu: kembalikan kendali ke karakter utama dulu
 	_swap_back()
@@ -350,8 +360,10 @@ func _spawn_guard(i: int, ci: int) -> void:
 	g.guard_tower = tower
 	g.guard_slot = i
 	g.set_meta("base_hp", g.max_hp)
+	_apply_char_mods(g, str(Game.chars()[ci].id))
+	g.max_hp = g.max_hp * g.up_hp
 	g.ai_mult = 1.3
-	g.dmg_mult = 1.0 + 0.03 * Game.level()
+	g.dmg_mult = (1.0 + 0.03 * Game.level()) * g.up_atk
 	g.hp = g.max_hp
 	guard_nodes[i] = g
 
@@ -407,8 +419,8 @@ func _apply_level(first: bool) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var ratio: float = player.hp / maxf(player.max_hp, 1.0)
-	player.max_hp = _base_hp * (1.0 + 0.05 * lv)
-	player.dmg_mult = 1.0 + 0.03 * lv
+	player.max_hp = _base_hp * (1.0 + 0.05 * lv) * player.up_hp
+	player.dmg_mult = (1.0 + 0.03 * lv) * player.up_atk
 	if first:
 		player.hp = player.max_hp
 		_shown_level = lv

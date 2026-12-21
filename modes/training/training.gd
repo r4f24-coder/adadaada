@@ -25,6 +25,8 @@ var fx_i := 0
 var name_label: Label
 var anim_label: Label
 var fx_label: Label
+var aura_label: Label
+var aura_prev := false
 var respawn_t := 0.0
 var hp_label: Label
 var last_hp := -1.0
@@ -66,6 +68,7 @@ func _spawn_all() -> void:
 	p1 = _spawn(0, Vector2(380, 600), true, p1_team)
 	p2 = _spawn(1, Vector2(900, 600), false, p2_team)
 	p2.is_dummy = true
+	p1.aura_on = aura_prev
 	_refresh_lists()
 
 
@@ -159,14 +162,23 @@ func _build_panel(layer: CanvasLayer) -> void:
 	name_label = _row(layer, 170, "KARAKTER", _prev_char, _next_char, null)
 	anim_label = _row(layer, 228, "ANIMASI", _prev_anim, _next_anim, _play_anim)
 	fx_label = _row(layer, 286, "EFEK", _prev_fx, _next_fx, _play_fx)
+	aura_label = _row(layer, 344, "AURA", _toggle_aura, _toggle_aura, null)
+	aura_label.text = "MATI"
 	hp_label = Label.new()
-	hp_label.position = Vector2(20, 350)
+	hp_label.position = Vector2(20, 408)
 	hp_label.add_theme_font_size_override("font_size", 24)
 	hp_label.add_theme_color_override("font_color", Color("ff9f9f"))
 	hp_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	hp_label.add_theme_constant_override("outline_size", 5)
 	layer.add_child(hp_label)
 	_btn(layer, "KELUAR", Vector2(1110, 150), Vector2(150, 56), _exit)
+
+
+func _toggle_aura() -> void:
+	aura_prev = not aura_prev
+	aura_label.text = "MENYALA (bintang maks)" if aura_prev else "MATI"
+	if p1 != null and is_instance_valid(p1):
+		p1.aura_on = aura_prev
 
 
 func _prev_char() -> void:

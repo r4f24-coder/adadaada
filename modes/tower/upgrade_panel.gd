@@ -16,6 +16,12 @@ var tower = null
 const AnimIcon = preload("res://scripts/anim_icon.gd")
 var pf_nodes: Array = []      # kontrol tab PROFIL (pilih bingkai)
 var pf_btns := {}
+var hr_nodes: Array = []      # kontrol tab HERO (upgrade karakter)
+var hr_name: Label
+var hr_star: Label
+var hr_star_btn: Button
+var hr_rows := {}
+var hr_sel := 0
 var sh_nodes: Array = []      # kontrol tab SHOP (potion)
 var sh_stock := {}
 var sh_btns := {}
@@ -52,10 +58,11 @@ func _ready() -> void:
 	box.size = Vector2(640, 390)
 	add_child(box)
 	_tab_button("UPGRADE", Vector2(336, 66), 0)
-	_tab_button("PENJAGA", Vector2(442, 66), 1)
-	_tab_button("TRADE", Vector2(548, 66), 2)
-	_tab_button("PROFIL", Vector2(654, 66), 3)
-	_tab_button("SHOP", Vector2(760, 66), 4)
+	_tab_button("PENJAGA", Vector2(426, 66), 1)
+	_tab_button("TRADE", Vector2(516, 66), 2)
+	_tab_button("PROFIL", Vector2(606, 66), 3)
+	_tab_button("SHOP", Vector2(696, 66), 4)
+	_tab_button("HERO", Vector2(786, 66), 5)
 	coin_label = _label("", Vector2(320, 104), 17, Color("ffd166"), 640)
 	var close := Button.new()
 	close.text = "X"
@@ -73,6 +80,7 @@ func _ready() -> void:
 	_build_trade()
 	_build_profile()
 	_build_shop()
+	_build_hero()
 	note = _label("", Vector2(320, 414), 18, Color("ff9f9f"), 640)
 	http = HTTPRequest.new()
 	http.timeout = 12.0
@@ -101,8 +109,8 @@ func _tab_button(text: String, pos: Vector2, idx: int) -> void:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.size = Vector2(100, 40)
-	b.add_theme_font_size_override("font_size", 17)
+	b.size = Vector2(86, 40)
+	b.add_theme_font_size_override("font_size", 15)
 	b.pressed.connect(_show_tab.bind(idx))
 	add_child(b)
 	tab_btns.append(b)
@@ -120,6 +128,8 @@ func _show_tab(idx: int) -> void:
 		n.visible = idx == 3
 	for n in sh_nodes:
 		n.visible = idx == 4
+	for n in hr_nodes:
+		n.visible = idx == 5
 	for i in tab_btns.size():
 		tab_btns[i].disabled = i == idx
 	note.text = ""
@@ -238,6 +248,7 @@ func _refresh() -> void:
 	coin_label.visible = tab != 2
 	_refresh_profile()
 	_refresh_shop()
+	_refresh_hero()
 	_refresh_trade()
 	for r in ROWS:
 		var id: String = str(r.id)
@@ -547,3 +558,125 @@ func _refresh_shop() -> void:
 	for k in sh_stock:
 		sh_stock[k].text = "Stok: %d" % int(Game.potions[k])
 		sh_btns[k].disabled = int(Game.coins["shadow"]) < Game.POTION_PRICE
+
+
+# ---------------------------------------------------------------- tab HERO (upgrade karakter + bintang)
+
+const HERO_KINDS := [
+	["hp", "HP", "HP maksimum"],
+	["atk", "ATK", "damage"],
+	["ch", "CHAKRA", "chakra maksimum"],
+]
+
+
+func _hr_add(n: Control) -> void:
+	hr_nodes.append(n)
+
+
+func _build_hero() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(1, 1, 1, 0.07)
+	bg.position = Vector2(336, 130)
+	bg.size = Vector2(608, 270)
+	add_child(bg)
+	_hr_add(bg)
+	var prev := _hr_btn("<", Vector2(346, 136), Vector2(52, 40), _hero_cycle.bind(-1))
+	prev.add_theme_font_size_override("font_size", 22)
+	hr_name = _label("", Vector2(404, 140), 24, Color("ffe27a"), 400)
+	_hr_add(hr_name)
+	var nxt := _hr_btn(">", Vector2(882, 136), Vector2(52, 40), _hero_cycle.bind(1))
+	nxt.add_theme_font_size_override("font_size", 22)
+	hr_star = _label("", Vector2(346, 184), 17, Color("ff9ee8"), 380)
+	hr_star.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_hr_add(hr_star)
+	hr_star_btn = _hr_btn("NAIK BINTANG", Vector2(730, 180), Vector2(204, 36), _hero_star)
+	hr_star_btn.add_theme_font_size_override("font_size", 16)
+	for i in HERO_KINDS.size():
+		var k: Array = HERO_KINDS[i]
+		var y: float = 224.0 + 58.0 * i
+		var row := ColorRect.new()
+		row.color = Color(1, 1, 1, 0.06)
+		row.position = Vector2(346, y)
+		row.size = Vector2(588, 52)
+		add_child(row)
+		_hr_add(row)
+		var t := _label("%s" % str(k[1]), Vector2(356, y + 6), 20, Color.WHITE, 120)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_hr_add(t)
+		var d := _label("", Vector2(356, y + 30), 14, Color("ffd166"), 380)
+		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_hr_add(d)
+		var b := _hr_btn("", Vector2(760, y + 6), Vector2(166, 40), _hero_up.bind(str(k[0])))
+		b.add_theme_font_size_override("font_size", 16)
+		hr_rows[str(k[0])] = [d, b]
+
+
+func _hr_btn(text: String, pos: Vector2, sz: Vector2, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.size = sz
+	b.pressed.connect(cb)
+	add_child(b)
+	_hr_add(b)
+	return b
+
+
+func _hero_id() -> String:
+	var ids: Array = Game.owned_chars()
+	if ids.is_empty():
+		return ""
+	hr_sel = clampi(hr_sel, 0, ids.size() - 1)
+	return str(ids[hr_sel])
+
+
+func _hero_cycle(dir: int) -> void:
+	var n: int = Game.owned_chars().size()
+	if n > 0:
+		hr_sel = (hr_sel + dir + n) % n
+	_refresh()
+
+
+func _hero_up(kind: String) -> void:
+	if not Game.buy_char_up(_hero_id(), kind):
+		note.text = "ShadowCoin tidak cukup"
+	else:
+		note.text = ""
+	_refresh()
+
+
+func _hero_star() -> void:
+	if not Game.buy_star(_hero_id()):
+		note.text = "Fragmen belum cukup (didapat dari gacha)"
+	else:
+		note.text = ""
+	_refresh()
+
+
+func _refresh_hero() -> void:
+	var id: String = _hero_id()
+	hr_name.text = _char_name(id).to_upper() if id != "" else "(belum ada karakter)"
+	if id == "":
+		return
+	var st: int = Game.star_of(id)
+	var cost: int = Game.star_cost(id)
+	if cost < 0:
+		hr_star.text = "BINTANG %d/%d  (MAKS, AURA MENYALA)" % [st, Game.STAR_MAX]
+		hr_star_btn.text = "BINTANG MAKS"
+		hr_star_btn.disabled = true
+	else:
+		hr_star.text = "BINTANG %d/%d   FRAGMEN %d/%d" % [st, Game.STAR_MAX, Game.fragments_of(id), cost]
+		hr_star_btn.text = "NAIK BINTANG"
+		hr_star_btn.disabled = Game.fragments_of(id) < cost
+	for k in HERO_KINDS:
+		var kind: String = str(k[0])
+		var lv: int = Game.char_up_level(id, kind)
+		var row: Array = hr_rows[kind]
+		row[0].text = "Lv %d/%d  |  +%d%% %s" % [lv, Game.CHAR_UP_MAX, int(round(float(Game.CHAR_UP_STEP[kind]) * 100.0 * lv)), str(k[2])]
+		var c: int = Game.char_up_cost(id, kind)
+		if c < 0:
+			row[1].text = "MAKS"
+			row[1].disabled = true
+		else:
+			row[1].text = "UPGRADE %s" % _fmt(c)
+			row[1].disabled = int(Game.coins["shadow"]) < c

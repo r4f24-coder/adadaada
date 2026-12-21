@@ -57,6 +57,9 @@ var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_retarget := 0.0
 var level_tag := 0       # >0: tampilkan "Lv N" di atas bar HP (monster survival)
+var up_hp := 1.0         # pengali upgrade karakter (mode survival)
+var up_atk := 1.0
+var aura_on := false     # bintang maksimal: aura menyala di sekeliling karakter
 var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
 var prev_anim := ""     # pratinjau animasi (mode latihan)
@@ -950,7 +953,29 @@ func _draw() -> void:
 
 # ---------------------------------------------------------------- overlay (mode skin)
 
+## Aura bintang maksimal: lidah api gelap berpinggir hijau-biru yang naik dari kaki, dan lingkaran menyala di lantai.
+func _draw_aura() -> void:
+	var t: float = float(Time.get_ticks_msec()) / 1000.0
+	var h: float = skin.display_height
+	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.3), Vector2.ZERO))
+	var pulse: float = 0.5 + 0.5 * sin(t * 4.0)
+	draw_circle(Vector2.ZERO, 50.0, Color(0.1, 0.8, 0.75, 0.18 + 0.1 * pulse))
+	draw_arc(Vector2.ZERO, 50.0, 0.0, TAU, 40, Color(0.3, 1.0, 0.9, 0.5 + 0.3 * pulse), 3.0)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for i in 14:
+		var ph: float = fmod(t * 0.85 + float(i) * 0.317, 1.0)
+		var x: float = -38.0 + float(i) * 5.8 + sin(t * 2.5 + float(i) * 1.7) * 6.0
+		var y: float = -ph * h * 1.1
+		var w: float = 15.0 * (1.0 - ph) + 3.0
+		var lean: float = sin(t * 3.0 + float(i)) * 10.0
+		var tip: Vector2 = Vector2(x + lean, y - 20.0 - 26.0 * (1.0 - ph))
+		draw_colored_polygon(PackedVector2Array([Vector2(x - w, y), Vector2(x + w, y), tip]), Color(0.03, 0.08, 0.12, 0.6 * (1.0 - ph) + 0.1))
+		draw_colored_polygon(PackedVector2Array([Vector2(x - w * 0.55, y - 2.0), Vector2(x + w * 0.55, y - 2.0), tip + Vector2(0.0, 4.0)]), Color(0.2, 0.95, 0.85, 0.45 * (1.0 - ph)))
+
+
 func _draw_overlay() -> void:
+	if aura_on and state != S.DEAD:
+		_draw_aura()
 	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.25), Vector2.ZERO))
 	draw_circle(Vector2.ZERO, 32.0, Color(0, 0, 0, 0.3))
 	if not is_player:

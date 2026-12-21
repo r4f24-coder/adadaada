@@ -138,6 +138,14 @@ const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
 static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 const GUARD_UNLOCK := [0, 20, 30]     # level pemain untuk membuka penjaga ke-1, ke-2, ke-3
+const CHAR_UP_MAX := 10
+const CHAR_UP_BASE := {"hp": 1500, "atk": 2000, "ch": 1200}        # biaya dasar ShadowCoin; x (level+1)
+const CHAR_UP_STEP := {"hp": 0.08, "atk": 0.06, "ch": 0.10}        # bonus per level
+const STAR_MAX := 5
+const STAR_COST := [10, 20, 40, 80, 160]                           # fragmen untuk naik ke bintang berikutnya
+static var char_up := {}      # id karakter -> {"hp": n, "atk": n, "ch": n}
+static var stars := {}        # id karakter -> jumlah bintang
+static var fragments := {}    # id karakter -> fragmen (dari gacha)
 const POTION_PRICE := 1000              # ShadowCoin per potion
 static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
@@ -247,6 +255,9 @@ static func login(n: String) -> void:
 	char_id = str(d.get("char", ""))
 	for k in tower_up:
 		tower_up[k] = clampi(int(d.get("up_" + k, 0)), 0, UP_MAX)
+	char_up = _load_cup(d.get("cup", {}))
+	stars = _int_map(d.get("stars", {}), STAR_MAX)
+	fragments = _int_map(d.get("frags", {}), 1000000)
 	potions["hp"] = maxi(0, int(d.get("pot_hp", 0)))
 	potions["chakra"] = maxi(0, int(d.get("pot_ch", 0)))
 	border = str(d.get("border", "green"))
@@ -271,7 +282,8 @@ static func login(n: String) -> void:
 static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
-		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"]}
+		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
+		"cup": char_up, "stars": stars, "frags": fragments}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
@@ -297,6 +309,7 @@ static func make_code(d: Dictionary) -> String:
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
 		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
+		"cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
 	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
@@ -328,6 +341,7 @@ static func decode_code(code: String) -> Dictionary:
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 		"guards": _str_list(d.get("guards", []), 3), "owned": _str_list(d.get("owned", []), 200),
+		"cup": _load_cup(d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
 	}
@@ -492,5 +506,89 @@ static func use_potion(kind: String) -> bool:
 	if int(potions[kind]) < 1:
 		return false
 	potions[kind] = int(potions[kind]) - 1
+	save_profile()
+	return true
+
+
+# ---------------------------------------------------------------- upgrade karakter & bintang
+
+static func _int_map(v, maxv: int) -> Dictionary:
+	var out := {}
+	if typeof(v) == TYPE_DICTIONARY:
+		for k in v:
+			out[str(k)] = clampi(int(v[k]), 0, maxv)
+	return out
+
+
+static func _load_cup(v) -> Dictionary:
+	var out := {}
+	if typeof(v) == TYPE_DICTIONARY:
+		for k in v:
+			var row = v[k]
+			if typeof(row) == TYPE_DICTIONARY:
+				out[str(k)] = {"hp": clampi(int(row.get("hp", 0)), 0, CHAR_UP_MAX), "atk": clampi(int(row.get("atk", 0)), 0, CHAR_UP_MAX), "ch": clampi(int(row.get("ch", 0)), 0, CHAR_UP_MAX)}
+	return out
+
+
+static func char_up_level(id: String, kind: String) -> int:
+	var row = char_up.get(id, null)
+	if row == null:
+		return 0
+	return int(row.get(kind, 0))
+
+
+## Pengali stat karakter: 1 + bonus per level x level.
+static func char_up_mult(id: String, kind: String) -> float:
+	return 1.0 + float(CHAR_UP_STEP[kind]) * float(char_up_level(id, kind))
+
+
+## Biaya ShadowCoin upgrade berikutnya; -1 bila sudah maksimal.
+static func char_up_cost(id: String, kind: String) -> int:
+	var lv: int = char_up_level(id, kind)
+	if lv >= CHAR_UP_MAX:
+		return -1
+	return int(CHAR_UP_BASE[kind]) * (lv + 1)
+
+
+static func buy_char_up(id: String, kind: String) -> bool:
+	var c: int = char_up_cost(id, kind)
+	if c < 0 or int(coins["shadow"]) < c:
+		return false
+	coins["shadow"] = int(coins["shadow"]) - c
+	if not char_up.has(id):
+		char_up[id] = {"hp": 0, "atk": 0, "ch": 0}
+	char_up[id][kind] = char_up_level(id, kind) + 1
+	save_profile()
+	return true
+
+
+static func star_of(id: String) -> int:
+	return int(stars.get(id, 0))
+
+
+static func fragments_of(id: String) -> int:
+	return int(fragments.get(id, 0))
+
+
+## Fragmen yang dibutuhkan untuk bintang berikutnya; -1 bila sudah bintang maksimal.
+static func star_cost(id: String) -> int:
+	var st: int = star_of(id)
+	if st >= STAR_MAX:
+		return -1
+	return int(STAR_COST[st])
+
+
+## Dipanggil gacha nanti untuk memberi fragmen karakter.
+static func add_fragments(id: String, n: int) -> void:
+	fragments[id] = fragments_of(id) + n
+	save_profile()
+
+
+static func buy_star(id: String) -> bool:
+	var c: int = star_cost(id)
+	if c < 0 or fragments_of(id) < c:
+		return false
+	fragments[id] = fragments_of(id) - c
+	stars[id] = star_of(id) + 1
 	save_profile()
 	return true
