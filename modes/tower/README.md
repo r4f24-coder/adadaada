@@ -84,3 +84,6 @@ Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `Figh
 - Ketuk tower: UPGRADE tower + PENJAGA (`open_menu("tower")`).
 - Ketuk ikon profil (kiri atas): BINGKAI profil. Tiga tombol di bawah koin: GACHA (segera), SHOP (TRADE + POTION), PROFILE (NINJA: daftar karakter + upgrade + bintang).
 - Gambar tombol: `modes/tower/images/menu_gacha.png`, `menu_shop.png`, `menu_profile.png`.
+
+## Menu tower (satu layar)
+Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kotak penjaga di bawah (tampilan idle karakter, tombol < > untuk ganti). Latar bergerak dari video `menu_bg_sheet.jpg` (11 x 7 frame, 10 fps; dibuat dari video dengan ffmpeg). Menu lain (SHOP, PROFILE, bingkai, GACHA) tetap memakai `upgrade_panel.gd`.
