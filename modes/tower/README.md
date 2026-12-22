@@ -94,7 +94,8 @@ Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kota
 
 ## Gacha
 Tombol GACHA membuka `gacha_menu.gd` (layar penuh): daftar banner di kiri, banner besar beranimasi di tengah (GIF dijadikan lembar frame `images/gacha/banner_<id>.jpg`, 30 frame 6 x 5, 75 ms), tombol tarik x1 / x10 di kanan bawah.
-- **Banner standar** (ShadowCoin, 5.000 per tarikan): Naruto dan Minato, gambar bergantian dengan geser. **Limited Hashirama** dan **Limited Hiruzen** (JouninCoin, 5 per tarikan).
+- **Banner standar** (ShadowCoin, 10.000 per tarikan, 100.000 untuk 10): Naruto 5% dan Minato 3%, jaminan karakter di tarikan ke-50; tarikan tanpa karakter pasti memberi 1-10 fragmen Naruto atau Minato. **Limited Hashirama** dan **Limited Hiruzen** (JouninCoin, 1 per tarikan, 10 untuk 10). Karakter ganda otomatis menjadi 20 fragmen.
+- Animasi tarikan: `gacha_anim.gd` (sinar, bola energi, kilatan; ketuk untuk melewati), lalu kartu hasil muncul satu per satu. Ikon fragmen: `images/fragment_<id>.png`.
 - Tiap tarikan: peluang karakter 12% (standar) / 6% (limited), dijamin dalam 30 / 50 tarikan. Karakter baru masuk daftar milik (`Game.owned`); karakter ganda atau tarikan biasa menghasilkan fragmen untuk bintang.
 - Harga, peluang, dan isi banner ada di `Game.BANNERS`. `Game.gacha_on = true`: hanya karakter milik yang bisa jadi penjaga (Naruto dan penjaga yang sudah terpasang otomatis dimiliki).
 

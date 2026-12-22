@@ -49,6 +49,8 @@ var ex_btn10: Button
 var ex_note: Label
 var note: Label
 var result_layer: Control = null
+var anim_node = null
+const GachaAnim = preload("res://modes/tower/gacha_anim.gd")
 
 
 func _ready() -> void:
@@ -243,7 +245,12 @@ func _select(i: int) -> void:
 	for cid in b["chars"]:
 		var ci: int = Game.char_index_by_id(str(cid))
 		names.append(str(Game.chars()[ci].name) if ci >= 0 else str(cid))
-	desc_l.text = "Karakter: %s\n\nPeluang karakter %d%% tiap tarikan.\nJaminan karakter dalam %d tarikan.\nTarikan lain memberi %d fragmen. Karakter ganda menjadi %d fragmen untuk menaikkan bintang." % [", ".join(PackedStringArray(names)), int(round(float(b["rate"]) * 100.0)), int(b["pity"]), int(b["frag"]), int(b["dupe"])]
+	var rl: Array = []
+	for rid in b["rates"]:
+		var rci: int = Game.char_index_by_id(str(rid))
+		rl.append("%s %s%%" % [str(Game.chars()[rci].name).to_upper() if rci >= 0 else str(rid).to_upper(), "%g" % snappedf(float(b["rates"][rid]) * 100.0, 0.1)])
+	var fr: String = "%d fragmen" % int(b["frag_min"]) if int(b["frag_min"]) == int(b["frag_max"]) else "%d-%d fragmen" % [int(b["frag_min"]), int(b["frag_max"])]
+	desc_l.text = "Karakter: %s\n\nPeluang tiap tarikan:\n%s\nJaminan karakter dalam %d tarikan.\nTanpa karakter, pasti dapat %s.\nKarakter ganda otomatis jadi %d fragmen." % [", ".join(PackedStringArray(names)), "   ".join(PackedStringArray(rl)), int(b["pity"]), fr, int(b["dupe"])]
 	_refresh()
 
 
@@ -279,7 +286,7 @@ func _refresh() -> void:
 
 
 func _pull(n: int) -> void:
-	if result_layer != null:
+	if result_layer != null or anim_node != null or ex_layer != null:
 		return
 	var res: Array = Game.gacha_pull(str(Game.BANNERS[sel]["id"]), n)
 	if res.is_empty():
@@ -287,7 +294,31 @@ func _pull(n: int) -> void:
 		return
 	note.text = ""
 	_refresh()
+	var any_hit := false
+	for r in res:
+		if bool(r["hit"]):
+			any_hit = true
+	anim_node = GachaAnim.new()
+	anim_node.hit = any_hit
+	anim_node.finished.connect(_anim_done.bind(res))
+	add_child(anim_node)
+
+
+func _anim_done(res: Array) -> void:
+	if anim_node != null:
+		anim_node.queue_free()
+		anim_node = null
 	_show_result(res)
+
+
+func _frag_tex(id: String) -> Texture2D:
+	var p: String = "res://modes/tower/images/fragment_%s.png" % id
+	return load(p) as Texture2D if ResourceLoader.exists(p) else null
+
+
+func _thumb_tex(id: String) -> Texture2D:
+	var p: String = DIR + "thumb_%s.jpg" % id
+	return load(p) as Texture2D if ResourceLoader.exists(p) else null
 
 
 func _show_result(res: Array) -> void:
@@ -296,53 +327,103 @@ func _show_result(res: Array) -> void:
 	result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(result_layer)
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.82)
+	dim.color = Color(0, 0, 0, 0.86)
 	dim.size = Vector2(1280, 720)
 	result_layer.add_child(dim)
 	var title := Label.new()
 	title.text = "HASIL TARIKAN"
-	title.position = Vector2(0, 70)
+	title.position = Vector2(0, 40)
 	title.size = Vector2(1280, 50)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 38)
 	title.add_theme_color_override("font_color", Color("ffd166"))
 	result_layer.add_child(title)
-	# gabungkan hasil per karakter
-	var agg := {}
-	var order: Array = []
-	for r in res:
-		var cid: String = str(r["char"])
-		if not agg.has(cid):
-			agg[cid] = {"new": false, "frags": 0}
-			order.append(cid)
-		if bool(r["new"]):
-			agg[cid]["new"] = true
-		agg[cid]["frags"] = int(agg[cid]["frags"]) + int(r["frags"])
-	var y := 150.0
-	for cid in order:
-		var ci: int = Game.char_index_by_id(str(cid))
-		var nm: String = str(Game.chars()[ci].name).to_upper() if ci >= 0 else str(cid).to_upper()
-		var line := Label.new()
-		var parts: Array = []
-		if bool(agg[cid]["new"]):
-			parts.append("KARAKTER BARU!")
-		if int(agg[cid]["frags"]) > 0:
-			parts.append("+%d FRAGMEN" % int(agg[cid]["frags"]))
-		line.text = "%s    %s" % [nm, "   ".join(PackedStringArray(parts))]
-		line.position = Vector2(0, y)
-		line.size = Vector2(1280, 40)
-		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		line.add_theme_font_size_override("font_size", 30)
-		line.add_theme_color_override("font_color", Color("7bffa0") if bool(agg[cid]["new"]) else Color.WHITE)
-		result_layer.add_child(line)
-		y += 56.0
+	var n: int = res.size()
+	var per_row: int = 5
+	var cw := 200.0
+	var ch := 236.0
+	var gap := 16.0
+	var rows: int = (n + per_row - 1) / per_row
+	var y0: float = 130.0 if rows > 1 else 240.0
+	for i in n:
+		var row: int = i / per_row
+		var in_row: int = mini(per_row, n - row * per_row)
+		var rw: float = in_row * cw + (in_row - 1) * gap
+		var x: float = (1280.0 - rw) * 0.5 + float(i % per_row) * (cw + gap)
+		var card := _result_card(res[i], cw, ch)
+		card.position = Vector2(x, y0 + float(row) * (ch + gap))
+		card.pivot_offset = Vector2(cw, ch) * 0.5
+		card.scale = Vector2(0.0, 0.0)
+		card.modulate.a = 0.0
+		result_layer.add_child(card)
+		var tw := create_tween()
+		tw.tween_interval(0.12 * float(i))
+		tw.tween_property(card, "scale", Vector2(1, 1), 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(card, "modulate:a", 1.0, 0.2)
 	var ok := Button.new()
 	ok.text = "OK"
-	ok.position = Vector2(540, 560)
-	ok.size = Vector2(200, 64)
+	ok.position = Vector2(540, 640)
+	ok.size = Vector2(200, 60)
 	ok.add_theme_font_size_override("font_size", 28)
 	ok.pressed.connect(_close_result)
 	result_layer.add_child(ok)
+
+
+func _result_card(r: Dictionary, cw: float, ch: float) -> Control:
+	var id: String = str(r["char"])
+	var ci: int = Game.char_index_by_id(id)
+	var nm: String = str(Game.chars()[ci].name).to_upper() if ci >= 0 else id.to_upper()
+	var hit: bool = bool(r["hit"])
+	var is_new: bool = bool(r["new"])
+	var root := Control.new()
+	root.size = Vector2(cw, ch)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := ColorRect.new()
+	bg.size = Vector2(cw, ch)
+	bg.color = Color(0.2, 0.16, 0.04, 0.95) if hit else Color(0.08, 0.1, 0.2, 0.95)
+	root.add_child(bg)
+	var fr := ReferenceRect.new()
+	fr.size = Vector2(cw, ch)
+	fr.border_color = Color("ffd166") if hit else Color(0.5, 0.7, 1.0, 0.6)
+	fr.border_width = 4.0 if hit else 2.0
+	fr.editor_only = false
+	root.add_child(fr)
+	var tex: Texture2D = _thumb_tex(id) if hit else _frag_tex(id)
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if hit:
+		pic.position = Vector2(8, 14)
+		pic.size = Vector2(cw - 16.0, 104)
+	else:
+		pic.position = Vector2(40, 10)
+		pic.size = Vector2(120, 120)
+	root.add_child(pic)
+	var l1 := Label.new()
+	l1.text = nm
+	l1.position = Vector2(0, 130)
+	l1.size = Vector2(cw, 30)
+	l1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l1.add_theme_font_size_override("font_size", 22)
+	l1.add_theme_color_override("font_color", Color("ffe27a"))
+	root.add_child(l1)
+	var l2 := Label.new()
+	if is_new:
+		l2.text = "KARAKTER BARU!"
+		l2.add_theme_color_override("font_color", Color("7bffa0"))
+	elif hit:
+		l2.text = "GANDA\n+%d FRAGMEN" % int(r["frags"])
+		l2.add_theme_color_override("font_color", Color("ff9ee8"))
+	else:
+		l2.text = "+%d FRAGMEN" % int(r["frags"])
+		l2.add_theme_color_override("font_color", Color.WHITE)
+	l2.position = Vector2(0, 164)
+	l2.size = Vector2(cw, 64)
+	l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l2.add_theme_font_size_override("font_size", 20)
+	root.add_child(l2)
+	return root
 
 
 # ---------------------------------------------------------------- tukar fragmen

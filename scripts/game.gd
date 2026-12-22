@@ -653,12 +653,13 @@ static func exchange_frags(from: String, to: String, n: int) -> bool:
 
 # ---------------------------------------------------------------- gacha
 
-## Banner: coin = jenis koin pembayaran, cost = harga 1 tarikan, chars = karakter di banner,
-## rate = peluang karakter tiap tarikan, frag = fragmen biasa, dupe = fragmen bila karakter sudah dimiliki, pity = jaminan karakter.
+## Banner: coin = jenis koin, cost = harga 1 tarikan, chars = karakter di banner, rates = peluang tiap karakter per tarikan,
+## frag_chars = karakter penerima fragmen bila tidak dapat karakter (pasti dapat), frag_min/frag_max = jumlah fragmen,
+## dupe = fragmen bila karakter yang didapat sudah dimiliki, pity = jaminan karakter.
 const BANNERS := [
-	{"id": "standard", "name": "BANNER STANDAR", "tag": "STANDAR", "coin": "shadow", "cost": 5000, "chars": ["naruto", "minato"], "rate": 0.12, "frag": 2, "dupe": 20, "pity": 30, "art": ["naruto", "minato"]},
-	{"id": "hashirama", "name": "LIMITED HASHIRAMA", "tag": "LIMITED", "coin": "jounin", "cost": 5, "chars": ["hashirama"], "rate": 0.06, "frag": 3, "dupe": 20, "pity": 50, "art": ["hashirama"]},
-	{"id": "hiruzen", "name": "LIMITED HIRUZEN", "tag": "LIMITED", "coin": "jounin", "cost": 5, "chars": ["hiruzen"], "rate": 0.06, "frag": 3, "dupe": 20, "pity": 50, "art": ["hiruzen"]},
+	{"id": "standard", "name": "BANNER STANDAR", "tag": "STANDAR", "coin": "shadow", "cost": 10000, "chars": ["naruto", "minato"], "rates": {"naruto": 0.05, "minato": 0.03}, "frag_chars": ["naruto", "minato"], "frag_min": 1, "frag_max": 10, "dupe": 20, "pity": 50, "art": ["naruto", "minato"]},
+	{"id": "hashirama", "name": "LIMITED HASHIRAMA", "tag": "LIMITED", "coin": "jounin", "cost": 1, "chars": ["hashirama"], "rates": {"hashirama": 0.06}, "frag_chars": ["hashirama"], "frag_min": 3, "frag_max": 3, "dupe": 20, "pity": 50, "art": ["hashirama"]},
+	{"id": "hiruzen", "name": "LIMITED HIRUZEN", "tag": "LIMITED", "coin": "jounin", "cost": 1, "chars": ["hiruzen"], "rates": {"hiruzen": 0.06}, "frag_chars": ["hiruzen"], "frag_min": 3, "frag_max": 3, "dupe": 20, "pity": 50, "art": ["hiruzen"]},
 ]
 
 
@@ -673,7 +674,7 @@ static func pity_of(id: String) -> int:
 	return int(pity.get(id, 0))
 
 
-## Tarik `n` kali di banner. Mengembalikan daftar hasil [{"char": id, "new": bool, "frags": n}]; kosong bila koin kurang.
+## Tarik `n` kali di banner. Hasil: [{"char": id, "hit": dapat karakter, "new": karakter baru, "frags": fragmen}]; kosong bila koin kurang.
 static func gacha_pull(banner_id: String, n: int) -> Array:
 	var out: Array = []
 	var b: Dictionary = banner_by_id(banner_id)
@@ -683,24 +684,50 @@ static func gacha_pull(banner_id: String, n: int) -> Array:
 	if int(coins[str(b["coin"])]) < total:
 		return out
 	coins[str(b["coin"])] = int(coins[str(b["coin"])]) - total
-	var pool: Array = b["chars"]
+	var rates: Dictionary = b["rates"]
 	for k in n:
 		var cnt: int = pity_of(banner_id) + 1
-		var hit: bool = cnt >= int(b["pity"]) or randf() < float(b["rate"])
-		var cid: String = str(pool[randi() % pool.size()])
-		var res := {"char": cid, "new": false, "frags": 0}
-		if hit:
+		var cid := ""
+		var r: float = randf()
+		var acc := 0.0
+		for rid in rates:
+			acc += float(rates[rid])
+			if r < acc:
+				cid = str(rid)
+				break
+		if cid == "" and cnt >= int(b["pity"]):
+			cid = _weighted_pick(rates)   # jaminan karakter
+		var res := {"char": "", "hit": false, "new": false, "frags": 0}
+		if cid != "":
 			pity[banner_id] = 0
+			res["char"] = cid
+			res["hit"] = true
 			if not owned.has(cid):
 				owned.append(cid)
 				res["new"] = true
 			else:
-				res["frags"] = int(b["dupe"])
+				res["frags"] = int(b["dupe"])   # karakter ganda otomatis jadi fragmen
 		else:
 			pity[banner_id] = cnt
-			res["frags"] = int(b["frag"])
+			var pool: Array = b["frag_chars"]
+			res["char"] = str(pool[randi() % pool.size()])
+			res["frags"] = randi_range(int(b["frag_min"]), int(b["frag_max"]))
 		if int(res["frags"]) > 0:
-			fragments[cid] = fragments_of(cid) + int(res["frags"])
+			var fid: String = str(res["char"])
+			fragments[fid] = fragments_of(fid) + int(res["frags"])
 		out.append(res)
 	save_profile()
 	return out
+
+
+static func _weighted_pick(rates: Dictionary) -> String:
+	var sum := 0.0
+	for rid in rates:
+		sum += float(rates[rid])
+	var r: float = randf() * sum
+	var acc := 0.0
+	for rid in rates:
+		acc += float(rates[rid])
+		if r < acc:
+			return str(rid)
+	return str(rates.keys()[0])
