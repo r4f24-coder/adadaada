@@ -103,3 +103,6 @@ Tidak ada pilihan karakter di layar nickname. Karakter yang dikendalikan adalah 
 
 ## Menu profil ninja
 `profile_menu.gd` (ukuran sama dengan menu tower): kiri upgrade bintang, kanan upgrade level ninja, bawah daftar ninja milik dengan idle bergerak (3 terlihat; tombol < > atau geser untuk melihat sisanya). Ketuk kartu untuk memilih ninja yang di-upgrade.
+
+## Gacha: gambar, ikon koin, tukar fragmen
+Banner kini 800x404 per frame (sheet 4800x2020). Dompet dan harga memakai ikon koin. Tombol **TUKAR FRAGMEN** di layar gacha menukar fragmen satu ninja menjadi fragmen ninja lain (3 : 1, `Game.EXCHANGE_RATE`, `Game.exchange_frags`).

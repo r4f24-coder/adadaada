@@ -631,6 +631,26 @@ static func buy_star(id: String) -> bool:
 	return true
 
 
+# ---------------------------------------------------------------- tukar fragmen
+
+const EXCHANGE_RATE := 3   # fragmen asal yang dibayar untuk 1 fragmen karakter lain
+
+
+## Tukar fragmen `from` menjadi fragmen `to`: n fragmen hasil, biaya n * EXCHANGE_RATE dari `from`.
+static func exchange_frags(from: String, to: String, n: int) -> bool:
+	if from == to or from == "" or to == "" or n <= 0:
+		return false
+	if not owned_chars().has(from) or not owned_chars().has(to):
+		return false
+	var cost: int = n * EXCHANGE_RATE
+	if fragments_of(from) < cost:
+		return false
+	fragments[from] = fragments_of(from) - cost
+	fragments[to] = fragments_of(to) + n
+	save_profile()
+	return true
+
+
 # ---------------------------------------------------------------- gacha
 
 ## Banner: coin = jenis koin pembayaran, cost = harga 1 tarikan, chars = karakter di banner,
