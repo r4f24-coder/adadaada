@@ -24,7 +24,7 @@ const MAX_MONSTERS := 7
 const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
-const XP_MONSTER := 5            # XP dasar; monster level N memberi XP_MONSTER * N
+const XP_MONSTER := 5            # XP dasar monster; monster level N memberi XP_MONSTER + 0,6 x (N-1)
 const BOSS_HP_BASE := 1200.0     # HP bos (dikali 1 + 6% per level pemain)
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
 const BossAuraScript = preload("res://modes/tower/boss_aura.gd")
@@ -211,10 +211,18 @@ func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 
 
 func open_upgrade() -> void:
+	open_menu("tower")
+
+
+## Buka menu: tower (upgrade + penjaga), shop (trade + potion), profile (ninja + upgrade), border (bingkai), gacha.
+func open_menu(mode: String) -> void:
+	if upgrade_open or game_over or paused_menu:
+		return
 	upgrade_open = true
 	if hud_node != null and hud_node.has_method("_release_all"):
 		hud_node._release_all()
 	upgrade_panel = UpgradeScript.new()
+	upgrade_panel.mode = mode
 	upgrade_panel.tower = tower
 	upgrade_panel.closed.connect(close_upgrade)
 	upgrade_panel.guards_changed.connect(_on_guards_changed)
@@ -498,7 +506,7 @@ func _on_died(f) -> void:
 	var is_boss: bool = f.has_meta("boss")
 	kills += 1
 	Game.kills += 1
-	_add_xp(XP_BOSS if is_boss else XP_MONSTER * int(f.get_meta("mlv", 1)))
+	_add_xp(XP_BOSS if is_boss else XP_MONSTER + int(round(0.6 * float(int(f.get_meta("mlv", 1)) - 1))))
 	_drop_coins(f, is_boss)
 	if is_boss:
 		banner_msg = "BOS %s TUMBANG!" % boss_name

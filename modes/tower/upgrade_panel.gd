@@ -25,6 +25,11 @@ var hr_sel := 0
 var sh_nodes: Array = []      # kontrol tab SHOP (potion)
 var sh_stock := {}
 var sh_btns := {}
+var mode := "tower"           # isi menu: tower / shop / profile / border / gacha (diatur pemanggil)
+const TABS_BY_MODE := {"tower": [0, 1], "shop": [2, 4], "profile": [5], "border": [3], "gacha": [6]}
+const TAB_NAMES := {0: "UPGRADE", 1: "PENJAGA", 2: "TRADE", 3: "BINGKAI", 4: "POTION", 5: "NINJA", 6: "GACHA"}
+var gc_nodes: Array = []      # kontrol tab GACHA (sementara: segera hadir)
+var tab_btn_map := {}
 var tab := 0
 var tr_nodes: Array = []      # kontrol tab TRADE
 var tr_price: Label
@@ -38,7 +43,6 @@ var fetching := false
 var fetch_step := 0
 var refresh_t := 0.0
 var coin_label: Label
-var tab_btns: Array = []
 var up_nodes: Array = []      # kontrol tab UPGRADE
 var gd_nodes: Array = []      # kontrol tab PENJAGA
 var level_labels := {}
@@ -57,12 +61,9 @@ func _ready() -> void:
 	box.position = Vector2(320, 60)
 	box.size = Vector2(640, 390)
 	add_child(box)
-	_tab_button("UPGRADE", Vector2(336, 66), 0)
-	_tab_button("PENJAGA", Vector2(426, 66), 1)
-	_tab_button("TRADE", Vector2(516, 66), 2)
-	_tab_button("PROFIL", Vector2(606, 66), 3)
-	_tab_button("SHOP", Vector2(696, 66), 4)
-	_tab_button("HERO", Vector2(786, 66), 5)
+	var shown: Array = TABS_BY_MODE.get(mode, [0, 1])
+	for k in shown.size():
+		_tab_button(str(TAB_NAMES[shown[k]]), Vector2(336.0 + 112.0 * k, 66.0), int(shown[k]))
 	coin_label = _label("", Vector2(320, 104), 17, Color("ffd166"), 640)
 	var close := Button.new()
 	close.text = "X"
@@ -81,12 +82,13 @@ func _ready() -> void:
 	_build_profile()
 	_build_shop()
 	_build_hero()
+	_build_gacha()
 	note = _label("", Vector2(320, 414), 18, Color("ff9f9f"), 640)
 	http = HTTPRequest.new()
 	http.timeout = 12.0
 	add_child(http)
 	http.request_completed.connect(_price_done)
-	_show_tab(0)
+	_show_tab(int(shown[0]))
 
 
 func _close() -> void:
@@ -109,11 +111,11 @@ func _tab_button(text: String, pos: Vector2, idx: int) -> void:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.size = Vector2(86, 40)
-	b.add_theme_font_size_override("font_size", 15)
+	b.size = Vector2(106, 40)
+	b.add_theme_font_size_override("font_size", 18)
 	b.pressed.connect(_show_tab.bind(idx))
 	add_child(b)
-	tab_btns.append(b)
+	tab_btn_map[idx] = b
 
 
 func _show_tab(idx: int) -> void:
@@ -130,8 +132,10 @@ func _show_tab(idx: int) -> void:
 		n.visible = idx == 4
 	for n in hr_nodes:
 		n.visible = idx == 5
-	for i in tab_btns.size():
-		tab_btns[i].disabled = i == idx
+	for n in gc_nodes:
+		n.visible = idx == 6
+	for k in tab_btn_map:
+		tab_btn_map[k].disabled = int(k) == idx
 	note.text = ""
 	_refresh()
 
@@ -245,7 +249,7 @@ func _fmt(v: int) -> String:
 
 func _refresh() -> void:
 	coin_label.text = "ShadowCoin %s    KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
-	coin_label.visible = tab != 2
+	coin_label.visible = tab != 2 and tab != 6
 	_refresh_profile()
 	_refresh_shop()
 	_refresh_hero()
@@ -680,3 +684,18 @@ func _refresh_hero() -> void:
 		else:
 			row[1].text = "UPGRADE %s" % _fmt(c)
 			row[1].disabled = int(Game.coins["shadow"]) < c
+
+
+# ---------------------------------------------------------------- tab GACHA (sementara)
+
+func _build_gacha() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(1, 1, 1, 0.07)
+	bg.position = Vector2(336, 130)
+	bg.size = Vector2(608, 270)
+	add_child(bg)
+	gc_nodes.append(bg)
+	var t := _label("GACHA SEGERA HADIR", Vector2(336, 220), 34, Color("ffe27a"), 608)
+	gc_nodes.append(t)
+	var d := _label("Karakter dan fragmen bintang akan didapat dari sini.", Vector2(336, 270), 18, Color(1, 1, 1, 0.7), 608)
+	gc_nodes.append(d)

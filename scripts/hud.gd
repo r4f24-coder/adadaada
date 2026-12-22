@@ -231,6 +231,45 @@ func _release(idx: int) -> void:
 		Input.action_release(a)
 
 
+## Mode tower: ketuk ikon profil (bingkai) atau tombol GACHA / SHOP / PROFILE di bawah koin.
+const MENU_ICONS := [
+	["gacha", Rect2(850, 54, 100, 72), "gacha"],
+	["shop", Rect2(962, 54, 100, 72), "shop"],
+	["profile", Rect2(1074, 54, 100, 72), "profile"],
+]
+
+
+func _menu_tap(pos: Vector2) -> bool:
+	if not stick_on or main == null or not main.has_method("open_menu"):
+		return false
+	if main.game_over or main.paused_menu or main.upgrade_open:
+		return false
+	if pos.distance_to(Vector2(52, 56)) <= 48.0:
+		main.open_menu("border")
+		return true
+	for it in MENU_ICONS:
+		var r: Rect2 = it[1]
+		if r.has_point(pos):
+			main.open_menu(str(it[2]))
+			return true
+	return false
+
+
+func _draw_menu_icons() -> void:
+	for it in MENU_ICONS:
+		var key := "menu_" + str(it[0])
+		if not coin_tex.has(key):
+			var path := "res://modes/tower/images/%s.png" % key
+			coin_tex[key] = load(path) if ResourceLoader.exists(path) else null
+		var t = coin_tex[key]
+		var r: Rect2 = it[1]
+		if t != null:
+			var ts: Vector2 = t.get_size()
+			var sc: float = minf(r.size.x / ts.x, r.size.y / ts.y)
+			var sz: Vector2 = ts * sc
+			draw_texture_rect(t, Rect2(r.position + (r.size - sz) * 0.5, sz), false)
+
+
 func _pause_tap(pos: Vector2) -> bool:
 	if main == null or not ("paused_menu" in main):
 		return false
@@ -268,9 +307,9 @@ func _input(e: InputEvent) -> void:
 		_release_stick()
 		main.set_pause(not main.paused_menu)
 		return
-	if e is InputEventScreenTouch and e.pressed and _pause_tap(e.position):
+	if e is InputEventScreenTouch and e.pressed and (_pause_tap(e.position) or _menu_tap(e.position)):
 		return
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not show_touch and _pause_tap(e.position):
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not show_touch and (_pause_tap(e.position) or _menu_tap(e.position)):
 		return
 	if main != null and "paused_menu" in main and main.paused_menu:
 		return
@@ -354,6 +393,7 @@ func _draw() -> void:
 
 	if "tower" in main and main.tower != null:
 		_draw_wallet(font)
+		_draw_menu_icons()
 
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
