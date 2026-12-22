@@ -149,7 +149,7 @@ func _slot(i: int, x: float, y: float) -> void:
 	add_child(holder)
 	slot_holder.append(holder)
 	slot_skin.append(null)
-	slot_name.append(_label("", Vector2(x + 70, y + 164), 20, Color("ffe27a"), 180, HORIZONTAL_ALIGNMENT_CENTER))
+	slot_name.append(_label("", Vector2(x + 40, y + 164), 20, Color("ffe27a"), 240, HORIZONTAL_ALIGNMENT_CENTER))
 	slot_note.append(_label("", Vector2(x + 10, y + 4), 16, Color("7bd88f"), 300, HORIZONTAL_ALIGNMENT_RIGHT))
 	var pair: Array = []
 	for d in 2:
@@ -243,7 +243,7 @@ func _refresh() -> void:
 		var want: String = str(Game.guards[i]) if unlocked else ""
 		if slot_shown[i] != want:
 			_set_slot_skin(i, want)
-		slot_name[i].text = _char_name(want) if unlocked else "TERKUNCI"
+		slot_name[i].text = ("%s  Lv %d" % [_char_name(want), Game.ninja_level(want)] if want != "" else "(KOSONG)") if unlocked else "TERKUNCI"
 		slot_note[i].text = "Terbuka" if unlocked else "Buka di LV %d" % int(Game.GUARD_UNLOCK[i])
 		slot_note[i].add_theme_color_override("font_color", Color("7bd88f") if unlocked else Color("ff9f9f"))
 		slot_cover[i].visible = not unlocked

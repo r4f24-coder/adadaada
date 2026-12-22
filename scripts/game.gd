@@ -138,12 +138,12 @@ const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
 static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 const GUARD_UNLOCK := [0, 20, 30]     # level pemain untuk membuka penjaga ke-1, ke-2, ke-3
-const CHAR_UP_MAX := 10
-const CHAR_UP_BASE := {"hp": 1500, "atk": 2000, "ch": 1200}        # biaya dasar ShadowCoin; x (level+1)
-const CHAR_UP_STEP := {"hp": 0.08, "atk": 0.06, "ch": 0.10}        # bonus per level
+const LEVEL_MAX := 150                 # level akun maksimal (dari XP)
+const NINJA_MAX := 150                 # level ninja maksimal (dibeli dengan ShadowCoin)
+const NINJA_STEP := {"hp": 0.05, "atk": 0.04, "ch": 0.004}   # bonus stat per level ninja di atas level 1
 const STAR_MAX := 5
 const STAR_COST := [10, 20, 40, 80, 160]                           # fragmen untuk naik ke bintang berikutnya
-static var char_up := {}      # id karakter -> {"hp": n, "atk": n, "ch": n}
+static var ninja_lv := {}     # id karakter -> level ninja (1..150), terpisah dari level akun
 static var stars := {}        # id karakter -> jumlah bintang
 static var fragments := {}    # id karakter -> fragmen (dari gacha)
 const POTION_PRICE := 1000              # ShadowCoin per potion
@@ -153,22 +153,22 @@ static var border := "green"           # bingkai profil terpilih (tersimpan di p
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
 static var owned: Array = []          # karakter milik pemain dari gacha (diisi fitur gacha nanti)
 static var gacha_on := false          # false = semua karakter dianggap dimiliki (sampai gacha ada)
-static var xp := 0              # XP total pemain mode survival (100 XP = 1 level)
+static var xp := 0              # XP total pemain mode survival (kurva di xp_needed)
 static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
 static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
 
-## XP yang dibutuhkan untuk naik dari level `lv` ke level berikutnya:
-## 0->1 dan 1->2 = 100, 2->3 = 200, ... naik 100 tiap level sampai 10->11 = 1000, setelah itu tetap 1000.
+## XP yang dibutuhkan untuk naik dari level akun `lv` ke berikutnya: 100 + 20 x lv + 0,35 x lv^2.
+## Level 0->1 = 100 XP, 50->51 = 1975 XP, 100->101 = 5600 XP, 149->150 = 10.850 XP; total sampai level 150 sekitar 635.000 XP.
 static func xp_needed(lv: int) -> int:
-	return 100 * clampi(lv, 1, 10)
+	return 100 + 20 * lv + int(0.35 * float(lv) * float(lv))
 
 
-## Level dari total XP.
+## Level akun dari total XP (maksimal LEVEL_MAX).
 static func level_of(total: int) -> int:
 	var lv := 0
 	var left := total
-	while left >= xp_needed(lv):
+	while lv < LEVEL_MAX and left >= xp_needed(lv):
 		left -= xp_needed(lv)
 		lv += 1
 	return lv
@@ -255,7 +255,8 @@ static func login(n: String) -> void:
 	char_id = str(d.get("char", ""))
 	for k in tower_up:
 		tower_up[k] = clampi(int(d.get("up_" + k, 0)), 0, UP_MAX)
-	char_up = _load_cup(d.get("cup", {}))
+	ninja_lv = _int_map(d.get("nlv", {}), NINJA_MAX)
+	_migrate_cup(d.get("cup", {}))
 	stars = _int_map(d.get("stars", {}), STAR_MAX)
 	fragments = _int_map(d.get("frags", {}), 1000000)
 	potions["hp"] = maxi(0, int(d.get("pot_hp", 0)))
@@ -283,7 +284,7 @@ static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
 		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
-		"cup": char_up, "stars": stars, "frags": fragments}
+		"nlv": ninja_lv, "stars": stars, "frags": fragments}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
@@ -309,7 +310,7 @@ static func make_code(d: Dictionary) -> String:
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
 		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
-		"cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
+		"nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
 	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
@@ -341,7 +342,7 @@ static func decode_code(code: String) -> Dictionary:
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 		"guards": _str_list(d.get("guards", []), 3), "owned": _str_list(d.get("owned", []), 200),
-		"cup": _load_cup(d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
+		"nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
 	}
@@ -520,46 +521,65 @@ static func _int_map(v, maxv: int) -> Dictionary:
 	return out
 
 
-static func _load_cup(v) -> Dictionary:
-	var out := {}
-	if typeof(v) == TYPE_DICTIONARY:
-		for k in v:
-			var row = v[k]
+## Data lama (upgrade HP/ATK/chakra per karakter): jumlah levelnya diubah jadi level ninja.
+static func _merge_nlv(base: Dictionary, cup) -> Dictionary:
+	var out: Dictionary = base.duplicate()
+	if typeof(cup) == TYPE_DICTIONARY:
+		for k in cup:
+			var row = cup[k]
 			if typeof(row) == TYPE_DICTIONARY:
-				out[str(k)] = {"hp": clampi(int(row.get("hp", 0)), 0, CHAR_UP_MAX), "atk": clampi(int(row.get("atk", 0)), 0, CHAR_UP_MAX), "ch": clampi(int(row.get("ch", 0)), 0, CHAR_UP_MAX)}
+				var add: int = clampi(int(row.get("hp", 0)), 0, 10) + clampi(int(row.get("atk", 0)), 0, 10) + clampi(int(row.get("ch", 0)), 0, 10)
+				if add > 0:
+					out[str(k)] = clampi(maxi(int(out.get(str(k), 1)), 1 + add), 1, NINJA_MAX)
 	return out
 
 
-static func char_up_level(id: String, kind: String) -> int:
-	var row = char_up.get(id, null)
-	if row == null:
-		return 0
-	return int(row.get(kind, 0))
+static func _migrate_cup(cup) -> void:
+	ninja_lv = _merge_nlv(ninja_lv, cup)
 
 
-## Pengali stat karakter: 1 + bonus per level x level.
+## Level ninja (mulai dari 1).
+static func ninja_level(id: String) -> int:
+	return clampi(int(ninja_lv.get(id, 1)), 1, NINJA_MAX)
+
+
+## Pengali stat dari level ninja: 1 + bonus per level x (level - 1).
 static func char_up_mult(id: String, kind: String) -> float:
-	return 1.0 + float(CHAR_UP_STEP[kind]) * float(char_up_level(id, kind))
+	return 1.0 + float(NINJA_STEP[kind]) * float(ninja_level(id) - 1)
 
 
-## Biaya ShadowCoin upgrade berikutnya; -1 bila sudah maksimal.
-static func char_up_cost(id: String, kind: String) -> int:
-	var lv: int = char_up_level(id, kind)
-	if lv >= CHAR_UP_MAX:
+## Biaya ShadowCoin untuk naik dari level L ke L+1: 800 + 120 x L^1,5 (L=1: 920, L=50: 43.000, L=100: 120.800).
+static func ninja_cost(id: String) -> int:
+	var lv: int = ninja_level(id)
+	if lv >= NINJA_MAX:
 		return -1
-	return int(CHAR_UP_BASE[kind]) * (lv + 1)
+	return 800 + int(120.0 * pow(float(lv), 1.5))
 
 
-static func buy_char_up(id: String, kind: String) -> bool:
-	var c: int = char_up_cost(id, kind)
-	if c < 0 or int(coins["shadow"]) < c:
-		return false
-	coins["shadow"] = int(coins["shadow"]) - c
-	if not char_up.has(id):
-		char_up[id] = {"hp": 0, "atk": 0, "ch": 0}
-	char_up[id][kind] = char_up_level(id, kind) + 1
-	save_profile()
-	return true
+## Total biaya naik `n` level sekaligus (dipotong sampai level maksimal).
+static func ninja_cost_n(id: String, n: int) -> int:
+	var total := 0
+	var lv: int = ninja_level(id)
+	for k in n:
+		if lv + k >= NINJA_MAX:
+			break
+		total += 800 + int(120.0 * pow(float(lv + k), 1.5))
+	return total
+
+
+## Naikkan level ninja sebanyak yang mampu dibeli (maksimal n). Mengembalikan jumlah level yang naik.
+static func buy_ninja(id: String, n: int = 1) -> int:
+	var bought := 0
+	for k in n:
+		var c: int = ninja_cost(id)
+		if c < 0 or int(coins["shadow"]) < c:
+			break
+		coins["shadow"] = int(coins["shadow"]) - c
+		ninja_lv[id] = ninja_level(id) + 1
+		bought += 1
+	if bought > 0:
+		save_profile()
+	return bought
 
 
 static func star_of(id: String) -> int:

@@ -87,3 +87,7 @@ Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `Figh
 
 ## Menu tower (satu layar)
 Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kotak penjaga di bawah (tampilan idle karakter, tombol < > untuk ganti). Menu lain (SHOP, PROFILE, bingkai, GACHA) tetap memakai `upgrade_panel.gd`.
+
+## Level akun vs level ninja
+- **Level akun** (maks 150) hanya dari XP dan tidak lagi menambah kekuatan ninja. Dipakai untuk membuka slot penjaga (LV 20/30), bos (LV 10), dan batas level monster. XP naik level: 100 + 20 x lv + 0,35 x lv^2 (total sekitar 635.000 XP sampai level 150), lihat `Game.xp_needed`.
+- **Level ninja** (maks 150, per karakter) dibeli dengan ShadowCoin di menu PROFILE > NINJA. Tiap level: HP +5%, ATK +4%, chakra +0,4%. Biaya level L ke L+1: 800 + 120 x L^1,5 (`Game.ninja_cost`). Data lama upgrade HP/ATK/chakra diubah jadi level ninja otomatis.

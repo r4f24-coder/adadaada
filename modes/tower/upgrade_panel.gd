@@ -3,6 +3,7 @@ extends Control
 
 signal closed
 signal guards_changed
+signal ninja_changed
 
 const Game = preload("res://scripts/game.gd")
 
@@ -20,7 +21,11 @@ var hr_nodes: Array = []      # kontrol tab HERO (upgrade karakter)
 var hr_name: Label
 var hr_star: Label
 var hr_star_btn: Button
-var hr_rows := {}
+var hr_lv: Label
+var hr_eff: Label
+var hr_next: Label
+var hr_up1: Button
+var hr_up10: Button
 var hr_sel := 0
 var sh_nodes: Array = []      # kontrol tab SHOP (potion)
 var sh_stock := {}
@@ -566,11 +571,6 @@ func _refresh_shop() -> void:
 
 # ---------------------------------------------------------------- tab HERO (upgrade karakter + bintang)
 
-const HERO_KINDS := [
-	["hp", "HP", "HP maksimum"],
-	["atk", "ATK", "damage"],
-	["ch", "CHAKRA", "chakra maksimum"],
-]
 
 
 func _hr_add(n: Control) -> void:
@@ -595,24 +595,25 @@ func _build_hero() -> void:
 	_hr_add(hr_star)
 	hr_star_btn = _hr_btn("NAIK BINTANG", Vector2(730, 180), Vector2(204, 36), _hero_star)
 	hr_star_btn.add_theme_font_size_override("font_size", 16)
-	for i in HERO_KINDS.size():
-		var k: Array = HERO_KINDS[i]
-		var y: float = 224.0 + 58.0 * i
-		var row := ColorRect.new()
-		row.color = Color(1, 1, 1, 0.06)
-		row.position = Vector2(346, y)
-		row.size = Vector2(588, 52)
-		add_child(row)
-		_hr_add(row)
-		var t := _label("%s" % str(k[1]), Vector2(356, y + 6), 20, Color.WHITE, 120)
-		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_hr_add(t)
-		var d := _label("", Vector2(356, y + 30), 14, Color("ffd166"), 380)
-		d.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		_hr_add(d)
-		var b := _hr_btn("", Vector2(760, y + 6), Vector2(166, 40), _hero_up.bind(str(k[0])))
-		b.add_theme_font_size_override("font_size", 16)
-		hr_rows[str(k[0])] = [d, b]
+	var card := ColorRect.new()
+	card.color = Color(1, 1, 1, 0.06)
+	card.position = Vector2(346, 224)
+	card.size = Vector2(588, 168)
+	add_child(card)
+	_hr_add(card)
+	hr_lv = _label("", Vector2(356, 228), 28, Color.WHITE, 568)
+	hr_lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_hr_add(hr_lv)
+	hr_eff = _label("", Vector2(356, 266), 18, Color("ffd166"), 568)
+	hr_eff.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_hr_add(hr_eff)
+	hr_next = _label("", Vector2(356, 292), 15, Color(1, 1, 1, 0.65), 568)
+	hr_next.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_hr_add(hr_next)
+	hr_up1 = _hr_btn("", Vector2(360, 332), Vector2(270, 50), _hero_up.bind(1))
+	hr_up1.add_theme_font_size_override("font_size", 18)
+	hr_up10 = _hr_btn("", Vector2(648, 332), Vector2(270, 50), _hero_up.bind(10))
+	hr_up10.add_theme_font_size_override("font_size", 18)
 
 
 func _hr_btn(text: String, pos: Vector2, sz: Vector2, cb: Callable) -> Button:
@@ -641,11 +642,13 @@ func _hero_cycle(dir: int) -> void:
 	_refresh()
 
 
-func _hero_up(kind: String) -> void:
-	if not Game.buy_char_up(_hero_id(), kind):
+func _hero_up(n: int) -> void:
+	var got: int = Game.buy_ninja(_hero_id(), n)
+	if got == 0:
 		note.text = "ShadowCoin tidak cukup"
 	else:
 		note.text = ""
+		ninja_changed.emit()
 	_refresh()
 
 
@@ -672,18 +675,23 @@ func _refresh_hero() -> void:
 		hr_star.text = "BINTANG %d/%d   FRAGMEN %d/%d" % [st, Game.STAR_MAX, Game.fragments_of(id), cost]
 		hr_star_btn.text = "NAIK BINTANG"
 		hr_star_btn.disabled = Game.fragments_of(id) < cost
-	for k in HERO_KINDS:
-		var kind: String = str(k[0])
-		var lv: int = Game.char_up_level(id, kind)
-		var row: Array = hr_rows[kind]
-		row[0].text = "Lv %d/%d  |  +%d%% %s" % [lv, Game.CHAR_UP_MAX, int(round(float(Game.CHAR_UP_STEP[kind]) * 100.0 * lv)), str(k[2])]
-		var c: int = Game.char_up_cost(id, kind)
-		if c < 0:
-			row[1].text = "MAKS"
-			row[1].disabled = true
-		else:
-			row[1].text = "UPGRADE %s" % _fmt(c)
-			row[1].disabled = int(Game.coins["shadow"]) < c
+	var lv: int = Game.ninja_level(id)
+	hr_lv.text = "LEVEL NINJA  %d / %d" % [lv, Game.NINJA_MAX]
+	hr_eff.text = "HP +%d%%    ATK +%d%%    CHAKRA +%d%%" % [int(round(float(Game.NINJA_STEP["hp"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["atk"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["ch"]) * 100.0 * (lv - 1)))]
+	hr_next.text = "Level akun (dari XP) terpisah dari level ninja. Tiap level ninja: HP +5%, ATK +4%, chakra +0,4%."
+	var c1: int = Game.ninja_cost(id)
+	if c1 < 0:
+		hr_up1.text = "LEVEL MAKS"
+		hr_up1.disabled = true
+		hr_up10.text = "LEVEL MAKS"
+		hr_up10.disabled = true
+	else:
+		hr_up1.text = "NAIK 1 LEVEL  %s" % _fmt(c1)
+		hr_up1.disabled = int(Game.coins["shadow"]) < c1
+		var n10: int = mini(10, Game.NINJA_MAX - lv)
+		var c10: int = Game.ninja_cost_n(id, n10)
+		hr_up10.text = "NAIK %d LEVEL  %s" % [n10, _fmt(c10)]
+		hr_up10.disabled = int(Game.coins["shadow"]) < c10
 
 
 # ---------------------------------------------------------------- tab GACHA (sementara)

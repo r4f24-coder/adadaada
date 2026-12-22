@@ -232,6 +232,8 @@ func open_menu(mode: String) -> void:
 	upgrade_panel.tower = tower
 	upgrade_panel.closed.connect(close_upgrade)
 	upgrade_panel.guards_changed.connect(_on_guards_changed)
+	if upgrade_panel.has_signal("ninja_changed"):
+		upgrade_panel.ninja_changed.connect(refresh_char_mods)
 	panel_layer.add_child(upgrade_panel)
 
 
@@ -268,6 +270,20 @@ func _apply_char_mods(f, id: String) -> void:
 	f.max_energy = 100.0 * Game.char_up_mult(id, "ch")
 	f.energy = minf(f.energy, f.max_energy)
 	f.aura_on = Game.star_of(id) >= Game.STAR_MAX
+
+
+## Level ninja berubah (dibeli di menu): pasang ulang pengali HP/ATK/chakra pada pahlawan dan penjaga.
+func refresh_char_mods() -> void:
+	if player != null and is_instance_valid(player):
+		_apply_char_mods(player, _char_id_of(player))
+		_apply_level(false)
+	for g in guard_nodes:
+		if g != null and is_instance_valid(g):
+			var ratio: float = g.hp / maxf(g.max_hp, 1.0)
+			_apply_char_mods(g, _char_id_of(g))
+			g.max_hp = float(g.get_meta("base_hp", g.max_hp)) * g.up_hp
+			g.hp = g.max_hp * ratio
+			g.dmg_mult = g.up_atk
 
 
 func _on_guards_changed() -> void:
@@ -377,7 +393,7 @@ func _spawn_guard(i: int, ci: int) -> void:
 	_apply_char_mods(g, str(Game.chars()[ci].id))
 	g.max_hp = g.max_hp * g.up_hp
 	g.ai_mult = 1.3
-	g.dmg_mult = (1.0 + 0.03 * Game.level()) * g.up_atk
+	g.dmg_mult = g.up_atk
 	g.hp = g.max_hp
 	guard_nodes[i] = g
 
@@ -433,8 +449,8 @@ func _apply_level(first: bool) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 	var ratio: float = player.hp / maxf(player.max_hp, 1.0)
-	player.max_hp = _base_hp * (1.0 + 0.05 * lv) * player.up_hp
-	player.dmg_mult = (1.0 + 0.03 * lv) * player.up_atk
+	player.max_hp = _base_hp * player.up_hp
+	player.dmg_mult = player.up_atk
 	if first:
 		player.hp = player.max_hp
 		_shown_level = lv
