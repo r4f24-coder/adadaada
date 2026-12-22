@@ -19,7 +19,7 @@ Taruh gambar baru mode ini di `images/`.
 - Auto-save tiap 10 detik, tiap ambil koin, saat jeda, saat gugur, dan saat aplikasi ditutup.
 
 ## Level dan XP (survival)
-- Survival hanya memakai satu karakter (`HERO_ID` di `nickname.gd`, sekarang naruto). Layar nickname menampilkan karakternya; `char_select.tscn` tidak dipakai lagi. Tidak ada ganti karakter dan tidak ada GIF cut-in.
+- Survival hanya memakai satu karakter (`HERO_ID` di `nickname.gd`, sekarang naruto). Layar nickname menampilkan karakternya. Tidak ada ganti karakter dan tidak ada GIF cut-in.
 - 100 XP = 1 level (otomatis). Monster kecil 5 XP, bos 50 XP. Tiap level: HP +5%, damage +3%, dan HP terisi penuh.
 - Bos hanya muncul setelah level 10.
 - Layar awal (`mode_select.tscn`): 1 vs 1 atau Survival.
@@ -86,4 +86,4 @@ Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `Figh
 - Gambar tombol: `modes/tower/images/menu_gacha.png`, `menu_shop.png`, `menu_profile.png`.
 
 ## Menu tower (satu layar)
-Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kotak penjaga di bawah (tampilan idle karakter, tombol < > untuk ganti). Latar bergerak dari video `menu_bg_sheet.jpg` (11 x 7 frame, 10 fps; dibuat dari video dengan ffmpeg). Menu lain (SHOP, PROFILE, bingkai, GACHA) tetap memakai `upgrade_panel.gd`.
+Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kotak penjaga di bawah (tampilan idle karakter, tombol < > untuk ganti). Menu lain (SHOP, PROFILE, bingkai, GACHA) tetap memakai `upgrade_panel.gd`.

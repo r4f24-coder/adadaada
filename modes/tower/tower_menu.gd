@@ -1,6 +1,6 @@
 extends Control
 ## Menu tower (ketuk tower): satu layar berisi upgrade tower di atas dan tiga kotak penjaga (tampilan idle) di bawah.
-## Latar bergerak dari video (menu_bg_sheet.jpg: 11 x 7 frame 384x216, 10 fps). Game TIDAK berhenti saat menu terbuka.
+## Game TIDAK berhenti saat menu terbuka.
 
 signal closed
 signal guards_changed
@@ -9,11 +9,6 @@ const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
-const BG_SHEET := "res://modes/tower/images/menu_bg_sheet.jpg"
-const BG_COLS := 11
-const BG_ROWS := 7
-const BG_FW := 384.0
-const BG_FH := 216.0
 const ROWS := [
 	{"id": "hp", "name": "HP TOWER", "desc": "+250 HP maksimum tiap level"},
 	{"id": "regen", "name": "REGENERASI", "desc": "+0,4% HP per detik tiap level"},
@@ -21,7 +16,6 @@ const ROWS := [
 ]
 
 var tower = null
-var bg_atlas := AtlasTexture.new()
 var coin_label: Label
 var note: Label
 var level_labels := {}
@@ -39,26 +33,16 @@ var slot_shown: Array = ["?", "?", "?"]
 func _ready() -> void:
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# latar video
-	var bg := TextureRect.new()
+	# latar polos gelap (seperti semula)
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.12, 0.22, 0.94)
 	bg.position = PANEL.position
 	bg.size = PANEL.size
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_SCALE
-	if ResourceLoader.exists(BG_SHEET):
-		bg_atlas.atlas = load(BG_SHEET)
-		bg_atlas.region = Rect2(0, 0, BG_FW, BG_FH)
-		bg.texture = bg_atlas
 	add_child(bg)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.5)
-	dim.position = PANEL.position
-	dim.size = PANEL.size
-	add_child(dim)
 	var frame := ReferenceRect.new()
 	frame.position = PANEL.position
 	frame.size = PANEL.size
-	frame.border_color = Color("c1121f")
+	frame.border_color = Color(1, 1, 1, 0.35)
 	frame.border_width = 4.0
 	frame.editor_only = false
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,7 +54,7 @@ func _ready() -> void:
 	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(catcher)
 
-	_label("TOWER", Vector2(124, 58), 34, Color("ff4d4d"), 200, HORIZONTAL_ALIGNMENT_LEFT)
+	_label("TOWER", Vector2(124, 58), 34, Color("ffd166"), 200, HORIZONTAL_ALIGNMENT_LEFT)
 	coin_label = _label("", Vector2(330, 66), 22, Color("ffd166"), 620, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := Button.new()
 	close.text = "X"
@@ -83,7 +67,7 @@ func _ready() -> void:
 	for i in ROWS.size():
 		_up_card(ROWS[i], 120.0 + 360.0 * i, 112.0)
 	var line := ColorRect.new()
-	line.color = Color(0.76, 0.07, 0.12, 0.8)
+	line.color = Color(1, 1, 1, 0.25)
 	line.position = Vector2(120, 304)
 	line.size = Vector2(1040, 3)
 	add_child(line)
@@ -271,8 +255,6 @@ func _refresh() -> void:
 
 func _process(_delta: float) -> void:
 	var ms: int = Time.get_ticks_msec()
-	var fr: int = int(ms / 100) % (BG_COLS * BG_ROWS)
-	bg_atlas.region = Rect2(float(fr % BG_COLS) * BG_FW, float(fr / BG_COLS) * BG_FH, BG_FW, BG_FH)
 	for i in 3:
 		var s = slot_skin[i]
 		if s != null and is_instance_valid(s):
