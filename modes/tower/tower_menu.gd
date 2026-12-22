@@ -142,7 +142,7 @@ func _buy(id: String) -> void:
 
 func _slot(i: int, x: float, y: float) -> void:
 	_box(Vector2(x, y), Vector2(320, 240))
-	slot_title.append(_label("PENJAGA %d" % (i + 1), Vector2(x + 10, y + 4), 18, Color(1, 1, 1, 0.8), 300, HORIZONTAL_ALIGNMENT_LEFT))
+	slot_title.append(_label("PENJAGA 1 (KAMU)" if i == 0 else "PENJAGA %d" % (i + 1), Vector2(x + 10, y + 4), 18, Color(1, 1, 1, 0.8), 300, HORIZONTAL_ALIGNMENT_LEFT))
 	var holder := Node2D.new()
 	holder.position = Vector2(x + 160.0, y + 160.0)
 	holder.scale = Vector2(1.1, 1.1)
@@ -174,8 +174,17 @@ func _slot(i: int, x: float, y: float) -> void:
 func _cycle(i: int, dir: int) -> void:
 	if not Game.guard_unlocked(i):
 		return
-	var opts: Array = [""]
-	opts.append_array(Game.owned_chars())
+	# satu tower tidak boleh berisi ninja yang sama; slot 1 (yang dikendalikan) tidak boleh kosong
+	var opts: Array = [] if i == 0 else [""]
+	for oid in Game.owned_chars():
+		var used := false
+		for k in 3:
+			if k != i and str(Game.guards[k]) == str(oid):
+				used = true
+		if not used:
+			opts.append(oid)
+	if opts.is_empty():
+		return
 	var cur: int = opts.find(str(Game.guards[i]))
 	if cur < 0:
 		cur = 0

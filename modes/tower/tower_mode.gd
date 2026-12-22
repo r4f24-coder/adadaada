@@ -251,7 +251,7 @@ func close_upgrade() -> void:
 
 ## Pasang/lepas penjaga sesuai profil dan level (maksimal 3, slot dibuka di level 0 / 20 / 30).
 func sync_guards() -> void:
-	for i in 3:
+	for i in range(1, 3):   # slot 1 (indeks 0) = karakter yang dikendalikan, bukan penjaga
 		var want: String = str(slot_char[i]) if str(slot_char[i]) != "" else str(Game.guards[i])
 		var ci: int = Game.char_index_by_id(want) if want != "" else -1
 		var ok: bool = ci >= 0 and Game.guard_unlocked(i) and (Game.owned_chars().has(want) or want == hero_id)
@@ -294,7 +294,27 @@ func _on_guards_changed() -> void:
 	# susunan penjaga diubah lewat menu: kembalikan kendali ke karakter utama dulu
 	_swap_back()
 	slot_char = ["", "", ""]
+	if str(Game.guards[0]) != "" and str(Game.guards[0]) != hero_id:
+		_set_hero(str(Game.guards[0]))
 	sync_guards()
+
+
+## Ganti karakter yang dikendalikan (slot 1 di menu tower).
+func _set_hero(id: String) -> void:
+	var ci: int = Game.char_index_by_id(id)
+	if ci < 0 or player == null or not is_instance_valid(player):
+		return
+	if player.skin != null:
+		player.skin.queue_free()
+		player.skin = null
+	player.set_team([ci])
+	_base_hp = player.max_hp
+	hero_id = id
+	Game.char_id = id
+	_apply_char_mods(player, id)
+	_apply_level(false)
+	player.hp = player.max_hp
+	player.skill_cds = [0.0, 0.0, 0.0, 0.0]
 
 
 ## Penjaga di slot `i` (null bila kosong); dipakai tombol ganti hero di HUD.

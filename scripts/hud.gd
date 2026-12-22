@@ -51,9 +51,8 @@ func _ready() -> void:
 		buttons["ult"] = [Vector2(1190, 426), 42.0, "ULT"]     # di samping S3
 		buttons.erase("swap")
 		# ganti hero: satu tombol per penjaga (ikon karakternya), tersusun di atas ULT
-		buttons["pov0"] = [Vector2(1236, 190), 30.0, ""]
-		buttons["pov1"] = [Vector2(1236, 255), 30.0, ""]
-		buttons["pov2"] = [Vector2(1236, 320), 30.0, ""]
+		buttons["pov1"] = [Vector2(1236, 190), 30.0, ""]
+		buttons["pov2"] = [Vector2(1236, 255), 30.0, ""]
 
 
 func _exit_tree() -> void:

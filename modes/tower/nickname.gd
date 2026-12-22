@@ -4,7 +4,6 @@ extends Control
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 
-const HERO_ID := "naruto"   # satu-satunya karakter di mode survival
 
 var edit: LineEdit
 var info: Label
@@ -27,7 +26,6 @@ func _ready() -> void:
 
 	_label("LINDUNGI TOWER", Vector2(0, 90), 56, Color.WHITE)
 	_label("Masukkan nickname", Vector2(0, 200), 28, Color("ffd166"))
-	_build_hero()
 
 	edit = LineEdit.new()
 	edit.position = Vector2(390, 260)
@@ -118,7 +116,7 @@ func _start() -> void:
 		return
 	Game.login(edit.text)
 	# survival hanya memakai satu karakter
-	Game.char_id = HERO_ID
+	Game.char_id = str(Game.guards[0])   # karakter yang dikendalikan = penjaga slot 1
 	Game.save_profile()
 	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
 

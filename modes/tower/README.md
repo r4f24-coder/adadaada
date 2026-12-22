@@ -97,3 +97,6 @@ Tombol GACHA membuka `gacha_menu.gd` (layar penuh): daftar banner di kiri, banne
 - **Banner standar** (ShadowCoin, 5.000 per tarikan): Naruto dan Minato, gambar bergantian dengan geser. **Limited Hashirama** dan **Limited Hiruzen** (JouninCoin, 5 per tarikan).
 - Tiap tarikan: peluang karakter 12% (standar) / 6% (limited), dijamin dalam 30 / 50 tarikan. Karakter baru masuk daftar milik (`Game.owned`); karakter ganda atau tarikan biasa menghasilkan fragmen untuk bintang.
 - Harga, peluang, dan isi banner ada di `Game.BANNERS`. `Game.gacha_on = true`: hanya karakter milik yang bisa jadi penjaga (Naruto dan penjaga yang sudah terpasang otomatis dimiliki).
+
+## Pahlawan = Penjaga 1
+Tidak ada pilihan karakter di layar nickname. Karakter yang dikendalikan adalah isi **Penjaga 1** (otomatis Naruto bila kosong); slot 2 dan 3 menjadi penjaga CPU. Satu tower tidak boleh berisi ninja yang sama (menu menyembunyikan karakter yang sudah dipakai, dan data ganda dibersihkan saat masuk). Mengganti Penjaga 1 di menu tower langsung mengganti karakter yang dikendalikan.
