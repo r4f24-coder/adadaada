@@ -100,3 +100,6 @@ Tombol GACHA membuka `gacha_menu.gd` (layar penuh): daftar banner di kiri, banne
 
 ## Pahlawan = Penjaga 1
 Tidak ada pilihan karakter di layar nickname. Karakter yang dikendalikan adalah isi **Penjaga 1** (otomatis Naruto bila kosong); slot 2 dan 3 menjadi penjaga CPU. Satu tower tidak boleh berisi ninja yang sama (menu menyembunyikan karakter yang sudah dipakai, dan data ganda dibersihkan saat masuk). Mengganti Penjaga 1 di menu tower langsung mengganti karakter yang dikendalikan.
+
+## Menu profil ninja
+`profile_menu.gd` (ukuran sama dengan menu tower): kiri upgrade bintang, kanan upgrade level ninja, bawah daftar ninja milik dengan idle bergerak (3 terlihat; tombol < > atau geser untuk melihat sisanya). Ketuk kartu untuk memilih ninja yang di-upgrade.

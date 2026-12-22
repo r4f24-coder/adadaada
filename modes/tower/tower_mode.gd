@@ -36,6 +36,7 @@ const BOSS_GD := "res://characters/_deidara/deidara.gd"
 const UpgradeScript = preload("res://modes/tower/upgrade_panel.gd")
 const TowerMenuScript = preload("res://modes/tower/tower_menu.gd")
 const GachaMenuScript = preload("res://modes/tower/gacha_menu.gd")
+const ProfileMenuScript = preload("res://modes/tower/profile_menu.gd")
 const MONSTER_ATK_PER_LEVEL := 0.08   # ATK monster kecil naik 8% tiap level pemain
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
 const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
@@ -225,6 +226,9 @@ func open_menu(mode: String) -> void:
 		hud_node._release_all()
 	if mode == "tower":
 		upgrade_panel = TowerMenuScript.new()
+		upgrade_rect = Rect2(100, 50, 1080, 580)
+	elif mode == "profile":
+		upgrade_panel = ProfileMenuScript.new()
 		upgrade_rect = Rect2(100, 50, 1080, 580)
 	elif mode == "gacha":
 		upgrade_panel = GachaMenuScript.new()
