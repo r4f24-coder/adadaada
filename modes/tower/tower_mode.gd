@@ -33,10 +33,6 @@ const BOSS_JSON := "res://characters/_deidara/deidara.json"
 const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
-const UpgradeScript = preload("res://modes/tower/upgrade_panel.gd")
-const TowerMenuScript = preload("res://modes/tower/tower_menu.gd")
-const GachaMenuScript = preload("res://modes/tower/gacha_menu.gd")
-const ProfileMenuScript = preload("res://modes/tower/profile_menu.gd")
 const MONSTER_ATK_PER_LEVEL := 0.08   # ATK monster kecil naik 8% tiap level pemain
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
 const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
@@ -218,23 +214,31 @@ func open_upgrade() -> void:
 
 
 ## Buka menu: tower (upgrade + penjaga), shop (trade + potion), profile (ninja + upgrade), border (bingkai), gacha.
+## Skrip menu dimuat saat dibuka (bukan preload) agar galat di satu menu tidak merusak seluruh mode.
+func _menu_script(sname: String) -> Script:
+	return load("res://modes/tower/%s.gd" % sname) as Script
+
+
 func open_menu(mode: String) -> void:
 	if upgrade_open or game_over or paused_menu:
 		return
+	var sid: String = "tower_menu" if mode == "tower" else ("profile_menu" if mode == "profile" else ("gacha_menu" if mode == "gacha" else "upgrade_panel"))
+	if _menu_script(sid) == null:
+		return   # skrip menu gagal dimuat: jangan kunci layar
 	upgrade_open = true
 	if hud_node != null and hud_node.has_method("_release_all"):
 		hud_node._release_all()
 	if mode == "tower":
-		upgrade_panel = TowerMenuScript.new()
+		upgrade_panel = _menu_script("tower_menu").new()
 		upgrade_rect = Rect2(100, 50, 1080, 580)
 	elif mode == "profile":
-		upgrade_panel = ProfileMenuScript.new()
+		upgrade_panel = _menu_script("profile_menu").new()
 		upgrade_rect = Rect2(100, 50, 1080, 580)
 	elif mode == "gacha":
-		upgrade_panel = GachaMenuScript.new()
+		upgrade_panel = _menu_script("gacha_menu").new()
 		upgrade_rect = Rect2(0, 0, 1280, 720)
 	else:
-		upgrade_panel = UpgradeScript.new()
+		upgrade_panel = _menu_script("upgrade_panel").new()
 		upgrade_panel.mode = mode
 		upgrade_rect = Rect2(320, 60, 640, 390)
 	upgrade_panel.tower = tower
