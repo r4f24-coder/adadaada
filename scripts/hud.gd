@@ -298,12 +298,7 @@ func _release_stick() -> void:
 	_stick_apply()
 
 
-var dbg_tap := ""
-
-
 func _input(e: InputEvent) -> void:
-	if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
-		dbg_tap = "tap %d,%d %s" % [int(e.position.x), int(e.position.y), "touch" if e is InputEventScreenTouch else "mouse"]
 	if main != null and "upgrade_open" in main and main.upgrade_open and "position" in e and main.upgrade_rect.has_point(e.position):
 		if (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
 			return
@@ -354,8 +349,6 @@ func _draw() -> void:
 	if main == null or main.player == null:
 		return
 	var p = main.player
-	if "dbg" in main:
-		draw_string(font, Vector2(8, 712), dbg_tap + "  " + str(main.dbg), HORIZONTAL_ALIGNMENT_LEFT, 1260, 14, Color(1, 1, 1, 0.55))
 
 	var tower_ui: bool = "kills" in main
 	if not tower_ui:

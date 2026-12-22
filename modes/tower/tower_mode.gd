@@ -43,7 +43,6 @@ var spawn_t := 1.0
 var save_t := 0.0
 var paused_menu := false
 var upgrade_open := false
-var dbg := ""                    # teks diagnosa kecil di pojok kiri bawah (sementara)
 var upgrade_rect := Rect2(320, 60, 640, 390)
 var guard_nodes := [null, null, null]
 var guard_respawn := [0.0, 0.0, 0.0]
@@ -221,12 +220,10 @@ func _menu_script(sname: String) -> Script:
 
 
 func open_menu(mode: String) -> void:
-	dbg = "menu %s: buka=%s over=%s jeda=%s" % [mode, str(upgrade_open), str(game_over), str(paused_menu)]
 	if upgrade_open or game_over or paused_menu:
 		return
 	var sid: String = "tower_menu" if mode == "tower" else ("profile_menu" if mode == "profile" else ("gacha_menu" if mode == "gacha" else "upgrade_panel"))
 	if _menu_script(sid) == null:
-		dbg += " | SKRIP GAGAL DIMUAT"
 		return   # skrip menu gagal dimuat: jangan kunci layar
 	upgrade_open = true
 	if hud_node != null and hud_node.has_method("_release_all"):
@@ -250,7 +247,6 @@ func open_menu(mode: String) -> void:
 	if upgrade_panel.has_signal("ninja_changed"):
 		upgrade_panel.ninja_changed.connect(refresh_char_mods)
 	panel_layer.add_child(upgrade_panel)
-	dbg += " | panel dibuat"
 
 
 func close_upgrade() -> void:

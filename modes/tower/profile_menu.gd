@@ -53,7 +53,7 @@ func _ready() -> void:
 	bg.size = PANEL.size
 	add_child(bg)
 	var frame := ReferenceRect.new()
-	frammb.position = PANEL.position
+	frame.position = PANEL.position
 	frame.size = PANEL.size
 	frame.border_color = Color(1, 1, 1, 0.35)
 	frame.border_width = 4.0
@@ -70,7 +70,7 @@ func _ready() -> void:
 	coin_label = _label("", Vector2(380, 66), 22, Color("ffd166"), 620, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := Button.new()
 	close.text = "X"
-	closmb.position = Vector2(1100, 58)
+	close.position = Vector2(1100, 58)
 	close.size = Vector2(64, 44)
 	close.add_theme_font_size_override("font_size", 26)
 	close.pressed.connect(_close)
@@ -98,7 +98,7 @@ func _ready() -> void:
 	# bawah: daftar ninja
 	var line := ColorRect.new()
 	line.color = Color(1, 1, 1, 0.25)
-	linmb.position = Vector2(120, 306)
+	line.position = Vector2(120, 306)
 	line.size = Vector2(1040, 3)
 	add_child(line)
 	_label("NINJA KAMU", Vector2(124, 310), 22, Color(1, 1, 1, 0.9), 400, HORIZONTAL_ALIGNMENT_LEFT)
