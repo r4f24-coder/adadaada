@@ -656,28 +656,38 @@ func show_kage_popup(amount: int) -> void:
 
 ## Potion dipakai otomatis: HP < 40% atau chakra < 20% (jeda 2 detik per jenis).
 func _auto_potions(delta: float) -> void:
-	for k in potion_cd:
-		potion_cd[k] = maxf(0.0, float(potion_cd[k]) - delta)
-	if game_over or player == null or not is_instance_valid(player) or player.is_dead():
+	if game_over:
 		return
-	if float(potion_cd["hp"]) <= 0.0 and player.hp / maxf(player.max_hp, 1.0) < POTION_HP_BELOW and Game.use_potion("hp"):
-		player.hp = minf(player.max_hp, player.hp + player.max_hp * POTION_HP_FRAC)
-		potion_cd["hp"] = 2.0
-		_potion_text("+HP", Color("ff6b7a"))
-	if float(potion_cd["chakra"]) <= 0.0 and player.energy / maxf(player.max_energy, 1.0) < POTION_CH_BELOW and Game.use_potion("chakra"):
-		player.energy = minf(player.max_energy, player.energy + player.max_energy * POTION_CH_FRAC)
-		potion_cd["chakra"] = 2.0
-		_potion_text("+CHAKRA", Color("6ec6ff"))
+	# satu stok potion untuk semua: pahlawan dan ninja penjaga memakainya otomatis saat HP/chakra rendah
+	var who: Array = [player]
+	for g in guard_nodes:
+		who.append(g)
+	for f in who:
+		if f == null or not is_instance_valid(f) or f.is_dead():
+			continue
+		var cd_hp: float = maxf(0.0, float(f.get_meta("pcd_hp", 0.0)) - delta)
+		var cd_ch: float = maxf(0.0, float(f.get_meta("pcd_ch", 0.0)) - delta)
+		if cd_hp <= 0.0 and f.hp / maxf(f.max_hp, 1.0) < POTION_HP_BELOW and Game.use_potion("hp"):
+			f.hp = minf(f.max_hp, f.hp + f.max_hp * POTION_HP_FRAC)
+			cd_hp = 2.0
+			_potion_text("+HP", Color("ff6b7a"), f)
+		if cd_ch <= 0.0 and f.energy / maxf(f.max_energy, 1.0) < POTION_CH_BELOW and Game.use_potion("chakra"):
+			f.energy = minf(f.max_energy, f.energy + f.max_energy * POTION_CH_FRAC)
+			cd_ch = 2.0
+			_potion_text("+CHAKRA", Color("6ec6ff"), f)
+		f.set_meta("pcd_hp", cd_hp)
+		f.set_meta("pcd_ch", cd_ch)
 
 
-func _potion_text(msg: String, col: Color) -> void:
+func _potion_text(msg: String, col: Color, f = null) -> void:
+	var at = f if f != null else player
 	var lab := Label.new()
 	lab.text = msg
 	lab.add_theme_font_size_override("font_size", 24)
 	lab.add_theme_color_override("font_color", col)
 	lab.add_theme_constant_override("outline_size", 6)
 	lab.add_theme_color_override("font_outline_color", Color.BLACK)
-	lab.position = player.position + Vector2(-40.0 + (30.0 if msg == "+CHAKRA" else 0.0), -190.0)
+	lab.position = at.position + Vector2(-40.0 + (30.0 if msg == "+CHAKRA" else 0.0), -190.0)
 	lab.z_index = 30
 	add_child(lab)
 	var tw := lab.create_tween()

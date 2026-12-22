@@ -107,3 +107,6 @@ Tidak ada pilihan karakter di layar nickname. Karakter yang dikendalikan adalah 
 
 ## Gacha: gambar, ikon koin, tukar fragmen
 Banner kini 800x404 per frame (sheet 4800x2020). Dompet dan harga memakai ikon koin. Tombol **TUKAR FRAGMEN** di layar gacha menukar fragmen satu ninja menjadi fragmen ninja lain (3 : 1, `Game.EXCHANGE_RATE`, `Game.exchange_frags`).
+
+## Potion untuk penjaga
+Satu stok potion dipakai bersama: pahlawan dan ninja penjaga memakai potion otomatis (HP di bawah 40%, chakra di bawah 20%, jeda 2 detik per karakter).
