@@ -245,6 +245,7 @@ func _set_card_skin(k: int, id: String) -> void:
 		if Game.star_of(id) >= Game.STAR_MAX:
 			var au = AuraFx.new()
 			au.skin = s
+			au.z_index = 0   # di menu: urutan anak (aura sebelum sprite), bukan z negatif yang tenggelam di bawah panel
 			card_holder[k].add_child(au)
 		card_holder[k].add_child(s)
 		card_skin[k] = s

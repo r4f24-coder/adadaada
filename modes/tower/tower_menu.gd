@@ -221,6 +221,7 @@ func _set_slot_skin(i: int, id: String) -> void:
 		if Game.star_of(id) >= Game.STAR_MAX:
 			var au = AuraFx.new()
 			au.skin = s
+			au.z_index = 0   # di menu: urutan anak (aura sebelum sprite), bukan z negatif yang tenggelam di bawah panel
 			slot_holder[i].add_child(au)
 		slot_holder[i].add_child(s)
 		slot_skin[i] = s
