@@ -25,7 +25,7 @@ const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
 const XP_MONSTER := 5            # XP dasar monster; monster level N memberi XP_MONSTER + 0,6 x (N-1)
-const BOSS_HP_BASE := 1200.0     # HP bos (dikali 1 + 6% per level pemain)
+const BOSS_HP_BASE := 1050.0     # HP bos (dikali 1 + 5% per level pemain)
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
 const BossAuraScript = preload("res://modes/tower/boss_aura.gd")
 const XP_BOSS := 50
@@ -33,7 +33,7 @@ const BOSS_JSON := "res://characters/_deidara/deidara.json"
 const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
-const MONSTER_ATK_PER_LEVEL := 0.08   # ATK monster kecil naik 8% tiap level pemain
+const MONSTER_ATK_PER_LEVEL := 0.065   # ATK monster kecil naik 8% tiap level pemain
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
 const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
 
@@ -432,7 +432,7 @@ func _spawn_guard(i: int, ci: int) -> void:
 
 ## ATK monster mengikuti level monster itu sendiri (acak 1 .. level pemain).
 func _monster_dmg(mlv: int = 1) -> float:
-	return 0.7 * (1.0 + MONSTER_ATK_PER_LEVEL * float(mlv))
+	return 0.6 * (1.0 + MONSTER_ATK_PER_LEVEL * float(mlv))
 
 
 func _spawn_monster(pos: Vector2):
@@ -442,7 +442,7 @@ func _spawn_monster(pos: Vector2):
 	var mlv: int = randi_range(1, maxi(1, Game.level()))   # level acak: 1 sampai level akun
 	f.set_meta("mlv", mlv)
 	f.level_tag = mlv
-	f.max_hp = 45.0 * (1.0 + 0.05 * float(mlv - 1))
+	f.max_hp = 40.0 * (1.0 + 0.045 * float(mlv - 1))
 	f.hp = f.max_hp
 	f.speed = randf_range(110.0, 160.0)
 	f.dmg_mult = _monster_dmg(mlv)
@@ -455,9 +455,9 @@ func _spawn_boss() -> void:
 	var side := 1230.0 if randf() < 0.5 else 50.0
 	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent)
 	Game.apply_entry(b, e)
-	b.max_hp = BOSS_HP_BASE * (1.0 + 0.06 * float(Game.level()))
+	b.max_hp = BOSS_HP_BASE * (1.0 + 0.05 * float(Game.level()))
 	b.hp = b.max_hp
-	b.dmg_mult = 0.8
+	b.dmg_mult = 0.68
 	b.ai_mult = 1.2
 	b.set_meta("boss", true)
 	var aura = BossAuraScript.new()

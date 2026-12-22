@@ -558,7 +558,7 @@ func _update_state(delta: float) -> void:
 			if pending_swap:
 				if state_t >= 1.1:
 					_revive_next()
-			elif not is_player:
+			elif not is_player and guard_tower == null:   # penjaga tetap terlihat tergeletak sampai bangkit lagi
 				modulate.a = clampf(1.0 - (state_t - 1.0) / 0.5, 0.0, 1.0)
 				if state_t >= 1.5:
 					queue_free()

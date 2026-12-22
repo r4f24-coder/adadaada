@@ -4,7 +4,7 @@ extends Node2D
 
 const RX := 230.0       # setengah lebar area (x)
 const RY := 80.0        # setengah kedalaman area (lantai)
-const DPS := 14.0       # kuras HP per detik
+const DPS := 12.0       # kuras HP per detik
 
 var boss = null
 var t := 0.0
