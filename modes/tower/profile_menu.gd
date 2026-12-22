@@ -9,6 +9,7 @@ signal ninja_changed
 
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
+const AuraFx = preload("res://scripts/aura_fx.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
 const VISIBLE := 3
@@ -226,6 +227,8 @@ func _input(e: InputEvent) -> void:
 
 
 func _set_card_skin(k: int, id: String) -> void:
+	for ch in card_holder[k].get_children():
+		ch.queue_free()
 	var old = card_skin[k]
 	if old != null and is_instance_valid(old):
 		old.queue_free()
@@ -239,6 +242,10 @@ func _set_card_skin(k: int, id: String) -> void:
 		return
 	var s = SkinScript.new()
 	if s.setup(str(c.json)):
+		if Game.star_of(id) >= Game.STAR_MAX:
+			var au = AuraFx.new()
+			au.skin = s
+			card_holder[k].add_child(au)
 		card_holder[k].add_child(s)
 		card_skin[k] = s
 	else:
@@ -266,6 +273,7 @@ func _star() -> void:
 		note.text = "Fragmen belum cukup (didapat dari gacha)"
 	else:
 		note.text = ""
+		card_shown = ["?", "?", "?"]   # bangun ulang idle agar aura bintang maksimal langsung tampil
 	_refresh()
 
 

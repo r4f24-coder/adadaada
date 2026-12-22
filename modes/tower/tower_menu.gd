@@ -7,6 +7,7 @@ signal guards_changed
 
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
+const AuraFx = preload("res://scripts/aura_fx.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
 const ROWS := [
@@ -202,6 +203,8 @@ func _char_name(id: String) -> String:
 
 
 func _set_slot_skin(i: int, id: String) -> void:
+	for ch in slot_holder[i].get_children():
+		ch.queue_free()
 	var old = slot_skin[i]
 	if old != null and is_instance_valid(old):
 		old.queue_free()
@@ -215,6 +218,10 @@ func _set_slot_skin(i: int, id: String) -> void:
 		return
 	var s = SkinScript.new()
 	if s.setup(str(c.json)):
+		if Game.star_of(id) >= Game.STAR_MAX:
+			var au = AuraFx.new()
+			au.skin = s
+			slot_holder[i].add_child(au)
 		slot_holder[i].add_child(s)
 		slot_skin[i] = s
 	else:

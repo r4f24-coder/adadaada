@@ -78,7 +78,7 @@ Menekan lagi berputar ke penjaga lain. Mengubah susunan penjaga lewat menu menge
 ## Upgrade karakter, bintang, aura
 Tab HERO: tiap karakter punya upgrade sendiri (HP +8%, ATK +6%, chakra +10% per level, maks 10, biaya ShadowCoin dasar x (level+1)).
 Upgrade ikut karakternya (dipakai saat jadi penjaga maupun dimainkan). Bintang 0-5 naik dengan fragmen (`Game.add_fragments(id, n)` dipanggil gacha nanti; biaya `Game.STAR_COST`).
-Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `Fighter._draw_aura`). Mode LATIHAN punya baris AURA untuk melihat pratinjaunya. Data tersimpan di profil (`cup`, `stars`, `frags`) dan ikut kode save.
+Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `scripts/aura_fx.gd`, dipasang di petarung, menu tower, dan menu profil). Mode LATIHAN punya baris AURA untuk melihat pratinjaunya. Data tersimpan di profil (`cup`, `stars`, `frags`) dan ikut kode save.
 
 ## Menu
 - Ketuk tower: UPGRADE tower + PENJAGA (`open_menu("tower")`).
