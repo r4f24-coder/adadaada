@@ -9,7 +9,7 @@ static var _tried := false
 
 var skin = null          # skin_sprite.gd (tinggi tampilan dibaca langsung); bila null pakai `height`
 var height := 120.0
-var k := 2.1             # ukuran aura terhadap tinggi sprite
+var k := 1.4             # ukuran aura terhadap tinggi sprite (ukuran awal)
 
 
 func _init() -> void:
