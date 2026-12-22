@@ -50,6 +50,8 @@ var ex_note: Label
 var note: Label
 var result_layer: Control = null
 var anim_node = null
+var res_skins: Array = []        # [{"skin", "holder", "fit"}] kartu hasil yang menampilkan idle
+const SkinScript = preload("res://scripts/skin_sprite.gd")
 const GachaAnim = preload("res://modes/tower/gacha_anim.gd")
 
 
@@ -153,12 +155,8 @@ func _ready() -> void:
 	ex.pressed.connect(_open_exchange)
 	add_child(ex)
 	note = _label("", Vector2(250, 668), 17, Color("ff9f9f"), 400, HORIZONTAL_ALIGNMENT_LEFT)
-	buy1 = _pull_button("TARIK x1", Vector2(660, 584), 1)
-	buy10 = _pull_button("TARIK x10", Vector2(955, 584), 10)
-	cost_icon1 = _icon("shadow", Vector2(700, 646), 28)
-	cost_icon10 = _icon("shadow", Vector2(995, 646), 28)
-	cur_cost1 = _cost_label(Vector2(735, 646))
-	cur_cost10 = _cost_label(Vector2(1030, 646))
+	buy1 = _pull_button("TARIK x1", Vector2(660, 572), 1)
+	buy10 = _pull_button("TARIK x10", Vector2(955, 572), 10)
 	_select(0)
 
 
@@ -215,12 +213,39 @@ func _art_rect(atl: AtlasTexture) -> TextureRect:
 
 func _pull_button(text: String, pos: Vector2, n: int) -> Button:
 	var b := Button.new()
-	b.text = text
 	b.position = pos
-	b.size = Vector2(280, 58)
-	b.add_theme_font_size_override("font_size", 24)
+	b.size = Vector2(280, 88)
 	b.pressed.connect(_pull.bind(n))
 	add_child(b)
+	# judul, ikon koin, dan harga berada di dalam tombol
+	var title := Label.new()
+	title.text = text
+	title.position = Vector2(0, 8)
+	title.size = Vector2(280, 36)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(title)
+	var ic := TextureRect.new()
+	ic.position = Vector2(78, 48)
+	ic.size = Vector2(30, 30)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(ic)
+	var cl := Label.new()
+	cl.position = Vector2(114, 48)
+	cl.size = Vector2(150, 32)
+	cl.add_theme_font_size_override("font_size", 20)
+	cl.add_theme_color_override("font_color", Color("ffe27a"))
+	cl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(cl)
+	if n == 1:
+		cost_icon1 = ic
+		cur_cost1 = cl
+	else:
+		cost_icon10 = ic
+		cur_cost10 = cl
 	return b
 
 
@@ -248,7 +273,9 @@ func _select(i: int) -> void:
 	var rl: Array = []
 	for rid in b["rates"]:
 		var rci: int = Game.char_index_by_id(str(rid))
-		rl.append("%s %s%%" % [str(Game.chars()[rci].name).to_upper() if rci >= 0 else str(rid).to_upper(), "%g" % snappedf(float(b["rates"][rid]) * 100.0, 0.1)])
+		var rname: String = str(Game.chars()[rci].name).to_upper() if rci >= 0 else str(rid).to_upper()
+		var rpct: float = snappedf(float(b["rates"][rid]) * 100.0, 0.1)
+		rl.append(rname + " " + ("%g" % rpct) + "%")
 	var fr: String = "%d fragmen" % int(b["frag_min"]) if int(b["frag_min"]) == int(b["frag_max"]) else "%d-%d fragmen" % [int(b["frag_min"]), int(b["frag_max"])]
 	desc_l.text = "Karakter: %s\n\nPeluang tiap tarikan:\n%s\nJaminan karakter dalam %d tarikan.\nTanpa karakter, pasti dapat %s.\nKarakter ganda otomatis jadi %d fragmen." % [", ".join(PackedStringArray(names)), "   ".join(PackedStringArray(rl)), int(b["pity"]), fr, int(b["dupe"])]
 	_refresh()
@@ -322,6 +349,7 @@ func _thumb_tex(id: String) -> Texture2D:
 
 
 func _show_result(res: Array) -> void:
+	res_skins.clear()
 	result_layer = Control.new()
 	result_layer.size = Vector2(1280, 720)
 	result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -388,18 +416,28 @@ func _result_card(r: Dictionary, cw: float, ch: float) -> Control:
 	fr.border_width = 4.0 if hit else 2.0
 	fr.editor_only = false
 	root.add_child(fr)
-	var tex: Texture2D = _thumb_tex(id) if hit else _frag_tex(id)
-	var pic := TextureRect.new()
-	pic.texture = tex
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	if hit:
-		pic.position = Vector2(8, 14)
-		pic.size = Vector2(cw - 16.0, 104)
-	else:
+	root.clip_contents = true
+	var skin_ok := false
+	if hit and ci >= 0 and str(Game.chars()[ci].json) != "":
+		var sk = SkinScript.new()
+		if sk.setup(str(Game.chars()[ci].json)):
+			var holder := Node2D.new()
+			holder.position = Vector2(cw * 0.5, 124.0)
+			holder.scale = Vector2(0.8, 0.8)
+			root.add_child(holder)
+			holder.add_child(sk)
+			res_skins.append({"skin": sk, "holder": holder, "fit": false})
+			skin_ok = true
+		else:
+			sk.free()
+	if not skin_ok:
+		var pic := TextureRect.new()
+		pic.texture = _thumb_tex(id) if hit else _frag_tex(id)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		pic.position = Vector2(40, 10)
 		pic.size = Vector2(120, 120)
-	root.add_child(pic)
+		root.add_child(pic)
 	var l1 := Label.new()
 	l1.text = nm
 	l1.position = Vector2(0, 130)
@@ -556,6 +594,7 @@ func _ex_name(id: String) -> String:
 
 
 func _close_result() -> void:
+	res_skins.clear()
 	if result_layer != null:
 		result_layer.queue_free()
 		result_layer = null
@@ -569,6 +608,15 @@ func _frame_rect(ms: int) -> Rect2:
 
 func _process(delta: float) -> void:
 	t += delta
+	for it in res_skins:
+		var sk = it["skin"]
+		if sk == null or not is_instance_valid(sk):
+			continue
+		sk.pose("idle", t, -1.0, 1, false)
+		if not bool(it["fit"]) and float(sk.display_height) > 1.0:
+			var k: float = clampf(120.0 / float(sk.display_height), 0.2, 2.5)
+			it["holder"].scale = Vector2(k, k)
+			it["fit"] = true
 	var ms: int = int(t * 1000.0)
 	var reg: Rect2 = _frame_rect(ms)
 	atl_a.region = reg
