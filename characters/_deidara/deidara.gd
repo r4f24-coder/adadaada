@@ -1,4 +1,5 @@
 extends "res://scripts/moveset.gd"
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Jurus Deidara (semua kode jurusnya ada di folder ini; angka di stats pada deidara.json).
 ##  S1 : tiga burung tanah liat mengejar musuh dan meledak
 ##  S2 : ranjau ledak beruntun di depan (meledak satu per satu)
@@ -149,7 +150,7 @@ func ult_update(t: float, _delta: float) -> bool:
 		_stage = 2
 		fx_play_tex(_spot + Vector2(0, -200), fx_seq("Deidara_Ultimate02_", 60, 78), {"fps": 18.0, "scale": 1.8})
 		var radius := float(f.stat("ultimate_radius", 520.0))
-		for e in f.get_tree().get_nodes_in_group("fighters"):
+		for e in ArenaUtil.fighters(f):
 			if e.team == f.team or e.is_dead():
 				continue
 			var dx: float = e.position.x - _spot.x

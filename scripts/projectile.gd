@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Bola energi yang ditembakkan lewat skill 1.
 
 var dir := 1
@@ -16,7 +17,7 @@ func _process(delta: float) -> void:
 	if life <= 0.0 or position.x < -50.0 or position.x > 1330.0:
 		queue_free()
 		return
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		if absf(f.position.x - position.x) < 35.0 and absf((f.position.y - 45.0) - position.y) < 55.0:

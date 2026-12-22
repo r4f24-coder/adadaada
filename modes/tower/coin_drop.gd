@@ -6,6 +6,7 @@ const Game = preload("res://scripts/game.gd")
 
 var kind := "shadow"        # shadow / jounin / kage
 var amount := 1
+var arena := 0
 var picker = null           # petarung pemain
 var ground_y := 650.0
 var vel := Vector2.ZERO
@@ -19,6 +20,7 @@ var _done := false
 
 func _ready() -> void:
 	add_to_group("coins")
+	add_to_group("coins_%d" % arena)
 	var path: String = IMG_DIR + kind + "coin.png"
 	if ResourceLoader.exists(path):
 		_tex = load(path)
@@ -37,7 +39,7 @@ func _process(delta: float) -> void:
 		if position.y >= ground_y:
 			position.y = ground_y
 			air = false
-	elif picker != null and is_instance_valid(picker) and not picker.is_dead():
+	elif picker != null and is_instance_valid(picker) and not picker.is_dead() and int(picker.arena) == arena:
 		var to: Vector2 = picker.position - position
 		var mag := 300.0 if kind != "shadow" else 170.0
 		if absf(to.x) < 44.0 and absf(picker.ground_y - ground_y) < 55.0:
@@ -62,8 +64,8 @@ func _collect() -> void:
 	lab.add_theme_color_override("font_color", Color("ffe27a"))
 	lab.add_theme_constant_override("outline_size", 6)
 	lab.add_theme_color_override("font_outline_color", Color.BLACK)
-	if kind == "kage" and get_parent().has_method("show_kage_popup"):
-		get_parent().show_kage_popup(amount)
+	if kind == "kage" and get_tree().current_scene != null and get_tree().current_scene.has_method("show_kage_popup"):
+		get_tree().current_scene.show_kage_popup(amount)
 	lab.position = position + Vector2(-40, -90)
 	lab.z_index = 30
 	get_parent().add_child(lab)

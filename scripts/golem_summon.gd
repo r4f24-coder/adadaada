@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Golem kayu panggilan: berdiri diam (idle), mengejar musuh terdekat, lalu menghantam musuh ke tanah.
 ## Gambar diisi pemanggil (dari atlas karakter). Titik pijak = position (dasar kaki).
 
@@ -28,7 +29,7 @@ var aoe_radius := 260.0   # AOE: semua musuh sekitar sasaran ikut terhantam
 func _nearest():
 	var best = null
 	var best_d := 1.0e9
-	for e in get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(self):
 		if e.team == team or e.is_dead():
 			continue
 		var d: float = absf(e.position.x - position.x)
@@ -60,7 +61,7 @@ func _process(delta: float) -> void:
 			hit_done = true
 			if target != null and is_instance_valid(target) and not target.is_dead():
 				if absf(target.position.x - position.x) <= reach + 120.0:
-					for e in get_tree().get_nodes_in_group("fighters"):
+					for e in ArenaUtil.fighters(self):
 						if e.team == team or e.is_dead():
 							continue
 						if e == target or (absf(e.position.x - target.position.x) <= aoe_radius and absf(e.ground_y - target.ground_y) <= 140.0):

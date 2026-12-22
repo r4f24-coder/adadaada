@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Mode Lindungi Tower: satu tower ber-HP di tengah, musuh datang bergelombang
 ## menuju tower. Pemain bergerak bebas kiri/kanan/atas/bawah (analog) di lantai arena.
 
@@ -13,6 +14,11 @@ const POTION_HP_FRAC := 0.4        # satu potion HP memulihkan 40% HP maks
 const POTION_CH_FRAC := 0.5        # satu potion chakra memulihkan 50% chakra maks
 const POTION_HP_BELOW := 0.4       # dipakai otomatis saat HP di bawah 40%
 const POTION_CH_BELOW := 0.2       # dipakai otomatis saat chakra di bawah 20%
+const ArenaScript = preload("res://modes/tower/arena_root.gd")
+const MAP2_PATH := "res://modes/tower/images/map2.jpg"
+const TOWER2_PATH := "res://modes/tower/images/tower2.png"
+const MAP2_MIN_LEVEL := 25         # peta 2 terbuka di level akun ini
+const SLIDE_SPEED := 3.2           # kecepatan geser antar peta (peta per detik)
 const MAP_BOSS_PATH := "res://modes/tower/images/map_boss.jpg"
 const LANE_MIN := 590.0
 const LANE_MAX := 700.0
@@ -39,7 +45,18 @@ const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
 
 var player = null
 var kills := 0            # jumlah musuh dikalahkan di sesi ini
-var spawn_t := 1.0
+var spawn_ts := [1.0, 2.5]         # jeda munculnya monster per medan
+var arena_roots: Array = []        # [Node2D, Node2D]: medan peta 1 dan peta 2
+var towers_arr: Array = [null, null]
+var tower2 = null
+var view := 0                      # medan yang sedang dilihat (= tempat pahlawan berada)
+var view_pos := 0.0                # posisi geser layar (animasi)
+var map2_open := false
+var tw_respawn := [0.0, 0.0]
+var bosses: Array = [null, null]
+var boss_names: Array = ["", ""]
+var boss_timers: Array = [60.0, 90.0]
+var tap_starts := {}               # indeks sentuhan -> posisi awal (untuk geser peta / ketuk tower)
 var save_t := 0.0
 var paused_menu := false
 var upgrade_open := false
@@ -59,12 +76,9 @@ var respawn_t := 0.0
 var hero_id := ""                  # karakter utama sesi ini
 var slot_char := ["", "", ""]      # id karakter yang sekarang menjaga slot (bila hasil ganti POV)
 var pov_cd := 0.0
-var tower_respawn_t := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
-var boss_blend := 0.0          # 0 = peta biasa, 1 = peta bos
 var boss = null
 var boss_name := ""
-var boss_timer := 0.0
 var banner_msg := ""
 var monster_entries: Array = []
 var _base_hp := 100.0
@@ -77,10 +91,30 @@ func _ready() -> void:
 		map_tex = load(MAP_PATH)
 	if ResourceLoader.exists(MAP_BOSS_PATH):
 		map_boss_tex = load(MAP_BOSS_PATH)
+	for a in 2:
+		var ar = ArenaScript.new()
+		ar.arena_id = a
+		ar.map_tex = map_tex if a == 0 else (load(MAP2_PATH) as Texture2D if ResourceLoader.exists(MAP2_PATH) else map_tex)
+		ar.boss_tex = map_boss_tex
+		ar.position.x = float(a) * 1280.0
+		add_child(ar)
+		arena_roots.append(ar)
 	tower = TowerScript.new()
-	tower.destroyed.connect(_on_tower_destroyed)
-	add_child(tower)
+	tower.destroyed.connect(_on_tower_destroyed.bind(0))
+	arena_roots[0].add_child(tower)
 	tower.apply_upgrades(true)
+	towers_arr[0] = tower
+	tower2 = TowerScript.new()
+	tower2.arena = 1
+	tower2.tex_path = TOWER2_PATH
+	tower2.sprite_scale = 0.49
+	tower2.half_width = 150.0
+	tower2.destroyed.connect(_on_tower_destroyed.bind(1))
+	arena_roots[1].add_child(tower2)
+	tower2.apply_upgrades(true)
+	towers_arr[1] = tower2
+	map2_open = Game.level() >= MAP2_MIN_LEVEL
+	tower2.visible = map2_open
 	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
 	player.no_regen = true
 	# survival: satu karakter pilihan (tanpa ganti karakter), tanpa GIF cut-in
@@ -107,15 +141,16 @@ func _ready() -> void:
 	for i in range(1, MONSTER_COUNT + 1):
 		var dir := "%s/monster_%d" % [MONSTER_DIR, i]
 		monster_entries.append(Game.load_entry("monster_%d" % i, "%s/monster_%d.json" % [dir, i]))
-	_reset_boss_timer()
+	_reset_boss_timer(0)
+	_reset_boss_timer(1)
 	sync_guards()
 	banner_msg = "SELAMAT DATANG, %s" % Game.nick.to_upper()
 	banner_t = 2.5
 
 
 ## Bos muncul di waktu acak, paling lama 2,5 menit setelah bos sebelumnya.
-func _reset_boss_timer() -> void:
-	boss_timer = randf_range(30.0, 150.0)   # bos muncul tiap 30-150 detik (tidak ada lagi jeda sampai 10 menit)
+func _reset_boss_timer(a: int) -> void:
+	boss_timers[a] = randf_range(30.0, 150.0)   # bos muncul tiap 30-150 detik (tidak ada lagi jeda sampai 10 menit)
 
 
 func _process(delta: float) -> void:
@@ -124,27 +159,42 @@ func _process(delta: float) -> void:
 	pov_cd = maxf(0.0, pov_cd - delta)
 	if Input.is_action_just_pressed("swap"):
 		cycle_control()
-	if tower_respawn_t > 0.0 and tower != null:
-		tower_respawn_t -= delta
-		if tower_respawn_t <= 0.0:
-			tower.rebuild()
-			banner_msg = "TOWER DIBANGUN ULANG"
-			banner_t = 2.5
+	_update_slide(delta)
+	# tower kedua memakai upgrade tower yang sama
+	if tower2 != null and not is_equal_approx(tower2.max_hp, tower.max_hp):
+		tower2.hp = minf(tower.max_hp, tower2.hp + (tower.max_hp - tower2.max_hp))
+		tower2.max_hp = tower.max_hp
+	for a in 2:
+		var tw = towers_arr[a]
+		if tw != null and float(tw_respawn[a]) > 0.0:
+			tw_respawn[a] = float(tw_respawn[a]) - delta
+			if float(tw_respawn[a]) <= 0.0:
+				tw.rebuild()
+				banner_msg = "TOWER %s DIBANGUN ULANG" % ("PETA 2" if a == 1 else "")
+				banner_t = 2.5
 	if respawn_t > 0.0 and not game_over:
 		respawn_t -= delta
 		if respawn_t <= 0.0 and player != null and is_instance_valid(player):
-			player.position = Vector2(tower.position.x - 150.0, 650.0)
+			var rt = towers_arr[player.arena]
+			player.position = Vector2(rt.position.x - 150.0, 650.0)
 			player.ground_y = 650.0
 			player.revive()
-	var boss_alive: bool = boss != null and is_instance_valid(boss) and not boss.is_dead()
-	var target_blend: float = 1.0 if boss_alive else 0.0
-	if boss_blend != target_blend:
-		boss_blend = move_toward(boss_blend, target_blend, delta * 0.8)
-		queue_redraw()   # peta hanya digambar ulang bila diminta
-	if tower != null and not tower.is_dead():
-		tower.burning = boss_alive and not game_over
-		if tower.burning:
-			tower.take_damage(tower.max_hp * BOSS_BURN * delta)
+	# bos, api tower, dan peta bos per medan
+	for a in 2:
+		var bs = bosses[a]
+		if bs != null and not is_instance_valid(bs):
+			bosses[a] = null
+			bs = null
+		var alive: bool = bs != null and not bs.is_dead()
+		var ar = arena_roots[a]
+		ar.set_blend(move_toward(ar.blend, 1.0 if alive else 0.0, delta * 0.8))
+		var tw = towers_arr[a]
+		if tw != null and not tw.is_dead() and (a == 0 or map2_open):
+			tw.burning = alive and not game_over
+			if tw.burning:
+				tw.take_damage(tw.max_hp * BOSS_BURN * delta)
+	boss = bosses[view]
+	boss_name = str(boss_names[view])
 	if game_over:
 		return
 	# simpan otomatis tiap 10 detik
@@ -162,37 +212,103 @@ func _process(delta: float) -> void:
 				g.queue_free()
 				guard_nodes[i] = null
 				sync_guards()
-	# musuh muncul terus-menerus (tanpa wave), jumlah di lapangan dibatasi
-	spawn_t -= delta
-	if spawn_t <= 0.0:
-		spawn_t = randf_range(1.5, 3.5)
-		if _alive_monsters() < MAX_MONSTERS:
-			var x := 1230.0 if randf() < 0.5 else 50.0
-			_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)))
-	if boss != null and not is_instance_valid(boss):
-		boss = null
-	if boss == null and Game.level() >= BOSS_MIN_LEVEL:
-		boss_timer -= delta
-		if boss_timer <= 0.0:
-			_spawn_boss()
+	# musuh muncul terus-menerus di tiap medan yang aktif (tanpa wave), jumlah di lapangan dibatasi
+	for a in 2:
+		if a == 1 and not map2_open:
+			continue
+		spawn_ts[a] = float(spawn_ts[a]) - delta
+		if float(spawn_ts[a]) <= 0.0:
+			spawn_ts[a] = randf_range(1.5, 3.5)
+			if _alive_monsters(a) < MAX_MONSTERS:
+				var x := 1230.0 if randf() < 0.5 else 50.0
+				_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)), a)
+		if bosses[a] == null and Game.level() >= BOSS_MIN_LEVEL:
+			boss_timers[a] = float(boss_timers[a]) - delta
+			if float(boss_timers[a]) <= 0.0:
+				_spawn_boss(a)
+
+
+## Geser layar antar peta: posisi medan = (nomor medan - posisi geser) x 1280.
+func _update_slide(delta: float) -> void:
+	view_pos = move_toward(view_pos, float(view), delta * SLIDE_SPEED)
+	for a in arena_roots.size():
+		arena_roots[a].position.x = (float(a) - view_pos) * 1280.0
+
+
+func sliding() -> bool:
+	return not is_equal_approx(view_pos, float(view))
+
+
+## Pindah pahlawan ke peta lain (geser layar). Peta 2 terkunci sampai level tertentu.
+func slide_to(a: int) -> void:
+	if a == view or a < 0 or a > 1 or game_over or upgrade_open or paused_menu or sliding():
+		return
+	if player == null or not is_instance_valid(player) or player.is_dead() or respawn_t > 0.0:
+		return
+	if a == 1 and not map2_open:
+		banner_msg = "PETA 2 TERBUKA DI LEVEL %d" % MAP2_MIN_LEVEL
+		banner_t = 2.0
+		return
+	_swap_back()
+	player.set_arena(a)
+	player.reparent(arena_roots[a], false)
+	player.position.x = 70.0 if a == 1 else 1210.0
+	player.forced_target = null
+	view = a
+	banner_msg = "PETA %d" % (a + 1)
+	banner_t = 1.5
+
+
+func _unlock_map2() -> void:
+	map2_open = true
+	tower2.visible = true
+	banner_msg = "PETA 2 TERBUKA! GESER LAYAR KE KANAN"
+	banner_t = 3.5
 
 
 func _input(e: InputEvent) -> void:
-	if not game_over and not paused_menu and not upgrade_open and tower != null and not tower.is_dead():
-		var tap := false
-		if e is InputEventScreenTouch and e.pressed:
-			tap = true
-		elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
-			tap = true
-		if tap and Rect2(tower.position.x - 120.0, tower.position.y - 340.0, 240.0, 400.0).has_point(e.position):
+	if game_over or paused_menu or upgrade_open or tower == null:
+		if game_over and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed)):
+			get_tree().reload_current_scene()
+		return
+	# ketuk tower = menu; geser horizontal di area kosong = pindah peta
+	var idx := -1
+	var down := false
+	var up := false
+	var pos := Vector2.ZERO
+	if e is InputEventScreenTouch:
+		idx = e.index
+		down = e.pressed
+		up = not e.pressed
+		pos = e.position
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
+		idx = -1
+		down = e.pressed
+		up = not e.pressed
+		pos = e.position
+	else:
+		return
+	if down:
+		tap_starts[idx] = pos
+		return
+	if not up or not tap_starts.has(idx):
+		return
+	var start: Vector2 = tap_starts[idx]
+	tap_starts.erase(idx)
+	var d: Vector2 = pos - start
+	var tw = towers_arr[view]
+	if d.length() < 40.0 and tw != null and not tw.is_dead() and not sliding():
+		if Rect2(tw.position.x - 120.0, tw.position.y - 340.0, 240.0, 400.0).has_point(start):
 			open_upgrade()
 			return
-	if game_over and ((e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed)):
-		get_tree().reload_current_scene()
+	# geser: mulai dari area kosong (di luar joystick kiri-bawah dan tombol kanan)
+	if absf(d.x) >= 150.0 and absf(d.x) > 2.0 * absf(d.y) and start.x > 300.0 and start.x < 1100.0 and start.y > 140.0 and start.y < 660.0:
+		slide_to(1 if d.x < 0.0 else 0)
 
 
-func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
+func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color, arena: int = 0):
 	var f = FighterScript.new()
+	f.arena = arena
 	f.team = team
 	f.is_player = is_player
 	f.body_color = col
@@ -203,8 +319,8 @@ func _spawn(team: int, pos: Vector2, is_player: bool, col: Color, acc: Color):
 	f.ground_y = clampf(pos.y, LANE_MIN, LANE_MAX)
 	f.position.y = f.ground_y
 	if team == 1:
-		f.objective = tower
-	add_child(f)
+		f.objective = towers_arr[arena]
+	arena_roots[arena].add_child(f)
 	f.died.connect(_on_died)
 	return f
 
@@ -338,6 +454,8 @@ func pov_node(i: int):
 ## Pindah kendali ke penjaga di slot `i`.
 func pov_to(i: int) -> void:
 	var g = pov_node(i)
+	if player != null and is_instance_valid(player) and player.arena != 0:
+		return   # penjaga hanya ada di peta 1
 	if g == null or g.is_dead() or pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	_swap_roles(i)
@@ -356,6 +474,8 @@ func _char_id_of(f) -> String:
 
 ## Ganti sudut pandang: kendali pindah ke penjaga berikutnya, karakter lama jadi penjaga di slot itu.
 func cycle_control() -> void:
+	if player != null and is_instance_valid(player) and player.arena != 0:
+		return
 	if pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	var start: int = 0
@@ -435,8 +555,8 @@ func _monster_dmg(mlv: int = 1) -> float:
 	return 0.6 * (1.0 + MONSTER_ATK_PER_LEVEL * float(mlv))
 
 
-func _spawn_monster(pos: Vector2):
-	var f = _spawn(1, pos, false, Color("a23b3b"), Color("dddddd"))
+func _spawn_monster(pos: Vector2, arena: int = 0):
+	var f = _spawn(1, pos, false, Color("a23b3b"), Color("dddddd"), arena)
 	var c: Dictionary = monster_entries[randi() % monster_entries.size()]
 	Game.apply_entry(f, c)
 	var mlv: int = randi_range(1, maxi(1, Game.level()))   # level acak: 1 sampai level akun
@@ -449,11 +569,11 @@ func _spawn_monster(pos: Vector2):
 	return f
 
 
-func _spawn_boss() -> void:
-	_reset_boss_timer()
+func _spawn_boss(a: int) -> void:
+	_reset_boss_timer(a)
 	var e: Dictionary = Game.load_entry("boss", BOSS_JSON, BOSS_GD)
 	var side := 1230.0 if randf() < 0.5 else 50.0
-	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent)
+	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent, a)
 	Game.apply_entry(b, e)
 	b.max_hp = BOSS_HP_BASE * (1.0 + 0.05 * float(Game.level()))
 	b.hp = b.max_hp
@@ -464,9 +584,9 @@ func _spawn_boss() -> void:
 	aura.boss = b
 	aura.z_index = -1
 	b.add_child(aura)
-	boss = b
-	boss_name = str(e.name)
-	banner_msg = "BOS %s MUNCUL!" % boss_name
+	bosses[a] = b
+	boss_names[a] = str(e.name)
+	banner_msg = "BOS %s MUNCUL%s!" % [str(e.name), " DI PETA 2" if a == 1 else ""]
 	banner_t = 2.5
 
 
@@ -495,6 +615,8 @@ func _apply_level(first: bool) -> void:
 		if lv == BOSS_MIN_LEVEL:
 			banner_msg = "LEVEL %d! BOS MULAI MUNCUL, MONSTER LEBIH KUAT" % lv
 		banner_t = 2.5
+		if lv >= MAP2_MIN_LEVEL and not map2_open:
+			_unlock_map2()
 		Game.save_profile()
 		for i in 3:
 			if lv == int(Game.GUARD_UNLOCK[i]) and i > 0:
@@ -514,9 +636,9 @@ func nick_label() -> String:
 	return Game.nick
 
 
-func _alive_monsters() -> int:
+func _alive_monsters(a: int) -> int:
 	var n := 0
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in get_tree().get_nodes_in_group("fighters_%d" % a):
 		if f.team == 1 and not f.is_dead() and not f.has_meta("boss"):
 			n += 1
 	return n
@@ -535,15 +657,16 @@ func _drop_coins(f, is_boss: bool) -> void:
 		c.kind = kind
 		c.amount = amount
 		c.picker = player
+		c.arena = f.arena
 		c.ground_y = f.ground_y
 		c.position = f.position + Vector2(0, -40)
-		add_child(c)
+		f.get_parent().add_child(c)
 
 
-func _on_tower_destroyed() -> void:
-	if tower_respawn_t <= 0.0:
-		tower_respawn_t = TOWER_REBUILD_TIME
-		banner_msg = "TOWER HANCUR! DIBANGUN ULANG %d DETIK" % int(TOWER_REBUILD_TIME)
+func _on_tower_destroyed(a: int) -> void:
+	if float(tw_respawn[a]) <= 0.0:
+		tw_respawn[a] = TOWER_REBUILD_TIME
+		banner_msg = "TOWER %sHANCUR! DIBANGUN ULANG %d DETIK" % ["PETA 2 " if a == 1 else "", int(TOWER_REBUILD_TIME)]
 		banner_t = 3.0
 
 
@@ -585,19 +708,6 @@ func _notification(what: int) -> void:
 	# simpan otomatis saat aplikasi ditutup / dipindah ke latar belakang (Android)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:
 		Game.save_profile()
-
-
-func _draw() -> void:
-	if map_tex != null:
-		# gambar peta menutupi layar 1280x720 (dipotong sedikit di kiri-kanan)
-		var h := 720.0
-		var w := map_tex.get_size().x * h / map_tex.get_size().y
-		draw_texture_rect(map_tex, Rect2((1280.0 - w) * 0.5, 0, w, h), false)
-	else:
-		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))
-	if map_boss_tex != null and boss_blend > 0.0:
-		# ukuran & posisi sama dengan peta biasa (tinggi 720, lebar 1440, dipotong kiri-kanan)
-		draw_texture_rect_region(map_boss_tex, Rect2(-80, 0, 1440, 720), Rect2(0, 45, 1440, 720), Color(1, 1, 1, boss_blend))
 
 
 ## Popup besar saat mendapat KageCoin.
@@ -689,7 +799,7 @@ func _potion_text(msg: String, col: Color, f = null) -> void:
 	lab.add_theme_color_override("font_outline_color", Color.BLACK)
 	lab.position = at.position + Vector2(-40.0 + (30.0 if msg == "+CHAKRA" else 0.0), -190.0)
 	lab.z_index = 30
-	add_child(lab)
+	at.get_parent().add_child(lab)
 	var tw := lab.create_tween()
 	tw.tween_property(lab, "position:y", lab.position.y - 50.0, 0.9)
 	tw.tween_callback(lab.queue_free)

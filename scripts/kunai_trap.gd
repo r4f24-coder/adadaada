@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Ranjau kunai Hiraishin: dilempar ke tanah dan menancap. Saat musuh mendekat, pemiliknya
 ## berteleportasi ke kunai dan menyerang.
 
@@ -54,7 +55,7 @@ func _check_trigger() -> void:
 	var st: int = owner_f.state
 	if st != owner_f.S.IDLE and st != owner_f.S.WALK and st != owner_f.S.ATTACK:
 		return
-	for e in get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(self):
 		if e.team == team or e.is_dead():
 			continue
 		if absf(e.position.x - position.x) <= trigger_radius and absf(e.position.y - position.y) < 120.0:

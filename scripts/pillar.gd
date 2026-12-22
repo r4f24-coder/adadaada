@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Pilar yang muncul dari tanah (bagian dari dinding). Gambar diisi pemanggil dari atlas.
 ## Mulai tersembunyi selama `delay`, lalu memutar frame sekali. Memberi damage satu kali
 ## pada tiap musuh di dalam lebar pilar saat mencapai frame `hit_frame`.
@@ -36,7 +37,7 @@ func _process(delta: float) -> void:
 
 
 func _do_damage() -> void:
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		if absf(f.position.x - position.x) <= hit_width / 2.0 and absf(f.position.y - position.y) < 90.0:

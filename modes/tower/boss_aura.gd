@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Area damage di sekeliling bos: lantai membara, musuh bos (pemain & penjaga) yang berdiri di dalamnya
 ## terkuras HP-nya terus-menerus (tanpa mental).
 
@@ -21,7 +22,7 @@ func _process(delta: float) -> void:
 	if tick >= 0.25:
 		var dmg: float = DPS * tick * float(boss.dmg_mult) / 0.8
 		tick = 0.0
-		for f in get_tree().get_nodes_in_group("fighters"):
+		for f in ArenaUtil.fighters(self):
 			if f.team == boss.team or f.is_dead():
 				continue
 			if absf(f.position.x - boss.position.x) <= RX and absf(f.ground_y - boss.ground_y) <= RY * 1.4:

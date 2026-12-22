@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Petarung 2D side-view. Dipakai untuk pemain (input) maupun musuh (AI).
 ## File ini hanya mesin umum (gerak, kombo dasar, status, cengkeraman).
 ## Jurus khusus tiap karakter ada di characters/<id>/<id>.gd (lihat characters/README.md).
@@ -67,6 +68,7 @@ var prev_left := 0.0
 var prev_dur := 1.0
 var ai_mult := 1.0  # skala agresivitas CPU (0.5 mudah, 1.8 sulit)
 
+var arena := 0        # medan (peta) tempat petarung berada; mode tower punya 2 medan terpisah
 var skin = null       # node skin_sprite.gd bila memakai sprite atlas
 var skin_msg := ""    # pesan galat/peringatan dari pemuatan skin
 var moveset = null    # jurus karakter (characters/<id>/<id>.gd)
@@ -93,10 +95,19 @@ var objective = null      # target utama CPU (mis. tower); null = kejar petarung
 var grabber = null    # penyerang yang sedang mencengkeram petarung ini
 
 
+## Pindah ke medan lain (hanya mengatur kelompok pencarian; pemindahan node dilakukan pemanggil).
+func set_arena(a: int) -> void:
+	if is_in_group("fighters_%d" % arena):
+		remove_from_group("fighters_%d" % arena)
+	arena = a
+	add_to_group("fighters_%d" % arena)
+
+
 func _ready() -> void:
 	hp = max_hp
 	energy = max_energy
 	add_to_group("fighters")
+	add_to_group("fighters_%d" % arena)
 	if moveset == null:
 		set_moveset(MovesetScript.new())
 	_reset_intent()
@@ -259,11 +270,11 @@ func _gather_player_input() -> void:
 func _gather_auto(delta: float) -> void:
 	forced_target = null
 	var tw = null
-	for t in get_tree().get_nodes_in_group("towers"):
+	for t in ArenaUtil.towers(self):
 		if not t.is_dead():
 			tw = t
 	var foes: Array = []
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team != team and not f.is_dead():
 			foes.append(f)
 	var frac := hp / maxf(max_hp, 1.0)
@@ -314,7 +325,7 @@ func _gather_auto(delta: float) -> void:
 	# 4) aman: ambil koin yang ada di sekitar tower
 	var coin = null
 	var cd := 1.0e9
-	for c in get_tree().get_nodes_in_group("coins"):
+	for c in ArenaUtil.coins(self):
 		if absf(c.position.x - tw.position.x) > TOWER_GUARD_RANGE:
 			continue
 		var d2: float = absf(c.position.x - position.x) + absf(c.ground_y - ground_y)
@@ -367,7 +378,7 @@ func _gather_ai(delta: float) -> void:
 	if guard_tower != null and is_instance_valid(guard_tower):
 		var near_e = null
 		var near_d := 520.0
-		for e in get_tree().get_nodes_in_group("fighters"):
+		for e in ArenaUtil.fighters(self):
 			if e.team != team and not e.is_dead():
 				var de: float = absf(e.position.x - guard_tower.position.x)
 				if de < near_d:
@@ -388,7 +399,7 @@ func _gather_ai(delta: float) -> void:
 		target = null
 		ai_retarget = 0.5
 		var best := 1.0e9
-		for f in get_tree().get_nodes_in_group("fighters"):
+		for f in ArenaUtil.fighters(self):
 			if f.team != team and not f.is_dead():
 				var d: float = absf(f.position.x - position.x) + absf(f.ground_y - ground_y)
 				if objective == null and not is_player:
@@ -603,7 +614,7 @@ func _atk_damage() -> float:
 ## Mengembalikan daftar musuh yang terkena.
 func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
 	var victims: Array = []
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		var dx: float = (f.position.x - position.x) * facing
@@ -612,7 +623,7 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
 			energy = minf(max_energy, energy + 4.0)
 			victims.append(f)
 	if team != 0:
-		for t in get_tree().get_nodes_in_group("towers"):
+		for t in ArenaUtil.towers(self):
 			if t.is_dead():
 				continue
 			var tdx: float = (t.edge_x(position.x) - position.x) * facing
@@ -625,7 +636,7 @@ func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
 ## Semua musuh hidup dalam radius horizontal `radius` dari x `cx` pada lane yang sama (+-140).
 func enemies_around(cx: float, lane_y: float, radius: float) -> Array:
 	var out: Array = []
-	for e in get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(self):
 		if e.team == team or e.is_dead():
 			continue
 		if absf(e.position.x - cx) <= radius and absf(e.ground_y - lane_y) <= 140.0:

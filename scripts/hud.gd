@@ -238,6 +238,27 @@ const MENU_ICONS := [
 ]
 
 
+const MAP_ARROW_L := Vector2(40, 350)
+const MAP_ARROW_R := Vector2(1240, 350)
+
+
+## Tombol pindah peta di tepi layar: ke peta 2 (kanan) saat di peta 1, ke peta 1 (kiri) saat di peta 2.
+func _draw_map_arrows() -> void:
+	if main == null or not main.has_method("slide_to") or main.upgrade_open:
+		return
+	var font := ThemeDB.fallback_font
+	var to_right: bool = int(main.view) == 0
+	var c: Vector2 = MAP_ARROW_R if to_right else MAP_ARROW_L
+	var locked: bool = to_right and not main.map2_open
+	draw_circle(c, 34.0, Color(0, 0, 0, 0.45))
+	draw_arc(c, 34.0, 0.0, TAU, 32, Color(1, 1, 1, 0.5), 2.0)
+	draw_string(font, c + Vector2(-34, 12), ">" if to_right else "<", HORIZONTAL_ALIGNMENT_CENTER, 68, 34, Color(1, 1, 1, 0.55 if locked else 0.95))
+	var lab: String = ("PETA 2" if to_right else "PETA 1")
+	if locked:
+		lab = "LV %d" % int(main.MAP2_MIN_LEVEL)
+	draw_string(font, c + Vector2(-40, 56), lab, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, Color("ffd166") if not locked else Color("ff9f9f"))
+
+
 func _menu_tap(pos: Vector2) -> bool:
 	if not stick_on or main == null or not main.has_method("open_menu"):
 		return false
@@ -246,6 +267,13 @@ func _menu_tap(pos: Vector2) -> bool:
 	if pos.distance_to(Vector2(52, 56)) <= 48.0:
 		main.open_menu("border")
 		return true
+	if main.has_method("slide_to"):
+		if pos.distance_to(MAP_ARROW_L) <= 44.0 and int(main.view) == 1:
+			main.slide_to(0)
+			return true
+		if pos.distance_to(MAP_ARROW_R) <= 44.0 and int(main.view) == 0:
+			main.slide_to(1)
+			return true
 	for it in MENU_ICONS:
 		var r: Rect2 = it[1]
 		if r.has_point(pos):
@@ -393,6 +421,7 @@ func _draw() -> void:
 	if "tower" in main and main.tower != null:
 		_draw_wallet(font)
 		_draw_menu_icons()
+		_draw_map_arrows()
 
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))

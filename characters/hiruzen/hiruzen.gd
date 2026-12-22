@@ -1,4 +1,5 @@
 extends "res://scripts/moveset.gd"
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Jurus karakter ini. Semua kode jurusnya ada di folder ini.
 ## S1 = shuriken pengejar, S2 = dinding pilar, S3 = panggil monyet yang mencengkeram, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
 ## Angka-angka diatur di bagian "stats" pada hiruzen.json.
@@ -126,7 +127,7 @@ func _summon_wall() -> void:
 func _summon_monkey() -> void:
 	# AOE: satu monyet untuk setiap musuh dalam jangkauan (maks. 4), semuanya mencengkeram
 	var foes: Array = []
-	for e in f.get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(f):
 		if e.team != f.team and not e.is_dead() and absf(e.position.x - f.position.x) <= float(f.stat("skill3_range", 800.0)):
 			foes.append(e)
 	foes.sort_custom(_by_dist)
@@ -212,7 +213,7 @@ func _try_grab() -> void:
 	var reach := float(f.stat("ultimate_reach", 600.0))
 	var best = null
 	var best_d := 1.0e9
-	for e in f.get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(f):
 		if e.team == f.team or e.is_dead() or not e.can_be_grabbed():
 			continue
 		var dx: float = (e.position.x - f.position.x) * f.facing

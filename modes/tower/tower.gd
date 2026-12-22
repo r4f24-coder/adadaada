@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Tower yang harus dilindungi: satu bangunan dengan HP di tengah arena.
 ## Musuh (tim 1) menyerangnya; pemain (tim 0) tidak merusaknya.
 
@@ -7,6 +8,8 @@ signal destroyed
 const Game = preload("res://scripts/game.gd")
 
 const TEX_PATH := "res://modes/tower/images/tower.png"
+var tex_path := TEX_PATH
+var arena := 0
 
 const BASE_HP := 1500.0
 const HP_PER_LV := 250.0       # upgrade HP: +250 HP maksimum per level
@@ -31,10 +34,11 @@ var _tex: Texture2D = null
 
 func _ready() -> void:
 	add_to_group("towers")
+	add_to_group("towers_%d" % arena)
 	position = Vector2(640.0, ground_y)
 	z_index = clampi(int((ground_y - 400.0) / 12.0), 1, 19) - 1
-	if ResourceLoader.exists(TEX_PATH):
-		_tex = load(TEX_PATH)
+	if ResourceLoader.exists(tex_path):
+		_tex = load(tex_path)
 
 
 ## Terapkan level upgrade dari profil. full = isi HP penuh (awal permainan).
@@ -91,7 +95,7 @@ func _process(delta: float) -> void:
 	healing = false
 	if not dead:
 		hp = minf(max_hp, hp + max_hp * REGEN_PER_LV * Game.up_level("regen") * delta)
-		for f in get_tree().get_nodes_in_group("fighters"):
+		for f in ArenaUtil.fighters(self):
 			if f.is_player and not f.is_dead() and in_heal_zone(f):
 				healing = true
 				hp = minf(max_hp, hp + max_hp * TOWER_HEAL * delta)

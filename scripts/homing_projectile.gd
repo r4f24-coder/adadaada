@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Proyektil pengejar generik (mis. shuriken). Muncul di sekitar penembak, melayang sebentar,
 ## lalu mengejar musuh terdekat sampai kena atau waktunya habis.
 ## Tekstur diisi pemanggil (dari atlas sprite karakter), tidak ada gambar yang ditanam di sini.
@@ -55,7 +56,7 @@ func _process(delta: float) -> void:
 			if position.distance_to(aim) <= hit_radius:
 				var d := 1 if vel.x >= 0.0 else -1
 				if aoe_radius > 0.0:
-					for e in get_tree().get_nodes_in_group("fighters"):
+					for e in ArenaUtil.fighters(self):
 						if e.team != team and not e.is_dead() and (e == target or (absf(e.position.x - target.position.x) <= aoe_radius and absf(e.ground_y - target.ground_y) <= 140.0)):
 							e.take_hit(damage, d, knockdown, owner_f)
 				else:
@@ -83,7 +84,7 @@ func _acquire() -> void:
 		return
 	target = null
 	var best := 1.0e9
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		var d: float = position.distance_to(_aim_point(f))

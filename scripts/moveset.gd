@@ -1,4 +1,5 @@
 extends RefCounted
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Kelas dasar jurus karakter.
 ## Setiap karakter punya satu skrip turunan di characters/<id>/<id>.gd yang meng-override
 ## fungsi di bawah. Jurus yang tidak di-override dianggap tidak tersedia.
@@ -45,7 +46,7 @@ func fx_prefix(prefix: String) -> Array:
 func nearest_enemy(max_dist: float = 1.0e9):
 	var best = null
 	var best_d := max_dist
-	for e in f.get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(f):
 		if e.team == f.team or e.is_dead():
 			continue
 		var d: float = absf(e.position.x - f.position.x)
@@ -60,7 +61,7 @@ func nearest_enemy(max_dist: float = 1.0e9):
 func try_grab(reach: float):
 	var best = null
 	var best_d := 1.0e9
-	for e in f.get_tree().get_nodes_in_group("fighters"):
+	for e in ArenaUtil.fighters(f):
 		if e.team == f.team or e.is_dead() or not e.can_be_grabbed():
 			continue
 		var dx: float = (e.position.x - f.position.x) * f.facing

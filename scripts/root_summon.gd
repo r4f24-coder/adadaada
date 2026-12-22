@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Bangunan/gerbang yang muncul dari tanah lalu mengikat musuh di sekitarnya (tidak bisa berjalan).
 ## Gambar diisi pemanggil dari atlas (urutan frame diputar sekali, frame terakhir ditahan).
 
@@ -21,7 +22,7 @@ func _process(delta: float) -> void:
 	var n := maxi(textures.size(), 1)
 	if not applied and int(t * fps) >= mini(hit_frame, n - 1):
 		applied = true
-		for f in get_tree().get_nodes_in_group("fighters"):
+		for f in ArenaUtil.fighters(self):
 			if f.team == team or f.is_dead():
 				continue
 			if absf(f.position.x - position.x) <= width / 2.0 and absf(f.position.y - position.y) < 140.0:

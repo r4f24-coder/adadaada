@@ -1,4 +1,5 @@
 extends Node2D
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Makhluk panggilan yang mengejar musuh di tanah lalu mencengkeramnya (tanpa damage).
 ## Muncul (idle) -> mengejar (walk) -> menahan musuh (grab) -> hilang.
 ## Gambar diisi pemanggil dari atlas. Memenuhi antarmuka penahan milik fighter.gd.
@@ -93,7 +94,7 @@ func _acquire() -> void:
 		return
 	target = null
 	var best := 1.0e9
-	for f in get_tree().get_nodes_in_group("fighters"):
+	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		var d := absf(f.position.x - position.x)

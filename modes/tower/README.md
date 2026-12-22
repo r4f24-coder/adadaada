@@ -110,3 +110,7 @@ Banner kini 800x404 per frame (sheet 4800x2020). Dompet dan harga memakai ikon k
 
 ## Potion untuk penjaga
 Satu stok potion dipakai bersama: pahlawan dan ninja penjaga memakai potion otomatis (HP di bawah 40%, chakra di bawah 20%, jeda 2 detik per karakter).
+
+## Peta 2 (dua medan terpisah)
+Mode survival punya dua medan: peta 1 (tower lama) dan peta 2 (gerbang torii, tower kuil `tower2.png`). Tiap medan punya tower, HP, monster, dan bos sendiri, dan **keduanya berjalan bersamaan**. Penjaga hanya menjaga peta 1; pahlawan berpindah dengan menggeser layar (geser horizontal di area kosong) atau tombol panah di tepi layar. Peta 2 terbuka di level akun `MAP2_MIN_LEVEL` (25, di `tower_mode.gd`).
+Teknis: tiap medan adalah node `arena_root.gd` (menggambar peta, menampung petarung/tower/koin/proyektil); pencarian musuh/tower/koin lewat `scripts/arena_util.gd` (grup `fighters_N`, `towers_N`, `coins_N`), jadi hanya melihat isi medan yang sama. Upgrade tower berlaku untuk kedua tower.
