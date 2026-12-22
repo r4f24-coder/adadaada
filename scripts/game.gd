@@ -150,6 +150,7 @@ const POTION_PRICE := 1000              # ShadowCoin per potion
 static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
+static var guard_init := false        # penjaga 1 sudah pernah diisi otomatis dengan karakter awal
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
 static var pity := {}                  # banner id -> jumlah tarikan sejak karakter terakhir (jaminan)
 static var owned: Array = []          # karakter milik pemain dari gacha (diisi fitur gacha nanti)
@@ -276,6 +277,12 @@ static func login(n: String) -> void:
 		for o in ol:
 			owned.append(str(o))
 	pity = _int_map(d.get("pity", {}), 100000)
+	guard_init = bool(d.get("guard_init", false))
+	if not guard_init:
+		# pertama kali: penjaga 1 otomatis diisi karakter awal (Naruto); setelah itu bebas diubah/dikosongkan
+		guard_init = true
+		if str(guards[0]) == "":
+			guards[0] = "naruto"
 	if gacha_on:
 		# pemain lama: karakter yang sudah dipasang sebagai penjaga tetap dimiliki; Naruto (pahlawan) selalu dimiliki
 		for gid in ["naruto"] + guards:
@@ -291,7 +298,7 @@ static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
 		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
-		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
+		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity, "guard_init": guard_init}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
