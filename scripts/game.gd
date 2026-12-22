@@ -151,8 +151,9 @@ static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profi
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
+static var pity := {}                  # banner id -> jumlah tarikan sejak karakter terakhir (jaminan)
 static var owned: Array = []          # karakter milik pemain dari gacha (diisi fitur gacha nanti)
-static var gacha_on := false          # false = semua karakter dianggap dimiliki (sampai gacha ada)
+static var gacha_on := true           # true = hanya karakter hasil gacha (owned) yang bisa jadi penjaga
 static var xp := 0              # XP total pemain mode survival (kurva di xp_needed)
 static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
@@ -274,6 +275,12 @@ static func login(n: String) -> void:
 	if typeof(ol) == TYPE_ARRAY:
 		for o in ol:
 			owned.append(str(o))
+	pity = _int_map(d.get("pity", {}), 100000)
+	if gacha_on:
+		# pemain lama: karakter yang sudah dipasang sebagai penjaga tetap dimiliki; Naruto (pahlawan) selalu dimiliki
+		for gid in ["naruto"] + guards:
+			if str(gid) != "" and not owned.has(str(gid)):
+				owned.append(str(gid))
 	var f := FileAccess.open(LAST_NICK, FileAccess.WRITE)
 	if f != null:
 		f.store_string(nick)
@@ -284,7 +291,7 @@ static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
 		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
-		"nlv": ninja_lv, "stars": stars, "frags": fragments}
+		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
 
 
 static func _write_profile(n: String, d: Dictionary) -> void:
@@ -310,7 +317,7 @@ static func make_code(d: Dictionary) -> String:
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
 		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
-		"nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
+		"pity": d.get("pity", {}), "nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
 	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
@@ -342,7 +349,7 @@ static func decode_code(code: String) -> Dictionary:
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 		"guards": _str_list(d.get("guards", []), 3), "owned": _str_list(d.get("owned", []), 200),
-		"nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
+		"pity": _int_map(d.get("pity", {}), 100000), "nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
 	}
@@ -612,3 +619,58 @@ static func buy_star(id: String) -> bool:
 	stars[id] = star_of(id) + 1
 	save_profile()
 	return true
+
+
+# ---------------------------------------------------------------- gacha
+
+## Banner: coin = jenis koin pembayaran, cost = harga 1 tarikan, chars = karakter di banner,
+## rate = peluang karakter tiap tarikan, frag = fragmen biasa, dupe = fragmen bila karakter sudah dimiliki, pity = jaminan karakter.
+const BANNERS := [
+	{"id": "standard", "name": "BANNER STANDAR", "tag": "STANDAR", "coin": "shadow", "cost": 5000, "chars": ["naruto", "minato"], "rate": 0.12, "frag": 2, "dupe": 20, "pity": 30, "art": ["naruto", "minato"]},
+	{"id": "hashirama", "name": "LIMITED HASHIRAMA", "tag": "LIMITED", "coin": "jounin", "cost": 5, "chars": ["hashirama"], "rate": 0.06, "frag": 3, "dupe": 20, "pity": 50, "art": ["hashirama"]},
+	{"id": "hiruzen", "name": "LIMITED HIRUZEN", "tag": "LIMITED", "coin": "jounin", "cost": 5, "chars": ["hiruzen"], "rate": 0.06, "frag": 3, "dupe": 20, "pity": 50, "art": ["hiruzen"]},
+]
+
+
+static func banner_by_id(id: String) -> Dictionary:
+	for b in BANNERS:
+		if str(b["id"]) == id:
+			return b
+	return {}
+
+
+static func pity_of(id: String) -> int:
+	return int(pity.get(id, 0))
+
+
+## Tarik `n` kali di banner. Mengembalikan daftar hasil [{"char": id, "new": bool, "frags": n}]; kosong bila koin kurang.
+static func gacha_pull(banner_id: String, n: int) -> Array:
+	var out: Array = []
+	var b: Dictionary = banner_by_id(banner_id)
+	if b.is_empty():
+		return out
+	var total: int = int(b["cost"]) * n
+	if int(coins[str(b["coin"])]) < total:
+		return out
+	coins[str(b["coin"])] = int(coins[str(b["coin"])]) - total
+	var pool: Array = b["chars"]
+	for k in n:
+		var cnt: int = pity_of(banner_id) + 1
+		var hit: bool = cnt >= int(b["pity"]) or randf() < float(b["rate"])
+		var cid: String = str(pool[randi() % pool.size()])
+		var res := {"char": cid, "new": false, "frags": 0}
+		if hit:
+			pity[banner_id] = 0
+			if not owned.has(cid):
+				owned.append(cid)
+				res["new"] = true
+			else:
+				res["frags"] = int(b["dupe"])
+		else:
+			pity[banner_id] = cnt
+			res["frags"] = int(b["frag"])
+		if int(res["frags"]) > 0:
+			fragments[cid] = fragments_of(cid) + int(res["frags"])
+		out.append(res)
+	save_profile()
+	return out

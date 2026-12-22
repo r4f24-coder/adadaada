@@ -1,0 +1,343 @@
+extends Control
+## Layar GACHA: daftar banner di kiri, banner besar beranimasi (GIF jadi lembar frame) di tengah,
+## tombol tarik x1 / x10 di kanan bawah. Game TIDAK berhenti saat menu terbuka.
+
+signal closed
+signal guards_changed
+
+const Game = preload("res://scripts/game.gd")
+const DIR := "res://modes/tower/images/gacha/"
+const BANNER_RECT := Rect2(250, 62, 990, 500)
+const FRAME_W := 600.0
+const FRAME_H := 303.0
+const COLS := 6
+const FRAMES := 30
+const FRAME_MS := 75
+const SLIDE_HOLD := 4.0      # detik tiap gambar di banner standar sebelum bergeser
+const SLIDE_TIME := 0.6
+
+var tower = null
+var sel := 0
+var t := 0.0
+var view: Control
+var rect_a: TextureRect
+var rect_b: TextureRect
+var atl_a := AtlasTexture.new()
+var atl_b := AtlasTexture.new()
+var sheets := {}                 # id gambar -> Texture2D
+var cur_art: Array = []
+var title_l: Label
+var desc_l: Label
+var pity_l: Label
+var thumb_frames: Array = []
+var buy1: Button
+var buy10: Button
+var cur_cost1: Label
+var cur_cost10: Label
+var wallet_l: Label
+var note: Label
+var result_layer: Control = null
+
+
+func _ready() -> void:
+	size = Vector2(1280, 720)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var bg := ColorRect.new()
+	bg.color = Color(0.04, 0.05, 0.1, 1.0)
+	bg.size = Vector2(1280, 720)
+	add_child(bg)
+
+	_label("GACHA", Vector2(30, 16), 34, Color("ffd166"), 300, HORIZONTAL_ALIGNMENT_LEFT)
+	wallet_l = _label("", Vector2(600, 20), 22, Color("ffe27a"), 560, HORIZONTAL_ALIGNMENT_RIGHT)
+	var close := Button.new()
+	close.text = "X"
+	close.position = Vector2(1190, 14)
+	close.size = Vector2(60, 44)
+	close.add_theme_font_size_override("font_size", 24)
+	close.pressed.connect(_close)
+	add_child(close)
+
+	# daftar banner (kiri)
+	for i in Game.BANNERS.size():
+		var b: Dictionary = Game.BANNERS[i]
+		var y: float = 80.0 + 130.0 * i
+		var th := TextureRect.new()
+		var art: Array = b["art"]
+		var p: String = DIR + "thumb_%s.jpg" % str(art[0])
+		if ResourceLoader.exists(p):
+			th.texture = load(p)
+		th.position = Vector2(28, y)
+		th.size = Vector2(200, 101)
+		th.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		th.stretch_mode = TextureRect.STRETCH_SCALE
+		th.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(th)
+		var tag := Label.new()
+		tag.text = str(b["tag"])
+		tag.position = Vector2(32, y + 2)
+		tag.add_theme_font_size_override("font_size", 13)
+		tag.add_theme_color_override("font_color", Color.BLACK)
+		var tagbg := ColorRect.new()
+		tagbg.color = Color("ffd166") if str(b["tag"]) == "LIMITED" else Color("9ad0ff")
+		tagbg.position = Vector2(28, y)
+		tagbg.size = Vector2(72, 20)
+		add_child(tagbg)
+		add_child(tag)
+		var fr := ReferenceRect.new()
+		fr.position = Vector2(26, y - 2)
+		fr.size = Vector2(204, 105)
+		fr.border_color = Color.WHITE
+		fr.border_width = 3.0
+		fr.editor_only = false
+		fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(fr)
+		thumb_frames.append(fr)
+		var btn := Button.new()
+		btn.flat = true
+		btn.position = Vector2(28, y)
+		btn.size = Vector2(200, 101)
+		btn.pressed.connect(_select.bind(i))
+		add_child(btn)
+
+	# banner besar
+	view = Control.new()
+	view.position = BANNER_RECT.position
+	view.size = BANNER_RECT.size
+	view.clip_contents = true
+	add_child(view)
+	rect_a = _art_rect(atl_a)
+	rect_b = _art_rect(atl_b)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.38)
+	shade.position = BANNER_RECT.position
+	shade.size = Vector2(380, 500)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
+	title_l = _label("", Vector2(268, 80), 38, Color.WHITE, 420, HORIZONTAL_ALIGNMENT_LEFT)
+	desc_l = _label("", Vector2(268, 150), 18, Color(1, 1, 1, 0.9), 340, HORIZONTAL_ALIGNMENT_LEFT)
+	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc_l.size = Vector2(340, 240)
+	var frame := ReferenceRect.new()
+	frame.position = BANNER_RECT.position
+	frame.size = BANNER_RECT.size
+	frame.border_color = Color(1, 1, 1, 0.5)
+	frame.border_width = 3.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
+
+	# tombol tarik (kanan bawah)
+	pity_l = _label("", Vector2(250, 590), 18, Color("7bd88f"), 400, HORIZONTAL_ALIGNMENT_LEFT)
+	note = _label("", Vector2(250, 626), 17, Color("ff9f9f"), 400, HORIZONTAL_ALIGNMENT_LEFT)
+	buy1 = _pull_button("TARIK x1", Vector2(660, 584), 1)
+	buy10 = _pull_button("TARIK x10", Vector2(955, 584), 10)
+	cur_cost1 = _cost_label(Vector2(660, 646))
+	cur_cost10 = _cost_label(Vector2(955, 646))
+	_select(0)
+
+
+func _close() -> void:
+	closed.emit()
+
+
+func _label(txt: String, pos: Vector2, fs: int, col: Color, w: float, align: int) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.position = pos
+	l.size = Vector2(w, fs + 14)
+	l.horizontal_alignment = align
+	l.add_theme_font_size_override("font_size", fs)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 5)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	return l
+
+
+func _cost_label(pos: Vector2) -> Label:
+	return _label("", pos, 18, Color("ffe27a"), 280, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _art_rect(atl: AtlasTexture) -> TextureRect:
+	var r := TextureRect.new()
+	r.size = BANNER_RECT.size
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.texture = atl
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	view.add_child(r)
+	return r
+
+
+func _pull_button(text: String, pos: Vector2, n: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.size = Vector2(280, 58)
+	b.add_theme_font_size_override("font_size", 24)
+	b.pressed.connect(_pull.bind(n))
+	add_child(b)
+	return b
+
+
+func _sheet(id: String) -> Texture2D:
+	if not sheets.has(id):
+		var p: String = DIR + "banner_%s.jpg" % id
+		sheets[id] = load(p) if ResourceLoader.exists(p) else null
+	return sheets[id]
+
+
+func _select(i: int) -> void:
+	sel = i
+	t = 0.0
+	var b: Dictionary = Game.BANNERS[sel]
+	cur_art = b["art"]
+	atl_a.atlas = _sheet(str(cur_art[0]))
+	atl_b.atlas = _sheet(str(cur_art[cur_art.size() - 1]))
+	for k in thumb_frames.size():
+		thumb_frames[k].visible = k == sel
+	title_l.text = str(b["name"])
+	var names: Array = []
+	for cid in b["chars"]:
+		var ci: int = Game.char_index_by_id(str(cid))
+		names.append(str(Game.chars()[ci].name) if ci >= 0 else str(cid))
+	desc_l.text = "Karakter: %s\n\nPeluang karakter %d%% tiap tarikan.\nJaminan karakter dalam %d tarikan.\nTarikan lain memberi %d fragmen. Karakter ganda menjadi %d fragmen untuk menaikkan bintang." % [", ".join(PackedStringArray(names)), int(round(float(b["rate"]) * 100.0)), int(b["pity"]), int(b["frag"]), int(b["dupe"])]
+	_refresh()
+
+
+func _coin_name(kind: String) -> String:
+	return "JouninCoin" if kind == "jounin" else "ShadowCoin"
+
+
+func _fmt(v: int) -> String:
+	var s := str(v)
+	var out := ""
+	var c := 0
+	for k in range(s.length() - 1, -1, -1):
+		out = s[k] + out
+		c += 1
+		if c % 3 == 0 and k > 0:
+			out = "." + out
+	return out
+
+
+func _refresh() -> void:
+	var b: Dictionary = Game.BANNERS[sel]
+	var kind: String = str(b["coin"])
+	wallet_l.text = "JouninCoin %s      ShadowCoin %s" % [_fmt(int(Game.coins["jounin"])), _fmt(int(Game.coins["shadow"]))]
+	var c1: int = int(b["cost"])
+	cur_cost1.text = "%s %s" % [_fmt(c1), _coin_name(kind)]
+	cur_cost10.text = "%s %s" % [_fmt(c1 * 10), _coin_name(kind)]
+	buy1.disabled = int(Game.coins[kind]) < c1
+	buy10.disabled = int(Game.coins[kind]) < c1 * 10
+	pity_l.text = "Jaminan karakter: %d / %d" % [Game.pity_of(str(b["id"])), int(b["pity"])]
+
+
+func _pull(n: int) -> void:
+	if result_layer != null:
+		return
+	var res: Array = Game.gacha_pull(str(Game.BANNERS[sel]["id"]), n)
+	if res.is_empty():
+		note.text = "Koin tidak cukup"
+		return
+	note.text = ""
+	_refresh()
+	_show_result(res)
+
+
+func _show_result(res: Array) -> void:
+	result_layer = Control.new()
+	result_layer.size = Vector2(1280, 720)
+	result_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(result_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.82)
+	dim.size = Vector2(1280, 720)
+	result_layer.add_child(dim)
+	var title := Label.new()
+	title.text = "HASIL TARIKAN"
+	title.position = Vector2(0, 70)
+	title.size = Vector2(1280, 50)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 38)
+	title.add_theme_color_override("font_color", Color("ffd166"))
+	result_layer.add_child(title)
+	# gabungkan hasil per karakter
+	var agg := {}
+	var order: Array = []
+	for r in res:
+		var cid: String = str(r["char"])
+		if not agg.has(cid):
+			agg[cid] = {"new": false, "frags": 0}
+			order.append(cid)
+		if bool(r["new"]):
+			agg[cid]["new"] = true
+		agg[cid]["frags"] = int(agg[cid]["frags"]) + int(r["frags"])
+	var y := 150.0
+	for cid in order:
+		var ci: int = Game.char_index_by_id(str(cid))
+		var nm: String = str(Game.chars()[ci].name).to_upper() if ci >= 0 else str(cid).to_upper()
+		var line := Label.new()
+		var parts: Array = []
+		if bool(agg[cid]["new"]):
+			parts.append("KARAKTER BARU!")
+		if int(agg[cid]["frags"]) > 0:
+			parts.append("+%d FRAGMEN" % int(agg[cid]["frags"]))
+		line.text = "%s    %s" % [nm, "   ".join(PackedStringArray(parts))]
+		line.position = Vector2(0, y)
+		line.size = Vector2(1280, 40)
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.add_theme_font_size_override("font_size", 30)
+		line.add_theme_color_override("font_color", Color("7bffa0") if bool(agg[cid]["new"]) else Color.WHITE)
+		result_layer.add_child(line)
+		y += 56.0
+	var ok := Button.new()
+	ok.text = "OK"
+	ok.position = Vector2(540, 560)
+	ok.size = Vector2(200, 64)
+	ok.add_theme_font_size_override("font_size", 28)
+	ok.pressed.connect(_close_result)
+	result_layer.add_child(ok)
+
+
+func _close_result() -> void:
+	if result_layer != null:
+		result_layer.queue_free()
+		result_layer = null
+	_refresh()
+
+
+func _frame_rect(ms: int) -> Rect2:
+	var fr: int = (ms / FRAME_MS) % FRAMES
+	return Rect2(float(fr % COLS) * FRAME_W, float(fr / COLS) * FRAME_H, FRAME_W, FRAME_H)
+
+
+func _process(delta: float) -> void:
+	t += delta
+	var ms: int = int(t * 1000.0)
+	var reg: Rect2 = _frame_rect(ms)
+	atl_a.region = reg
+	atl_b.region = reg
+	var w: float = BANNER_RECT.size.x
+	if cur_art.size() < 2:
+		rect_a.position.x = 0.0
+		rect_a.visible = true
+		rect_b.visible = false
+		return
+	# banner standar: dua gambar bergantian dengan geser
+	rect_b.visible = true
+	var idx: int = int(t / SLIDE_HOLD) % 2
+	var phase: float = fmod(t, SLIDE_HOLD)
+	var cur_rect: TextureRect = rect_a if idx == 0 else rect_b
+	var other_rect: TextureRect = rect_b if idx == 0 else rect_a
+	cur_rect.visible = true
+	if phase < SLIDE_TIME:
+		var p: float = phase / SLIDE_TIME
+		p = p * p * (3.0 - 2.0 * p)
+		cur_rect.position.x = w * (1.0 - p)
+		other_rect.position.x = -w * p
+		other_rect.visible = true
+	else:
+		cur_rect.position.x = 0.0
+		other_rect.visible = false

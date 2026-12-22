@@ -91,3 +91,9 @@ Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kota
 ## Level akun vs level ninja
 - **Level akun** (maks 150) hanya dari XP dan tidak lagi menambah kekuatan ninja. Dipakai untuk membuka slot penjaga (LV 20/30), bos (LV 10), dan batas level monster. XP naik level: 100 + 20 x lv + 0,35 x lv^2 (total sekitar 635.000 XP sampai level 150), lihat `Game.xp_needed`.
 - **Level ninja** (maks 150, per karakter) dibeli dengan ShadowCoin di menu PROFILE > NINJA. Tiap level: HP +5%, ATK +4%, chakra +0,4%. Biaya level L ke L+1: 800 + 120 x L^1,5 (`Game.ninja_cost`). Data lama upgrade HP/ATK/chakra diubah jadi level ninja otomatis.
+
+## Gacha
+Tombol GACHA membuka `gacha_menu.gd` (layar penuh): daftar banner di kiri, banner besar beranimasi di tengah (GIF dijadikan lembar frame `images/gacha/banner_<id>.jpg`, 30 frame 6 x 5, 75 ms), tombol tarik x1 / x10 di kanan bawah.
+- **Banner standar** (ShadowCoin, 5.000 per tarikan): Naruto dan Minato, gambar bergantian dengan geser. **Limited Hashirama** dan **Limited Hiruzen** (JouninCoin, 5 per tarikan).
+- Tiap tarikan: peluang karakter 12% (standar) / 6% (limited), dijamin dalam 30 / 50 tarikan. Karakter baru masuk daftar milik (`Game.owned`); karakter ganda atau tarikan biasa menghasilkan fragmen untuk bintang.
+- Harga, peluang, dan isi banner ada di `Game.BANNERS`. `Game.gacha_on = true`: hanya karakter milik yang bisa jadi penjaga (Naruto dan penjaga yang sudah terpasang otomatis dimiliki).
