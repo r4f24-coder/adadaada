@@ -6,6 +6,7 @@ var arena_id := 0
 var map_tex: Texture2D = null
 var boss_tex: Texture2D = null
 var blend := 0.0
+var boss_src_y := 45.0   # baris awal pemotongan gambar peta bos (gambar 1440 lebar)
 
 
 func set_blend(b: float) -> void:
@@ -26,4 +27,4 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))
 	if boss_tex != null and blend > 0.0:
 		# ukuran & posisi sama dengan peta biasa (tinggi 720, lebar 1440, dipotong kiri-kanan)
-		draw_texture_rect_region(boss_tex, Rect2(0, 0, 1280, 720), Rect2(80, 45, 1280, 720), Color(1, 1, 1, blend))
+		draw_texture_rect_region(boss_tex, Rect2(0, 0, 1280, 720), Rect2(80, boss_src_y, 1280, 720), Color(1, 1, 1, blend))

@@ -15,6 +15,7 @@ const POTION_CH_FRAC := 0.5        # satu potion chakra memulihkan 50% chakra ma
 const POTION_HP_BELOW := 0.4       # dipakai otomatis saat HP di bawah 40%
 const POTION_CH_BELOW := 0.2       # dipakai otomatis saat chakra di bawah 20%
 const ArenaScript = preload("res://modes/tower/arena_root.gd")
+const MAP2_BOSS_PATH := "res://modes/tower/images/map2_boss.jpg"
 const MAP2_PATH := "res://modes/tower/images/map2.jpg"
 const TOWER2_PATH := "res://modes/tower/images/tower2.png"
 const MAP2_MIN_LEVEL := Game.MAP2_LEVEL         # peta 2 terbuka di level akun ini
@@ -41,7 +42,7 @@ const BOSS_GD := "res://characters/_deidara/deidara.gd"
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
 const MONSTER_ATK_PER_LEVEL := 0.065   # ATK monster kecil naik 8% tiap level pemain
-const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.2}
+const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.1}
 const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
 
 var player = null
@@ -99,7 +100,8 @@ func _ready() -> void:
 		var ar = ArenaScript.new()
 		ar.arena_id = a
 		ar.map_tex = map_tex if a == 0 else (load(MAP2_PATH) as Texture2D if ResourceLoader.exists(MAP2_PATH) else map_tex)
-		ar.boss_tex = map_boss_tex
+		ar.boss_tex = map_boss_tex if a == 0 else (load(MAP2_BOSS_PATH) as Texture2D if ResourceLoader.exists(MAP2_BOSS_PATH) else map_boss_tex)
+		ar.boss_src_y = 45.0 if a == 0 else 0.0
 		ar.position.x = float(a) * 1280.0
 		add_child(ar)
 		arena_roots.append(ar)
