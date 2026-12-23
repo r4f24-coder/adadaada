@@ -131,4 +131,4 @@ Tombol TAS di menu profil (menggantikan tulisan koin) membuka `bag_menu.gd` seba
 
 Tampilan kartu digambar oleh `scripts/card_view.gd` (dipakai slot profil, pemilih kartu, dan tas). Kartu simpanan lama otomatis disesuaikan jumlah statnya (r+1) saat dimuat.
 - Koin diambil otomatis oleh pahlawan ATAU penjaga tower terdekat di peta yang sama (`coin_drop.gd` `_collector`), jadi kill penjaga peta 2 tetap menambah koin.
-Gambar kartu opsional: `modes/tower/images/card_biasa.png`, `card_epik.png`, `card_legenda.png` (disarankan 600x840 px, rasio 5:7, PNG). Bila ada, dipakai sebagai latar kartu dan stat ditulis di panel gelap pada ~44% bagian bawah (kosongkan area itu dari teks/gambar penting). Bila tidak ada, dipakai gaya gambar kode.
+Gambar kartu: taruh sebanyak apa pun di `modes/tower/cards/biasa/`, `epik/`, `legenda/` (png/jpg/webp, disarankan 600x840 px, rasio 5:7). Tiap kartu yang jatuh diberi satu gambar acak dari folder kelangkaannya (nama file disimpan di kartu, field `a`) dan stat ditulis di panel gelap ~44% bagian bawah. Kartu tanpa gambar memakai gaya gambar kode. Jangan ubah/hapus nama file gambar yang sudah dipakai kartu pemain.

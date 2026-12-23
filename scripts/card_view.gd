@@ -15,15 +15,18 @@ var disabled := false
 var _t := 0.0
 
 
-const ART := ["card_biasa", "card_epik", "card_legenda"]   # opsional: modes/tower/images/<nama>.png (600x840)
 static var _art_cache := {}
 
 
-static func _art(r: int) -> Texture2D:
-	if not _art_cache.has(r):
-		var path: String = "res://modes/tower/images/%s.png" % ART[r]
-		_art_cache[r] = load(path) if ResourceLoader.exists(path) else null
-	return _art_cache[r]
+## Gambar kartu dari folder modes/tower/cards/<kelangkaan>/ (nama file tersimpan di kartu: "a").
+static func _art(c: Dictionary) -> Texture2D:
+	var nm: String = str(c.get("a", ""))
+	if nm == "":
+		return null
+	var path: String = "%s/%s/%s" % [Game.CARD_ART_DIR, Game.CARD_ART_SUB[clampi(int(c["r"]), 0, 2)], nm]
+	if not _art_cache.has(path):
+		_art_cache[path] = load(path) if ResourceLoader.exists(path) else null
+	return _art_cache[path]
 
 
 func _ready() -> void:
@@ -63,7 +66,7 @@ func _draw() -> void:
 	var r: int = clampi(int(card["r"]), 0, 2)
 	var col: Color = Game.CARD_COL[r]
 	var n: int = card["s"].size()
-	var art: Texture2D = _art(r)
+	var art: Texture2D = _art(card)
 	var portrait: bool = h > w * 1.1
 	var hh: float = 0.0
 	var top: float

@@ -474,6 +474,33 @@ static func buy_up(kind: String, m: int = 0) -> bool:
 
 # ---------------------------------------------------------------- kartu equip
 
+const CARD_ART_DIR := "res://modes/tower/cards"
+const CARD_ART_SUB := ["biasa", "epik", "legenda"]
+static var _art_files := {}
+
+
+## Daftar gambar kartu di folder modes/tower/cards/<biasa|epik|legenda>/ (png/jpg/webp, jumlahnya bebas).
+static func card_arts(r: int) -> Array:
+	if not _art_files.has(r):
+		var out: Array = []
+		var dir: String = "%s/%s" % [CARD_ART_DIR, CARD_ART_SUB[r]]
+		for f in DirAccess.get_files_at(dir):
+			var nm: String = String(f)
+			if nm.ends_with(".import") or nm.ends_with(".remap"):
+				nm = nm.get_basename()   # build ekspor hanya menyimpan "x.png.import"
+			var ext: String = nm.get_extension().to_lower()
+			if (ext == "png" or ext == "jpg" or ext == "jpeg" or ext == "webp") and not out.has(nm):
+				out.append(nm)
+		out.sort()
+		_art_files[r] = out
+	return _art_files[r]
+
+
+static func _pick_art(r: int) -> String:
+	var arts: Array = card_arts(r)
+	return "" if arts.is_empty() else str(arts[randi() % arts.size()])
+
+
 static func new_card(r: int) -> Dictionary:
 	var pool: Array = CARD_STATS.duplicate()
 	pool.shuffle()
@@ -483,7 +510,7 @@ static func new_card(r: int) -> Dictionary:
 	for k in n:
 		s.append(str(pool[k]))
 		v.append(int(CARD_VAL[str(pool[k])][r]))
-	var c := {"id": card_seq, "r": r, "s": s, "v": v}
+	var c := {"id": card_seq, "r": r, "s": s, "v": v, "a": _pick_art(r)}
 	card_seq += 1
 	return c
 
@@ -638,7 +665,10 @@ static func _load_cards(d: Dictionary) -> void:
 					s.append(str(ps))
 					v.append(int(CARD_VAL[str(ps)][r]))
 			if not s.is_empty():
-				cards.append({"id": int(c.get("id", 0)), "r": r, "s": s, "v": v})
+				var art: String = str(c.get("a", "")).get_file()
+				if art == "" or not card_arts(r).has(art):
+					art = _pick_art(r)   # kartu lama / gambar belum ada: pilih acak bila folder sudah berisi gambar
+				cards.append({"id": int(c.get("id", 0)), "r": r, "s": s, "v": v, "a": art})
 	card_seq = maxi(1, int(d.get("cseq", 1)))
 	for c in cards:
 		card_seq = maxi(card_seq, int(c["id"]) + 1)
