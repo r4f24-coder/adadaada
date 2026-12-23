@@ -3,6 +3,7 @@ extends Node2D
 
 const IMG_DIR := "res://modes/tower/images/"
 const Game = preload("res://scripts/game.gd")
+const ArenaUtil = preload("res://scripts/arena_util.gd")
 
 var kind := "shadow"        # shadow / jounin / kage
 var amount := 1
@@ -39,18 +40,36 @@ func _process(delta: float) -> void:
 		if position.y >= ground_y:
 			position.y = ground_y
 			air = false
-	elif picker != null and is_instance_valid(picker) and not picker.is_dead() and int(picker.arena) == arena:
-		var to: Vector2 = picker.position - position
-		var mag := 300.0 if kind != "shadow" else 170.0
-		if absf(to.x) < 44.0 and absf(picker.ground_y - ground_y) < 55.0:
-			_collect()
-			return
-		if to.length() < mag:
-			position += to.normalized() * 520.0 * delta
-			ground_y = position.y
+	else:
+		var who = _collector()
+		if who != null:
+			var to: Vector2 = who.position - position
+			var mag := 300.0 if kind != "shadow" else 170.0
+			if absf(to.x) < 44.0 and absf(who.ground_y - ground_y) < 55.0:
+				_collect()
+				return
+			if to.length() < mag:
+				position += to.normalized() * 520.0 * delta
+				ground_y = position.y
 	if life <= 0.0:
 		queue_free()
 	queue_redraw()
+
+
+## Pengambil terdekat di peta yang sama: pahlawan ATAU penjaga tower yang masih hidup.
+func _collector():
+	var best = null
+	var bd := 1e9
+	for f in ArenaUtil.fighters(self):
+		if f.team != 0 or f.is_dead():
+			continue
+		if not (f.is_player or f.guard_tower != null):
+			continue
+		var d: float = absf(f.position.x - position.x)
+		if d < bd:
+			bd = d
+			best = f
+	return best
 
 
 func _collect() -> void:

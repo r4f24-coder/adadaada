@@ -718,24 +718,6 @@ func _drop_coins(f, is_boss: bool) -> void:
 		var amount := 1
 		if kind == "shadow":
 			amount = 10000 if is_boss else randi_range(100, 1000)
-		if int(f.arena) != _cur_arena():
-			# musuh tewas di peta lain (dibunuh penjaga): koin langsung masuk dompet, tanpa menunggu diambil
-			Game.add_coin(kind, amount)
-			if kind == "kage":
-				show_kage_popup(amount)
-			var lab := Label.new()
-			lab.text = "+%d %s" % [amount, kind.to_upper() + "COIN"]
-			lab.add_theme_font_size_override("font_size", 22)
-			lab.add_theme_color_override("font_color", Color("ffe27a"))
-			lab.add_theme_constant_override("outline_size", 6)
-			lab.add_theme_color_override("font_outline_color", Color.BLACK)
-			lab.position = f.position + Vector2(-40, -90)
-			lab.z_index = 30
-			f.get_parent().add_child(lab)
-			var tw := lab.create_tween()
-			tw.tween_property(lab, "position:y", lab.position.y - 50.0, 0.8)
-			tw.tween_callback(lab.queue_free)
-			continue
 		var c = CoinScript.new()
 		c.kind = kind
 		c.amount = amount
