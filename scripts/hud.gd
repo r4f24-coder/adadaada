@@ -254,6 +254,7 @@ const MENU_ICONS := [
 ]
 
 
+const MAP_PREVIEW := Rect2(24, 136, 208, 117)   # pratinjau kecil peta lain (ketuk untuk pindah)
 const MAP_ARROW_L := Vector2(40, 350)
 const MAP_ARROW_R := Vector2(1240, 350)
 
@@ -275,6 +276,45 @@ func _draw_map_arrows() -> void:
 	draw_string(font, c + Vector2(-40, 56), lab, HORIZONTAL_ALIGNMENT_CENTER, 80, 15, Color("ffd166") if not locked else Color("ff9f9f"))
 
 
+## Pratinjau kecil peta lain: gambar peta, HP tower-nya, tanda BOS, dan kilatan merah saat tower diserang.
+func _draw_map_preview() -> void:
+	if main == null or not main.has_method("slide_to") or main.upgrade_open:
+		return
+	var other: int = 1 - int(main.view)
+	var locked: bool = other == 1 and not main.map2_open
+	var r: Rect2 = MAP_PREVIEW
+	var font := ThemeDB.fallback_font
+	var tex = main.arena_roots[other].map_tex
+	if tex != null:
+		var ts: Vector2 = tex.get_size()
+		var w: float = ts.x * 720.0 / ts.y
+		var crop: float = maxf(0.0, (w - 1280.0) * 0.5) * ts.y / 720.0
+		draw_texture_rect_region(tex, r, Rect2(crop, 0.0, ts.x - 2.0 * crop, ts.y), Color(0.45, 0.45, 0.45) if locked else Color.WHITE)
+	else:
+		draw_rect(r, Color(0.2, 0.2, 0.25))
+	var tw = main.towers_arr[other]
+	var hit: bool = tw != null and not locked and float(tw.flash) > 0.0
+	draw_rect(r, Color("ff4d4d") if hit else Color(1, 1, 1, 0.85), false, 3.0 if hit else 2.0)
+	draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 22), Color(0, 0, 0, 0.6))
+	draw_string(font, r.position + Vector2(6, 17), "PETA %d  %s" % [other + 1, ">" if other == 1 else "<"], HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 16, Color("ffd166"))
+	if locked:
+		draw_string(font, r.position + Vector2(0, r.size.y * 0.5 + 8), "LV %d" % int(main.MAP2_MIN_LEVEL), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 26, Color("ff9f9f"))
+		return
+	# HP tower peta itu
+	if tw != null:
+		var by: float = r.end.y - 14.0
+		draw_rect(Rect2(r.position.x, by, r.size.x, 14), Color(0, 0, 0, 0.7))
+		if tw.is_dead():
+			draw_string(font, Vector2(r.position.x, by + 12), "TOWER HANCUR", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 12, Color("ff6b6b"))
+		else:
+			var frac: float = clampf(float(tw.hp) / maxf(float(tw.max_hp), 1.0), 0.0, 1.0)
+			draw_rect(Rect2(r.position.x + 1, by + 1, (r.size.x - 2.0) * frac, 12), Color("f2a33a") if frac > 0.3 else Color("e63946"))
+	var bs = main.bosses[other]
+	if bs != null and is_instance_valid(bs) and not bs.is_dead():
+		draw_rect(Rect2(r.end.x - 50, r.position.y + 26, 46, 20), Color(0.7, 0.1, 0.3, 0.9))
+		draw_string(font, Vector2(r.end.x - 50, r.position.y + 41), "BOS!", HORIZONTAL_ALIGNMENT_CENTER, 46, 15, Color.WHITE)
+
+
 func _menu_tap(pos: Vector2) -> bool:
 	if not stick_on or main == null or not main.has_method("open_menu"):
 		return false
@@ -284,6 +324,9 @@ func _menu_tap(pos: Vector2) -> bool:
 		main.open_menu("border")
 		return true
 	if main.has_method("slide_to"):
+		if MAP_PREVIEW.has_point(pos):
+			main.slide_to(1 - int(main.view))
+			return true
 		if pos.distance_to(MAP_ARROW_L) <= 44.0 and int(main.view) == 1:
 			main.slide_to(0)
 			return true
@@ -438,6 +481,7 @@ func _draw() -> void:
 		_draw_wallet(font)
 		_draw_menu_icons()
 		_draw_map_arrows()
+		_draw_map_preview()
 
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
