@@ -29,6 +29,7 @@ var slot_cover: Array = []
 var slot_holder: Array = []
 var slot_skin: Array = []
 var slot_shown: Array = ["?", "?", "?"]
+var title_l: Label
 var tower2 = null                # tower peta 2 (upgradenya terpisah)
 var map_sel := 0                 # penjaga peta berapa yang sedang diatur (0 = peta 1, 1 = peta 2)
 var map_btns: Array = []
@@ -58,17 +59,10 @@ func _ready() -> void:
 	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(catcher)
 
-	_label("TOWER", Vector2(124, 58), 34, Color("ffd166"), 200, HORIZONTAL_ALIGNMENT_LEFT)
-	for m in 2:
-		var mb := Button.new()
-		mb.text = "PETA %d" % (m + 1)
-		mb.position = Vector2(300.0 + 124.0 * m, 58)
-		mb.size = Vector2(116, 44)
-		mb.add_theme_font_size_override("font_size", 20)
-		mb.pressed.connect(_set_map.bind(m))
-		add_child(mb)
-		map_btns.append(mb)
-	coin_label = _label("", Vector2(560, 66), 20, Color("ffd166"), 520, HORIZONTAL_ALIGNMENT_CENTER)
+	title_l = _label("TOWER", Vector2(124, 58), 34, Color("ffd166"), 600, HORIZONTAL_ALIGNMENT_LEFT)
+	coin_label = Label.new()   # jumlah koin tidak ditampilkan di menu tower (label disembunyikan)
+	coin_label.visible = false
+	add_child(coin_label)
 	var close := Button.new()
 	close.text = "X"
 	close.position = Vector2(1100, 58)
@@ -296,8 +290,7 @@ func _refresh() -> void:
 		else:
 			b.text = "UPGRADE  %s" % _fmt(cost)
 			b.disabled = int(Game.coins["shadow"]) < cost
-	for m in map_btns.size():
-		map_btns[m].disabled = m == map_sel
+	title_l.text = "TOWER" if map_sel == 0 else "TOWER PETA 2"
 	for i in 3:
 		var unlocked: bool = Game.guard_unlocked_in(map_sel, i)
 		var want: String = str(Game.guards_of(map_sel)[i]) if unlocked else ""
