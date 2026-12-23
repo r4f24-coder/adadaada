@@ -130,3 +130,4 @@ Tower tiap peta punya upgrade sendiri (`Game.tower_up`, `Game.tower_up2`; menu t
 Tombol TAS di menu profil (menggantikan tulisan koin) membuka `bag_menu.gd` sebagai lapisan: tab FRAGMEN (jumlah fragmen per ninja) dan tab KARTU (semua kartu, ketuk lalu HAPUS; kartu yang sedang dipakai ditolak).
 
 Tampilan kartu digambar oleh `scripts/card_view.gd` (dipakai slot profil, pemilih kartu, dan tas). Kartu simpanan lama otomatis disesuaikan jumlah statnya (r+1) saat dimuat.
+- Koin diambil otomatis oleh pahlawan ATAU penjaga tower terdekat di peta yang sama (`coin_drop.gd` `_collector`), jadi kill penjaga peta 2 tetap menambah koin.
