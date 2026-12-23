@@ -300,6 +300,12 @@ static func login(n: String) -> void:
 			guards[gi] = ""
 		elif gid != "":
 			seen[gid] = true
+	for gj in 3:   # penjaga peta 2 juga tidak boleh ganda dengan peta 1 (satu ninja hanya di satu slot)
+		var gid2: String = str(guards2[gj])
+		if gid2 != "" and seen.has(gid2):
+			guards2[gj] = ""
+		elif gid2 != "":
+			seen[gid2] = true
 	if gacha_on:
 		# pemain lama: karakter yang sudah dipasang sebagai penjaga tetap dimiliki; Naruto (pahlawan) selalu dimiliki
 		for gid in ["naruto"] + guards + guards2:

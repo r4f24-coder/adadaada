@@ -197,21 +197,38 @@ func _cycle(i: int, dir: int) -> void:
 	if not Game.guard_unlocked_in(map_sel, i):
 		return
 	var gl: Array = Game.guards_of(map_sel)
-	# satu tower tidak boleh berisi ninja yang sama; slot 1 (yang dikendalikan) tidak boleh kosong
+	# satu ninja hanya boleh terpasang di SATU slot (di peta mana pun). Memilih ninja yang sudah terpasang di tempat lain
+	# menukar posisinya: slot asalnya diisi ninja yang tadi ada di slot ini. Slot 1 peta 1 (yang dikendalikan) tidak boleh kosong.
 	var opts: Array = [] if (map_sel == 0 and i == 0) else [""]
 	for oid in Game.owned_chars():
-		var used := false
-		for k in 3:
-			if k != i and str(gl[k]) == str(oid):
-				used = true
-		if not used:
-			opts.append(oid)
+		opts.append(oid)
 	if opts.is_empty():
 		return
 	var cur: int = opts.find(str(gl[i]))
 	if cur < 0:
 		cur = 0
-	gl[i] = opts[(cur + dir + opts.size()) % opts.size()]
+	var old: String = str(gl[i])
+	for step in opts.size():
+		cur = (cur + dir + opts.size()) % opts.size()
+		var pick: String = str(opts[cur])
+		if pick == old:
+			continue
+		var moved := ""
+		if pick != "":
+			var where := Vector2i(-1, -1)
+			for m in 2:
+				var other: Array = Game.guards_of(m)
+				for k in 3:
+					if str(other[k]) == pick and not (m == map_sel and k == i):
+						where = Vector2i(m, k)
+			if where.x >= 0:
+				if where.x == 0 and where.y == 0 and old == "":
+					continue   # slot yang dikendalikan tidak boleh kosong
+				Game.guards_of(where.x)[where.y] = old
+				moved = "%s dipindah dari PETA %d slot %d" % [_char_name(pick), where.x + 1, where.y + 1]
+		gl[i] = pick
+		note.text = moved
+		break
 	Game.save_profile()
 	guards_changed.emit()
 	_refresh()
