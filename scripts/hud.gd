@@ -51,6 +51,7 @@ func _ready() -> void:
 		buttons["ult"] = [Vector2(1190, 426), 42.0, "ULT"]     # di samping S3
 		buttons.erase("swap")
 		# ganti hero: satu tombol per penjaga (ikon karakternya), tersusun di atas ULT
+		buttons["pov0"] = [Vector2(1236, 190), 30.0, ""]
 		buttons["pov1"] = [Vector2(1236, 190), 30.0, ""]
 		buttons["pov2"] = [Vector2(1236, 255), 30.0, ""]
 
@@ -80,7 +81,22 @@ func _stick_apply() -> void:
 			Input.action_release(a)
 
 
+## Posisi tombol ganti-hero: peta 1 = slot 2 dan 3; peta 2 = slot 1, 2, dan 3.
+func _place_pov() -> void:
+	if not buttons.has("pov0") or main == null or not ("view" in main):
+		return
+	var ys: Array = [190.0, 255.0, 320.0]
+	if int(main.view) == 0:
+		buttons["pov1"][0] = Vector2(1236, ys[0])
+		buttons["pov2"][0] = Vector2(1236, ys[1])
+	else:
+		buttons["pov0"][0] = Vector2(1236, ys[0])
+		buttons["pov1"][0] = Vector2(1236, ys[1])
+		buttons["pov2"][0] = Vector2(1236, ys[2])
+
+
 func _process(delta: float) -> void:
+	_place_pov()
 	copy_msg_t = maxf(0.0, copy_msg_t - delta)
 	queue_redraw()
 

@@ -136,6 +136,7 @@ static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
 static var kills := 0
 const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
+static var tower_up2 := {"hp": 0, "regen": 0, "armor": 0}     # upgrade tower peta 2 (terpisah)
 static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 const GUARD_UNLOCK := [0, 20, 30]     # level pemain untuk membuka penjaga ke-1, ke-2, ke-3
 const LEVEL_MAX := 150                 # level akun maksimal (dari XP)
@@ -258,6 +259,7 @@ static func login(n: String) -> void:
 	char_id = str(d.get("char", ""))
 	for k in tower_up:
 		tower_up[k] = clampi(int(d.get("up_" + k, 0)), 0, UP_MAX)
+		tower_up2[k] = clampi(int(d.get("up2_" + k, 0)), 0, UP_MAX)
 	ninja_lv = _int_map(d.get("nlv", {}), NINJA_MAX)
 	_migrate_cup(d.get("cup", {}))
 	stars = _int_map(d.get("stars", {}), STAR_MAX)
@@ -320,6 +322,7 @@ static func login(n: String) -> void:
 static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
+		"up2_hp": tower_up2["hp"], "up2_regen": tower_up2["regen"], "up2_armor": tower_up2["armor"],
 		"guards": guards, "guards2": guards2, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
 		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
 
@@ -346,6 +349,7 @@ static func make_code(d: Dictionary) -> String:
 		"shadow": int(d.get("shadow", 0)), "jounin": int(d.get("jounin", 0)), "kage": int(d.get("kage", 0)),
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
+		"up2_hp": int(d.get("up2_hp", 0)), "up2_regen": int(d.get("up2_regen", 0)), "up2_armor": int(d.get("up2_armor", 0)),
 		"guards": d.get("guards", []), "guards2": d.get("guards2", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
 		"pity": d.get("pity", {}), "nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
@@ -378,6 +382,7 @@ static func decode_code(code: String) -> Dictionary:
 		"shadow": maxi(0, int(d.get("shadow", 0))), "jounin": maxi(0, int(d.get("jounin", 0))), "kage": maxi(0, int(d.get("kage", 0))),
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
+		"up2_hp": clampi(int(d.get("up2_hp", 0)), 0, UP_MAX), "up2_regen": clampi(int(d.get("up2_regen", 0)), 0, UP_MAX), "up2_armor": clampi(int(d.get("up2_armor", 0)), 0, UP_MAX),
 		"guards": _str_list(d.get("guards", []), 3), "guards2": _str_list(d.get("guards2", []), 3), "owned": _str_list(d.get("owned", []), 200),
 		"pity": _int_map(d.get("pity", {}), 100000), "nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
@@ -424,23 +429,26 @@ static func setup_input() -> void:
 
 # ---------------------------------------------------------------- upgrade tower
 
-static func up_level(kind: String) -> int:
-	return int(tower_up.get(kind, 0))
+static func up_level(kind: String, m: int = 0) -> int:
+	return int((tower_up if m == 0 else tower_up2).get(kind, 0))
 
 
-## Biaya ShadowCoin upgrade berikutnya; -1 bila sudah maksimal.
-static func up_cost(kind: String) -> int:
-	if up_level(kind) >= UP_MAX:
+## Biaya ShadowCoin upgrade berikutnya untuk tower peta `m`; -1 bila sudah maksimal.
+static func up_cost(kind: String, m: int = 0) -> int:
+	if up_level(kind, m) >= UP_MAX:
 		return -1
-	return int(UP_BASE[kind]) * (up_level(kind) + 1)
+	return int(UP_BASE[kind]) * (up_level(kind, m) + 1)
 
 
-static func buy_up(kind: String) -> bool:
-	var c: int = up_cost(kind)
+static func buy_up(kind: String, m: int = 0) -> bool:
+	var c: int = up_cost(kind, m)
 	if c < 0 or int(coins["shadow"]) < c:
 		return false
 	coins["shadow"] = int(coins["shadow"]) - c
-	tower_up[kind] = up_level(kind) + 1
+	if m == 0:
+		tower_up[kind] = up_level(kind, 0) + 1
+	else:
+		tower_up2[kind] = up_level(kind, 1) + 1
 	save_profile()
 	return true
 

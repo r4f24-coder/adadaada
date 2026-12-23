@@ -116,3 +116,5 @@ Mode survival punya dua medan: peta 1 (tower lama) dan peta 2 (gerbang torii, to
 Teknis: tiap medan adalah node `arena_root.gd` (menggambar peta, menampung petarung/tower/koin/proyektil); pencarian musuh/tower/koin lewat `scripts/arena_util.gd` (grup `fighters_N`, `towers_N`, `coins_N`), jadi hanya melihat isi medan yang sama. Upgrade tower berlaku untuk kedua tower.
 
 Penjaga per peta: menu tower punya tombol **PETA 1 / PETA 2** untuk mengatur penjaga masing-masing peta. Peta 1: slot 1 = pahlawan yang dikendalikan, slot 2-3 penjaga (LV 20/30). Peta 2: tiga slot penjaga CPU, terbuka bersama peta 2 (`Game.MAP2_LEVEL`, 25). Satu ninja hanya boleh terpasang di satu slot di peta mana pun; memilih ninja yang sudah terpasang di tempat lain menukar posisinya (`Game.guards`, `Game.guards2`, tersimpan di profil dan kode save).
+
+Tower tiap peta punya upgrade sendiri (`Game.tower_up`, `Game.tower_up2`; menu tower mengikuti tab PETA 1/2). Meninggalkan peta 1 butuh minimal satu penjaga hidup di peta itu. Ganti hero (POV) berlaku di peta tempat pahlawan berada, termasuk tiga penjaga peta 2.

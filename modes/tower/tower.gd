@@ -44,7 +44,7 @@ func _ready() -> void:
 ## Terapkan level upgrade dari profil. full = isi HP penuh (awal permainan).
 func apply_upgrades(full: bool) -> void:
 	var old_max := max_hp
-	max_hp = BASE_HP + HP_PER_LV * Game.up_level("hp")
+	max_hp = BASE_HP + HP_PER_LV * Game.up_level("hp", arena)
 	if full:
 		hp = max_hp
 	else:
@@ -72,7 +72,7 @@ func edge_x(from_x: float) -> float:
 func take_damage(amount: float) -> void:
 	if dead:
 		return
-	hp = maxf(0.0, hp - amount * (1.0 - ARMOR_PER_LV * Game.up_level("armor")))
+	hp = maxf(0.0, hp - amount * (1.0 - ARMOR_PER_LV * Game.up_level("armor", arena)))
 	flash = 0.18
 	if hp <= 0.0:
 		dead = true
@@ -94,7 +94,7 @@ func _process(delta: float) -> void:
 	burn_t += delta
 	healing = false
 	if not dead:
-		hp = minf(max_hp, hp + max_hp * REGEN_PER_LV * Game.up_level("regen") * delta)
+		hp = minf(max_hp, hp + max_hp * REGEN_PER_LV * Game.up_level("regen", arena) * delta)
 		for f in ArenaUtil.fighters(self):
 			if f.is_player and not f.is_dead() and in_heal_zone(f):
 				healing = true

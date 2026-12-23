@@ -29,6 +29,7 @@ var slot_cover: Array = []
 var slot_holder: Array = []
 var slot_skin: Array = []
 var slot_shown: Array = ["?", "?", "?"]
+var tower2 = null                # tower peta 2 (upgradenya terpisah)
 var map_sel := 0                 # penjaga peta berapa yang sedang diatur (0 = peta 1, 1 = peta 2)
 var map_btns: Array = []
 
@@ -141,9 +142,10 @@ func _up_card(r: Dictionary, x: float, y: float) -> void:
 
 
 func _buy(id: String) -> void:
-	if Game.buy_up(id):
-		if tower != null and is_instance_valid(tower):
-			tower.apply_upgrades(false)
+	if Game.buy_up(id, map_sel):
+		var tw = tower if map_sel == 0 else tower2
+		if tw != null and is_instance_valid(tw):
+			tw.apply_upgrades(false)
 		note.text = ""
 	else:
 		note.text = "ShadowCoin tidak cukup"
@@ -284,9 +286,9 @@ func _refresh() -> void:
 	coin_label.text = "ShadowCoin %s      KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
 	for r in ROWS:
 		var id: String = str(r.id)
-		var lv: int = Game.up_level(id)
+		var lv: int = Game.up_level(id, map_sel)
 		level_labels[id].text = "Level %d / %d" % [lv, Game.UP_MAX]
-		var cost: int = Game.up_cost(id)
+		var cost: int = Game.up_cost(id, map_sel)
 		var b: Button = buttons[id]
 		if cost < 0:
 			b.text = "MAKS"

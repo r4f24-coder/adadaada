@@ -76,6 +76,7 @@ var map_tex: Texture2D = null
 var map_boss_tex: Texture2D = null
 var respawn_t := 0.0
 var hero_id := ""                  # karakter utama sesi ini
+var slot_char2 := ["", "", ""]     # sama, untuk penjaga peta 2
 var slot_char := ["", "", ""]      # id karakter yang sekarang menjaga slot (bila hasil ganti POV)
 var pov_cd := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
@@ -162,10 +163,6 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("swap"):
 		cycle_control()
 	_update_slide(delta)
-	# tower kedua memakai upgrade tower yang sama
-	if tower2 != null and not is_equal_approx(tower2.max_hp, tower.max_hp):
-		tower2.hp = minf(tower.max_hp, tower2.hp + (tower.max_hp - tower2.max_hp))
-		tower2.max_hp = tower.max_hp
 	for a in 2:
 		var tw = towers_arr[a]
 		if tw != null and float(tw_respawn[a]) > 0.0:
@@ -261,6 +258,10 @@ func slide_to(a: int) -> void:
 		banner_t = 2.0
 		return
 	_swap_back()
+	if a == 1 and not map1_guarded():
+		banner_msg = "PASANG PENJAGA DI PETA 1 DULU (SLOT 2/3)"
+		banner_t = 2.5
+		return
 	player.set_arena(a)
 	player.reparent(arena_roots[a], false)
 	player.position.x = 70.0 if a == 1 else 1210.0
@@ -372,6 +373,7 @@ func open_menu(mode: String) -> void:
 	upgrade_panel.tower = tower
 	if "map_sel" in upgrade_panel:
 		upgrade_panel.map_sel = view
+		upgrade_panel.tower2 = tower2
 	upgrade_panel.closed.connect(close_upgrade)
 	upgrade_panel.guards_changed.connect(_on_guards_changed)
 	if upgrade_panel.has_signal("ninja_changed"):
@@ -405,9 +407,9 @@ func sync_guards() -> void:
 			_spawn_guard(i, ci)
 	# penjaga peta 2: 3 slot CPU, terbuka bersama peta 2
 	for i in 3:
-		var want2: String = str(Game.guards2[i])
+		var want2: String = str(slot_char2[i]) if str(slot_char2[i]) != "" else str(Game.guards2[i])
 		var ci2: int = Game.char_index_by_id(want2) if want2 != "" else -1
-		var ok2: bool = ci2 >= 0 and map2_open and Game.owned_chars().has(want2)
+		var ok2: bool = ci2 >= 0 and map2_open and (Game.owned_chars().has(want2) or want2 == hero_id)
 		var g2 = guard2_nodes[i]
 		if g2 != null and not is_instance_valid(g2):
 			g2 = null
@@ -447,6 +449,7 @@ func _on_guards_changed() -> void:
 	# susunan penjaga diubah lewat menu: kembalikan kendali ke karakter utama dulu
 	_swap_back()
 	slot_char = ["", "", ""]
+	slot_char2 = ["", "", ""]
 	if str(Game.guards[0]) != "" and str(Game.guards[0]) != hero_id:
 		_set_hero(str(Game.guards[0]))
 	sync_guards()
@@ -471,28 +474,46 @@ func _set_hero(id: String) -> void:
 
 
 ## Penjaga di slot `i` (null bila kosong); dipakai tombol ganti hero di HUD.
+func _cur_arena() -> int:
+	return int(player.arena) if player != null and is_instance_valid(player) else 0
+
+
+func _gnodes(a: int) -> Array:
+	return guard_nodes if a == 0 else guard2_nodes
+
+
+func _slots(a: int) -> Array:
+	return slot_char if a == 0 else slot_char2
+
+
 func pov_node(i: int):
 	if i < 0 or i > 2:
 		return null
-	var g = guard_nodes[i]
+	var g = _gnodes(_cur_arena())[i]
 	if g != null and is_instance_valid(g):
 		return g
 	return null
 
 
-## Pindah kendali ke penjaga di slot `i`.
+## Pindah kendali ke penjaga di slot `i` pada peta tempat pahlawan berada.
 func pov_to(i: int) -> void:
 	var g = pov_node(i)
-	if player != null and is_instance_valid(player) and player.arena != 0:
-		return   # penjaga hanya ada di peta 1
 	if g == null or g.is_dead() or pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
 		return
 	_swap_roles(i)
 
 
 func has_guards() -> bool:
-	for g in guard_nodes:
+	for g in _gnodes(_cur_arena()):
 		if g != null and is_instance_valid(g):
+			return true
+	return false
+
+
+## Peta 1 punya penjaga hidup (syarat untuk meninggalkan peta 1).
+func map1_guarded() -> bool:
+	for g in guard_nodes:
+		if g != null and is_instance_valid(g) and not g.is_dead():
 			return true
 	return false
 
@@ -501,30 +522,32 @@ func _char_id_of(f) -> String:
 	return str(Game.chars()[f.char_idx].id)
 
 
-## Ganti sudut pandang: kendali pindah ke penjaga berikutnya, karakter lama jadi penjaga di slot itu.
+## Ganti sudut pandang: kendali pindah ke penjaga berikutnya di peta ini, karakter lama jadi penjaga di slot itu.
 func cycle_control() -> void:
-	if player != null and is_instance_valid(player) and player.arena != 0:
-		return
 	if pov_cd > 0.0 or game_over or respawn_t > 0.0 or player == null or not is_instance_valid(player) or player.is_dead():
 		return
+	var arr: Array = _gnodes(_cur_arena())
 	var start: int = 0
 	for i in 3:
-		if guard_nodes[i] != null and is_instance_valid(guard_nodes[i]) and guard_nodes[i].has_meta("pov_last"):
+		if arr[i] != null and is_instance_valid(arr[i]) and arr[i].has_meta("pov_last"):
 			start = i + 1
 	for k in 3:
 		var i: int = (start + k) % 3
-		var g = guard_nodes[i]
+		var g = arr[i]
 		if g != null and is_instance_valid(g) and not g.is_dead():
 			_swap_roles(i)
 			return
 
 
 func _swap_roles(i: int) -> void:
+	var ar: int = _cur_arena()
+	var arr: Array = _gnodes(ar)
+	var sc: Array = _slots(ar)
 	var a = player
-	var b = guard_nodes[i]
+	var b = arr[i]
 	if b == null or not is_instance_valid(b):
 		return
-	for n in guard_nodes:
+	for n in arr:
 		if n != null and is_instance_valid(n) and n.has_meta("pov_last"):
 			n.remove_meta("pov_last")
 	# pemain lama -> penjaga
@@ -533,7 +556,7 @@ func _swap_roles(i: int) -> void:
 	a.is_player = false
 	a.no_regen = false
 	a.auto_attack = false
-	a.guard_tower = tower
+	a.guard_tower = towers_arr[ar]
 	a.guard_slot = i
 	a.ai_mult = 1.3
 	a.forced_target = null
@@ -546,8 +569,8 @@ func _swap_roles(i: int) -> void:
 	b.forced_target = null
 	b.auto_recover = false
 	_base_hp = float(b.get_meta("base_hp", b.max_hp))
-	slot_char[i] = _char_id_of(a)
-	guard_nodes[i] = a
+	sc[i] = _char_id_of(a)
+	arr[i] = a
 	player = b
 	Game.char_id = _char_id_of(b)
 	pov_cd = 1.0
@@ -559,8 +582,11 @@ func _swap_roles(i: int) -> void:
 func _swap_back() -> void:
 	if player == null or not is_instance_valid(player) or _char_id_of(player) == hero_id:
 		return
+	var ar: int = _cur_arena()
+	var arr: Array = _gnodes(ar)
+	var sc: Array = _slots(ar)
 	for i in 3:
-		if str(slot_char[i]) == hero_id and guard_nodes[i] != null and is_instance_valid(guard_nodes[i]):
+		if str(sc[i]) == hero_id and arr[i] != null and is_instance_valid(arr[i]):
 			_swap_roles(i)
 			return
 
