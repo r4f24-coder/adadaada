@@ -150,6 +150,8 @@ const POTION_PRICE := 1000              # ShadowCoin per potion
 static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
+const MAP2_LEVEL := 25                 # level akun untuk membuka peta 2 (dan 3 slot penjaganya)
+static var guards2 := ["", "", ""]    # penjaga peta 2 (3 slot, semuanya CPU)
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
 static var pity := {}                  # banner id -> jumlah tarikan sejak karakter terakhir (jaminan)
 static var owned: Array = []          # karakter milik pemain dari gacha (diisi fitur gacha nanti)
@@ -270,6 +272,18 @@ static func login(n: String) -> void:
 	if typeof(gl) == TYPE_ARRAY:
 		for i in mini(3, gl.size()):
 			guards[i] = str(gl[i])
+	guards2 = ["", "", ""]
+	var gl2 = d.get("guards2", [])
+	if typeof(gl2) == TYPE_ARRAY:
+		for i in mini(3, gl2.size()):
+			guards2[i] = str(gl2[i])
+	var seen2 := {}
+	for i2 in 3:
+		var g2: String = str(guards2[i2])
+		if g2 != "" and seen2.has(g2):
+			guards2[i2] = ""
+		elif g2 != "":
+			seen2[g2] = true
 	owned = []
 	var ol = d.get("owned", [])
 	if typeof(ol) == TYPE_ARRAY:
@@ -288,7 +302,7 @@ static func login(n: String) -> void:
 			seen[gid] = true
 	if gacha_on:
 		# pemain lama: karakter yang sudah dipasang sebagai penjaga tetap dimiliki; Naruto (pahlawan) selalu dimiliki
-		for gid in ["naruto"] + guards:
+		for gid in ["naruto"] + guards + guards2:
 			if str(gid) != "" and not owned.has(str(gid)):
 				owned.append(str(gid))
 	var f := FileAccess.open(LAST_NICK, FileAccess.WRITE)
@@ -300,7 +314,7 @@ static func login(n: String) -> void:
 static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
-		"guards": guards, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
+		"guards": guards, "guards2": guards2, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
 		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
 
 
@@ -326,7 +340,7 @@ static func make_code(d: Dictionary) -> String:
 		"shadow": int(d.get("shadow", 0)), "jounin": int(d.get("jounin", 0)), "kage": int(d.get("kage", 0)),
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
-		"guards": d.get("guards", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
+		"guards": d.get("guards", []), "guards2": d.get("guards2", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
 		"pity": d.get("pity", {}), "nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
@@ -358,7 +372,7 @@ static func decode_code(code: String) -> Dictionary:
 		"shadow": maxi(0, int(d.get("shadow", 0))), "jounin": maxi(0, int(d.get("jounin", 0))), "kage": maxi(0, int(d.get("kage", 0))),
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
-		"guards": _str_list(d.get("guards", []), 3), "owned": _str_list(d.get("owned", []), 200),
+		"guards": _str_list(d.get("guards", []), 3), "guards2": _str_list(d.get("guards2", []), 3), "owned": _str_list(d.get("owned", []), 200),
 		"pity": _int_map(d.get("pity", {}), 100000), "nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
@@ -450,6 +464,17 @@ static func add_owned(id: String) -> void:
 	if not owned.has(id):
 		owned.append(id)
 		save_profile()
+
+
+## Daftar penjaga peta `m` (0 = peta 1, 1 = peta 2).
+static func guards_of(m: int) -> Array:
+	return guards if m == 0 else guards2
+
+
+static func guard_unlocked_in(m: int, slot: int) -> bool:
+	if m == 0:
+		return guard_unlocked(slot)
+	return level() >= MAP2_LEVEL
 
 
 static func guard_unlocked(slot: int) -> bool:

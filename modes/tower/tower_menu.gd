@@ -29,6 +29,8 @@ var slot_cover: Array = []
 var slot_holder: Array = []
 var slot_skin: Array = []
 var slot_shown: Array = ["?", "?", "?"]
+var map_sel := 0                 # penjaga peta berapa yang sedang diatur (0 = peta 1, 1 = peta 2)
+var map_btns: Array = []
 
 
 func _ready() -> void:
@@ -56,7 +58,16 @@ func _ready() -> void:
 	add_child(catcher)
 
 	_label("TOWER", Vector2(124, 58), 34, Color("ffd166"), 200, HORIZONTAL_ALIGNMENT_LEFT)
-	coin_label = _label("", Vector2(330, 66), 22, Color("ffd166"), 620, HORIZONTAL_ALIGNMENT_CENTER)
+	for m in 2:
+		var mb := Button.new()
+		mb.text = "PETA %d" % (m + 1)
+		mb.position = Vector2(300.0 + 124.0 * m, 58)
+		mb.size = Vector2(116, 44)
+		mb.add_theme_font_size_override("font_size", 20)
+		mb.pressed.connect(_set_map.bind(m))
+		add_child(mb)
+		map_btns.append(mb)
+	coin_label = _label("", Vector2(560, 66), 20, Color("ffd166"), 520, HORIZONTAL_ALIGNMENT_CENTER)
 	var close := Button.new()
 	close.text = "X"
 	close.position = Vector2(1100, 58)
@@ -172,24 +183,35 @@ func _slot(i: int, x: float, y: float) -> void:
 	slot_cover.append(cover)
 
 
-func _cycle(i: int, dir: int) -> void:
-	if not Game.guard_unlocked(i):
+func _set_map(m: int) -> void:
+	if m == 1 and not Game.guard_unlocked_in(1, 0):
+		note.text = "Peta 2 terbuka di level %d" % Game.MAP2_LEVEL
 		return
+	note.text = ""
+	map_sel = m
+	slot_shown = ["?", "?", "?"]
+	_refresh()
+
+
+func _cycle(i: int, dir: int) -> void:
+	if not Game.guard_unlocked_in(map_sel, i):
+		return
+	var gl: Array = Game.guards_of(map_sel)
 	# satu tower tidak boleh berisi ninja yang sama; slot 1 (yang dikendalikan) tidak boleh kosong
-	var opts: Array = [] if i == 0 else [""]
+	var opts: Array = [] if (map_sel == 0 and i == 0) else [""]
 	for oid in Game.owned_chars():
 		var used := false
 		for k in 3:
-			if k != i and str(Game.guards[k]) == str(oid):
+			if k != i and str(gl[k]) == str(oid):
 				used = true
 		if not used:
 			opts.append(oid)
 	if opts.is_empty():
 		return
-	var cur: int = opts.find(str(Game.guards[i]))
+	var cur: int = opts.find(str(gl[i]))
 	if cur < 0:
 		cur = 0
-	Game.guards[i] = opts[(cur + dir + opts.size()) % opts.size()]
+	gl[i] = opts[(cur + dir + opts.size()) % opts.size()]
 	Game.save_profile()
 	guards_changed.emit()
 	_refresh()
@@ -255,13 +277,16 @@ func _refresh() -> void:
 		else:
 			b.text = "UPGRADE  %s" % _fmt(cost)
 			b.disabled = int(Game.coins["shadow"]) < cost
+	for m in map_btns.size():
+		map_btns[m].disabled = m == map_sel
 	for i in 3:
-		var unlocked: bool = Game.guard_unlocked(i)
-		var want: String = str(Game.guards[i]) if unlocked else ""
+		var unlocked: bool = Game.guard_unlocked_in(map_sel, i)
+		var want: String = str(Game.guards_of(map_sel)[i]) if unlocked else ""
 		if slot_shown[i] != want:
 			_set_slot_skin(i, want)
 		slot_name[i].text = ("%s  Lv %d" % [_char_name(want), Game.ninja_level(want)] if want != "" else "(KOSONG)") if unlocked else "TERKUNCI"
-		slot_note[i].text = "Terbuka" if unlocked else "Buka di LV %d" % int(Game.GUARD_UNLOCK[i])
+		slot_note[i].text = "Terbuka" if unlocked else "Buka di LV %d" % (int(Game.GUARD_UNLOCK[i]) if map_sel == 0 else Game.MAP2_LEVEL)
+		slot_title[i].text = "PENJAGA 1 (KAMU)" if (map_sel == 0 and i == 0) else "PENJAGA %d" % (i + 1)
 		slot_note[i].add_theme_color_override("font_color", Color("7bd88f") if unlocked else Color("ff9f9f"))
 		slot_cover[i].visible = not unlocked
 		for b in slot_btns[i]:

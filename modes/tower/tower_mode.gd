@@ -17,7 +17,7 @@ const POTION_CH_BELOW := 0.2       # dipakai otomatis saat chakra di bawah 20%
 const ArenaScript = preload("res://modes/tower/arena_root.gd")
 const MAP2_PATH := "res://modes/tower/images/map2.jpg"
 const TOWER2_PATH := "res://modes/tower/images/tower2.png"
-const MAP2_MIN_LEVEL := 25         # peta 2 terbuka di level akun ini
+const MAP2_MIN_LEVEL := Game.MAP2_LEVEL         # peta 2 terbuka di level akun ini
 const SLIDE_SPEED := 3.2           # kecepatan geser antar peta (peta per detik)
 const MAP_BOSS_PATH := "res://modes/tower/images/map_boss.jpg"
 const LANE_MIN := 590.0
@@ -63,6 +63,8 @@ var upgrade_open := false
 var upgrade_rect := Rect2(320, 60, 640, 390)
 var guard_nodes := [null, null, null]
 var guard_respawn := [0.0, 0.0, 0.0]
+var guard2_nodes := [null, null, null]   # penjaga peta 2
+var guard2_respawn := [0.0, 0.0, 0.0]
 var panel_layer: CanvasLayer = null
 var hud_node = null
 var upgrade_panel = null
@@ -212,6 +214,15 @@ func _process(delta: float) -> void:
 				g.queue_free()
 				guard_nodes[i] = null
 				sync_guards()
+	for i in 3:
+		var g2 = guard2_nodes[i]
+		if g2 != null and is_instance_valid(g2) and g2.is_dead():
+			guard2_respawn[i] = float(guard2_respawn[i]) + delta
+			if float(guard2_respawn[i]) >= 15.0:
+				guard2_respawn[i] = 0.0
+				g2.queue_free()
+				guard2_nodes[i] = null
+				sync_guards()
 	# musuh muncul terus-menerus di tiap medan yang aktif (tanpa wave), jumlah di lapangan dibatasi
 	for a in 2:
 		if a == 1 and not map2_open:
@@ -262,6 +273,7 @@ func slide_to(a: int) -> void:
 func _unlock_map2() -> void:
 	map2_open = true
 	tower2.visible = true
+	sync_guards()
 	banner_msg = "PETA 2 TERBUKA! GESER LAYAR KE KANAN"
 	banner_t = 3.5
 
@@ -358,6 +370,8 @@ func open_menu(mode: String) -> void:
 		upgrade_panel.mode = mode
 		upgrade_rect = Rect2(320, 60, 640, 390)
 	upgrade_panel.tower = tower
+	if "map_sel" in upgrade_panel:
+		upgrade_panel.map_sel = view
 	upgrade_panel.closed.connect(close_upgrade)
 	upgrade_panel.guards_changed.connect(_on_guards_changed)
 	if upgrade_panel.has_signal("ninja_changed"):
@@ -389,6 +403,21 @@ func sync_guards() -> void:
 			g = null
 		if ok and g == null:
 			_spawn_guard(i, ci)
+	# penjaga peta 2: 3 slot CPU, terbuka bersama peta 2
+	for i in 3:
+		var want2: String = str(Game.guards2[i])
+		var ci2: int = Game.char_index_by_id(want2) if want2 != "" else -1
+		var ok2: bool = ci2 >= 0 and map2_open and Game.owned_chars().has(want2)
+		var g2 = guard2_nodes[i]
+		if g2 != null and not is_instance_valid(g2):
+			g2 = null
+			guard2_nodes[i] = null
+		if g2 != null and (not ok2 or g2.char_idx != ci2):
+			g2.queue_free()
+			guard2_nodes[i] = null
+			g2 = null
+		if ok2 and g2 == null:
+			_spawn_guard(i, ci2, 1)
 
 
 ## Pasang upgrade karakter (HP/ATK/chakra) dan aura bintang maksimal.
@@ -405,7 +434,7 @@ func refresh_char_mods() -> void:
 	if player != null and is_instance_valid(player):
 		_apply_char_mods(player, _char_id_of(player))
 		_apply_level(false)
-	for g in guard_nodes:
+	for g in guard_nodes + guard2_nodes:
 		if g != null and is_instance_valid(g):
 			var ratio: float = g.hp / maxf(g.max_hp, 1.0)
 			_apply_char_mods(g, _char_id_of(g))
@@ -536,10 +565,11 @@ func _swap_back() -> void:
 			return
 
 
-func _spawn_guard(i: int, ci: int) -> void:
-	var g = _spawn(0, Vector2(tower.position.x + (-190.0 if i != 1 else 190.0), 640.0), false, Color("3b6ea5"), Color("4cc9f0"))
+func _spawn_guard(i: int, ci: int, a: int = 0) -> void:
+	var gx: float = [-190.0, 190.0, -290.0][i]
+	var g = _spawn(0, Vector2(towers_arr[a].position.x + gx, 640.0), false, Color("3b6ea5"), Color("4cc9f0"), a)
 	g.set_team([ci])
-	g.guard_tower = tower
+	g.guard_tower = towers_arr[a]
 	g.guard_slot = i
 	g.set_meta("base_hp", g.max_hp)
 	_apply_char_mods(g, str(Game.chars()[ci].id))
@@ -547,7 +577,10 @@ func _spawn_guard(i: int, ci: int) -> void:
 	g.ai_mult = 1.3
 	g.dmg_mult = g.up_atk
 	g.hp = g.max_hp
-	guard_nodes[i] = g
+	if a == 0:
+		guard_nodes[i] = g
+	else:
+		guard2_nodes[i] = g
 
 
 ## ATK monster mengikuti level monster itu sendiri (acak 1 .. level pemain).
@@ -770,7 +803,7 @@ func _auto_potions(delta: float) -> void:
 		return
 	# satu stok potion untuk semua: pahlawan dan ninja penjaga memakainya otomatis saat HP/chakra rendah
 	var who: Array = [player]
-	for g in guard_nodes:
+	for g in guard_nodes + guard2_nodes:
 		who.append(g)
 	for f in who:
 		if f == null or not is_instance_valid(f) or f.is_dead():

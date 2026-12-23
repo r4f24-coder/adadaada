@@ -17,11 +17,13 @@ func set_blend(b: float) -> void:
 func _draw() -> void:
 	if map_tex != null:
 		# gambar peta menutupi layar 1280x720 (dipotong sedikit di kiri-kanan)
-		var h := 720.0
-		var w := map_tex.get_size().x * h / map_tex.get_size().y
-		draw_texture_rect(map_tex, Rect2((1280.0 - w) * 0.5, 0, w, h), false)
+		# hanya bagian yang tampil di layar (0..1280); tepi yang terpotong tidak boleh bocor ke medan sebelah
+		var ts: Vector2 = map_tex.get_size()
+		var w: float = ts.x * 720.0 / ts.y
+		var crop: float = maxf(0.0, (w - 1280.0) * 0.5) * ts.y / 720.0
+		draw_texture_rect_region(map_tex, Rect2(0, 0, 1280, 720), Rect2(crop, 0.0, ts.x - 2.0 * crop, ts.y))
 	else:
 		draw_rect(Rect2(0, 0, 1280, 720), Color("3d2c2e"))
 	if boss_tex != null and blend > 0.0:
 		# ukuran & posisi sama dengan peta biasa (tinggi 720, lebar 1440, dipotong kiri-kanan)
-		draw_texture_rect_region(boss_tex, Rect2(-80, 0, 1440, 720), Rect2(0, 45, 1440, 720), Color(1, 1, 1, blend))
+		draw_texture_rect_region(boss_tex, Rect2(0, 0, 1280, 720), Rect2(80, 45, 1280, 720), Color(1, 1, 1, blend))
