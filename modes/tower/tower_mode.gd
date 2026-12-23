@@ -432,6 +432,9 @@ func _apply_char_mods(f, id: String) -> void:
 	f.max_energy = 100.0 * Game.char_up_mult(id, "ch")
 	f.energy = minf(f.energy, f.max_energy)
 	f.aura_on = Game.star_of(id) >= Game.STAR_MAX
+	var cr: Vector2 = Game.char_crit(id)
+	f.crit_chance = cr.x
+	f.crit_mult = cr.y
 
 
 ## Level ninja berubah (dibeli di menu): pasang ulang pengali HP/ATK/chakra pada pahlawan dan penjaga.
@@ -725,6 +728,15 @@ func _drop_coins(f, is_boss: bool) -> void:
 		f.get_parent().add_child(c)
 
 
+## Undi drop kartu equip (monster kecil jarang, bos lebih sering).
+func _drop_card(is_boss: bool) -> void:
+	var c: Dictionary = Game.roll_card_drop(is_boss)
+	if c.is_empty():
+		return
+	banner_msg = "KARTU %s DAPAT: %s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c).replace("\n", ", ")]
+	banner_t = 3.5
+
+
 func _on_tower_destroyed(a: int) -> void:
 	if float(tw_respawn[a]) <= 0.0:
 		tw_respawn[a] = TOWER_REBUILD_TIME
@@ -747,6 +759,7 @@ func _on_died(f) -> void:
 	Game.kills += 1
 	_add_xp(XP_BOSS if is_boss else XP_MONSTER + int(round(0.6 * float(int(f.get_meta("mlv", 1)) - 1))))
 	_drop_coins(f, is_boss)
+	_drop_card(is_boss)
 	if is_boss:
 		banner_msg = "BOS %s TUMBANG!" % boss_name
 		banner_t = 2.0

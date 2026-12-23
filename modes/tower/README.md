@@ -118,3 +118,10 @@ Teknis: tiap medan adalah node `arena_root.gd` (menggambar peta, menampung petar
 Penjaga per peta: menu tower mengikuti peta tempat kamu berada (ketuk tower peta 1 atau peta 2; tombol PETA 1/2 sudah dihapus). Peta 1: slot 1 = pahlawan yang dikendalikan, slot 2-3 penjaga (LV 20/30). Peta 2: tiga slot penjaga CPU, terbuka bersama peta 2 (`Game.MAP2_LEVEL`, 25). Satu ninja hanya boleh terpasang di satu slot di peta mana pun; memilih ninja yang sudah terpasang di tempat lain menukar posisinya (`Game.guards`, `Game.guards2`, tersimpan di profil dan kode save).
 
 Tower tiap peta punya upgrade sendiri (`Game.tower_up`, `Game.tower_up2`; menu tower mengikuti tab PETA 1/2). Meninggalkan peta 1 butuh minimal satu penjaga hidup di peta itu. Ganti hero (POV) berlaku di peta tempat pahlawan berada, termasuk tiga penjaga peta 2.
+
+## Kartu equip dan critical
+- Tiap ninja punya 4 slot kartu (menu profil, tengah atas). Kartu = stat 1-2 bonus dari HP, ATK, Chakra, Crit%, CritDMG%. Kelangkaan Biasa (1 stat) / Langka / Epik (2 stat) menentukan besar bonus (`Game.CARD_VAL`).
+- Satu kartu hanya untuk satu ninja; memasang kartu yang dipakai ninja lain memindahkannya. Kartu bisa dipasang ke ninja mana pun.
+- Kartu jatuh dari monster (`CARD_DROP_MONSTER` 1,2%) dan bos (`CARD_DROP_BOSS` 20%); inventaris maks `CARD_MAX` 100. Kartu yang tidak dipakai bisa dijual (Biasa 500, Langka 3.000 ShadowCoin; tombol di pemilih kartu).
+- Crit: dasar 5% peluang, damage x1,5 (hanya pahlawan/penjaga). Kartu menambah peluang (poin %) dan pengali. Diterapkan di `Fighter.take_hit` (label "CRIT!").
+- Disimpan di profil/kode ekspor: `cards`, `equip`, `cseq`.

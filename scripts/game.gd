@@ -136,6 +136,22 @@ static var coins := {"shadow": 0, "jounin": 0, "kage": 0}
 static var kills := 0
 const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
+# ---- kartu equip (4 slot per ninja) dan critical
+const CARD_MAX := 100
+const CARD_STATS := ["hp", "atk", "ch", "crit", "cdmg"]
+const CARD_VAL := {"hp": [5, 10, 18], "atk": [4, 8, 14], "ch": [5, 10, 16], "crit": [2, 4, 7], "cdmg": [10, 20, 35]}   # bonus (%) per kelangkaan
+const CARD_NAME := {"hp": "HP", "atk": "ATK", "ch": "CHAKRA", "crit": "CRIT", "cdmg": "CRIT DMG"}
+const CARD_RARITY := ["BIASA", "LANGKA", "EPIK"]
+const CARD_SELL := [500, 3000, 15000]
+const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster kecil
+const CARD_DROP_BOSS := 20.0              # dari bos
+const CARD_RARITY_MONSTER := [88, 11, 1]  # bobot kelangkaan
+const CARD_RARITY_BOSS := [50, 38, 12]
+const CRIT_BASE := 0.05                   # peluang crit dasar ninja
+const CRIT_DMG_BASE := 1.5                # pengali damage crit dasar
+static var cards: Array = []              # [{"id": int, "r": kelangkaan, "s": [stat], "v": [nilai]}]
+static var equip := {}                    # id ninja -> [id kartu x4] (-1 = kosong)
+static var card_seq := 1
 static var tower_up2 := {"hp": 0, "regen": 0, "armor": 0}     # upgrade tower peta 2 (terpisah)
 static var tower_up := {"hp": 0, "regen": 0, "armor": 0}      # level upgrade tower (disimpan di profil)
 const GUARD_UNLOCK := [0, 20, 30]     # level pemain untuk membuka penjaga ke-1, ke-2, ke-3
@@ -274,6 +290,7 @@ static func login(n: String) -> void:
 	if typeof(gl) == TYPE_ARRAY:
 		for i in mini(3, gl.size()):
 			guards[i] = str(gl[i])
+	_load_cards(d)
 	guards2 = ["", "", ""]
 	var gl2 = d.get("guards2", [])
 	if typeof(gl2) == TYPE_ARRAY:
@@ -323,7 +340,7 @@ static func _profile_dict() -> Dictionary:
 	return {"nickname": nick, "shadow": coins["shadow"], "jounin": coins["jounin"], "kage": coins["kage"], "kills": kills, "xp": xp, "char": char_id,
 		"up_hp": tower_up["hp"], "up_regen": tower_up["regen"], "up_armor": tower_up["armor"],
 		"up2_hp": tower_up2["hp"], "up2_regen": tower_up2["regen"], "up2_armor": tower_up2["armor"],
-		"guards": guards, "guards2": guards2, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
+		"cards": cards, "equip": equip, "cseq": card_seq, "guards": guards, "guards2": guards2, "owned": owned, "border": border, "pot_hp": potions["hp"], "pot_ch": potions["chakra"],
 		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
 
 
@@ -350,7 +367,7 @@ static func make_code(d: Dictionary) -> String:
 		"kills": int(d.get("kills", 0)), "xp": int(d.get("xp", 0)), "char": str(d.get("char", "")),
 		"up_hp": int(d.get("up_hp", 0)), "up_regen": int(d.get("up_regen", 0)), "up_armor": int(d.get("up_armor", 0)),
 		"up2_hp": int(d.get("up2_hp", 0)), "up2_regen": int(d.get("up2_regen", 0)), "up2_armor": int(d.get("up2_armor", 0)),
-		"guards": d.get("guards", []), "guards2": d.get("guards2", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
+		"cards": d.get("cards", []), "equip": d.get("equip", {}), "cseq": d.get("cseq", 1), "guards": d.get("guards", []), "guards2": d.get("guards2", []), "owned": d.get("owned", []), "border": str(d.get("border", "green")), "pot_hp": int(d.get("pot_hp", 0)), "pot_ch": int(d.get("pot_ch", 0)),
 		"pity": d.get("pity", {}), "nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
@@ -383,7 +400,7 @@ static func decode_code(code: String) -> Dictionary:
 		"kills": maxi(0, int(d.get("kills", 0))), "xp": maxi(0, int(d.get("xp", 0))), "char": str(d.get("char", "")),
 		"up_hp": clampi(int(d.get("up_hp", 0)), 0, UP_MAX), "up_regen": clampi(int(d.get("up_regen", 0)), 0, UP_MAX), "up_armor": clampi(int(d.get("up_armor", 0)), 0, UP_MAX),
 		"up2_hp": clampi(int(d.get("up2_hp", 0)), 0, UP_MAX), "up2_regen": clampi(int(d.get("up2_regen", 0)), 0, UP_MAX), "up2_armor": clampi(int(d.get("up2_armor", 0)), 0, UP_MAX),
-		"guards": _str_list(d.get("guards", []), 3), "guards2": _str_list(d.get("guards2", []), 3), "owned": _str_list(d.get("owned", []), 200),
+		"cards": d.get("cards", []), "equip": d.get("equip", {}), "cseq": maxi(1, int(d.get("cseq", 1))), "guards": _str_list(d.get("guards", []), 3), "guards2": _str_list(d.get("guards2", []), 3), "owned": _str_list(d.get("owned", []), 200),
 		"pity": _int_map(d.get("pity", {}), 100000), "nlv": _merge_nlv(_int_map(d.get("nlv", {}), NINJA_MAX), d.get("cup", {})), "stars": _int_map(d.get("stars", {}), STAR_MAX), "frags": _int_map(d.get("frags", {}), 1000000),
 		"pot_hp": maxi(0, int(d.get("pot_hp", 0))), "pot_ch": maxi(0, int(d.get("pot_ch", 0))),
 		"border": str(d.get("border", "green")) if BORDERS.has(str(d.get("border", "green"))) else "green",
@@ -451,6 +468,162 @@ static func buy_up(kind: String, m: int = 0) -> bool:
 		tower_up2[kind] = up_level(kind, 1) + 1
 	save_profile()
 	return true
+
+
+# ---------------------------------------------------------------- kartu equip
+
+static func new_card(r: int) -> Dictionary:
+	var pool: Array = CARD_STATS.duplicate()
+	pool.shuffle()
+	var n: int = 1 if r == 0 else 2
+	var s: Array = []
+	var v: Array = []
+	for k in n:
+		s.append(str(pool[k]))
+		v.append(int(CARD_VAL[str(pool[k])][r]))
+	var c := {"id": card_seq, "r": r, "s": s, "v": v}
+	card_seq += 1
+	return c
+
+
+static func _roll_rarity(w: Array) -> int:
+	var sum := 0
+	for x in w:
+		sum += int(x)
+	var r: int = randi() % maxi(sum, 1)
+	for i in w.size():
+		r -= int(w[i])
+		if r < 0:
+			return i
+	return 0
+
+
+## Undi drop kartu. Mengembalikan kartu baru ({} bila tidak jatuh atau inventaris penuh).
+static func roll_card_drop(is_boss: bool) -> Dictionary:
+	if cards.size() >= CARD_MAX:
+		return {}
+	if randf() * 100.0 >= (CARD_DROP_BOSS if is_boss else CARD_DROP_MONSTER):
+		return {}
+	var c: Dictionary = new_card(_roll_rarity(CARD_RARITY_BOSS if is_boss else CARD_RARITY_MONSTER))
+	cards.append(c)
+	save_profile()
+	return c
+
+
+static func card_by_id(cid: int) -> Dictionary:
+	for c in cards:
+		if int(c["id"]) == cid:
+			return c
+	return {}
+
+
+static func equip_slots(nid: String) -> Array:
+	if not equip.has(nid) or typeof(equip[nid]) != TYPE_ARRAY or equip[nid].size() != 4:
+		equip[nid] = [-1, -1, -1, -1]
+	return equip[nid]
+
+
+## Pemilik kartu (id ninja yang memakainya, "" bila belum dipakai).
+static func card_owner(cid: int) -> String:
+	for nid in equip:
+		if equip[nid].has(cid):
+			return str(nid)
+	return ""
+
+
+## Pasang kartu ke slot ninja. Kartu yang sedang dipakai ninja lain dipindahkan.
+static func equip_card(nid: String, slot: int, cid: int) -> void:
+	for other in equip:
+		var arr: Array = equip[other]
+		for k in arr.size():
+			if int(arr[k]) == cid:
+				arr[k] = -1
+	equip_slots(nid)[slot] = cid
+	save_profile()
+
+
+static func unequip_card(nid: String, slot: int) -> void:
+	equip_slots(nid)[slot] = -1
+	save_profile()
+
+
+## Jual semua kartu kelangkaan `r` yang tidak sedang dipakai. Mengembalikan jumlah ShadowCoin yang didapat.
+static func sell_unequipped(r: int) -> int:
+	var keep: Array = []
+	var got := 0
+	for c in cards:
+		if int(c["r"]) == r and card_owner(int(c["id"])) == "":
+			got += int(CARD_SELL[r])
+		else:
+			keep.append(c)
+	cards = keep
+	if got > 0:
+		coins["shadow"] = int(coins["shadow"]) + got
+		save_profile()
+	return got
+
+
+## Total bonus (%) dari kartu yang dipasang ninja untuk satu jenis stat.
+static func card_bonus(nid: String, stat: String) -> float:
+	if not equip.has(nid):
+		return 0.0
+	var total := 0.0
+	for cid in equip[nid]:
+		var c: Dictionary = card_by_id(int(cid))
+		if c.is_empty():
+			continue
+		for k in c["s"].size():
+			if str(c["s"][k]) == stat:
+				total += float(c["v"][k])
+	return total
+
+
+## [peluang crit, pengali damage crit] ninja.
+static func char_crit(nid: String) -> Vector2:
+	return Vector2(CRIT_BASE + card_bonus(nid, "crit") / 100.0, CRIT_DMG_BASE + card_bonus(nid, "cdmg") / 100.0)
+
+
+static func card_text(c: Dictionary) -> String:
+	var parts: Array = []
+	for k in c["s"].size():
+		parts.append("%s +%d%%" % [str(CARD_NAME[str(c["s"][k])]), int(c["v"][k])])
+	return "\n".join(PackedStringArray(parts))
+
+
+static func _load_cards(d: Dictionary) -> void:
+	cards = []
+	var cl = d.get("cards", [])
+	if typeof(cl) == TYPE_ARRAY:
+		for c in cl:
+			if typeof(c) != TYPE_DICTIONARY or cards.size() >= CARD_MAX:
+				continue
+			var r: int = clampi(int(c.get("r", 0)), 0, 2)
+			var s: Array = []
+			var v: Array = []
+			var sl = c.get("s", [])
+			var vl = c.get("v", [])
+			if typeof(sl) == TYPE_ARRAY and typeof(vl) == TYPE_ARRAY:
+				for k in mini(sl.size(), vl.size()):
+					if CARD_STATS.has(str(sl[k])):
+						s.append(str(sl[k]))
+						v.append(int(vl[k]))
+			if not s.is_empty():
+				cards.append({"id": int(c.get("id", 0)), "r": r, "s": s, "v": v})
+	card_seq = maxi(1, int(d.get("cseq", 1)))
+	for c in cards:
+		card_seq = maxi(card_seq, int(c["id"]) + 1)
+	equip = {}
+	var ed = d.get("equip", {})
+	if typeof(ed) == TYPE_DICTIONARY:
+		for nid in ed:
+			var arr = ed[nid]
+			if typeof(arr) == TYPE_ARRAY:
+				var out: Array = [-1, -1, -1, -1]
+				for k in mini(4, arr.size()):
+					var cid: int = int(arr[k])
+					if not card_by_id(cid).is_empty() and card_owner(cid) == "":
+						out[k] = cid
+				equip[str(nid)] = out
 
 
 # ---------------------------------------------------------------- penjaga tower
@@ -601,7 +774,7 @@ static func ninja_level(id: String) -> int:
 
 ## Pengali stat dari level ninja: 1 + bonus per level x (level - 1).
 static func char_up_mult(id: String, kind: String) -> float:
-	return 1.0 + float(NINJA_STEP[kind]) * float(ninja_level(id) - 1)
+	return 1.0 + float(NINJA_STEP[kind]) * float(ninja_level(id) - 1) + card_bonus(id, kind) / 100.0
 
 
 ## Biaya ShadowCoin untuk naik dari level L ke L+1: 800 + 120 x L^1,5 (L=1: 920, L=50: 43.000, L=100: 120.800).

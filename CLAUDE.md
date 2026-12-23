@@ -39,4 +39,5 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Level akun (maks 150) terpisah dari level ninja (maks 150, dibeli dengan ShadowCoin); level akun tidak menambah kekuatan.
 - Bos Deidara: HP dan ATK TETAP (tidak naik mengikuti level). Peta 2 terbuka di `Game.MAP2_LEVEL`.
 - Drop koin: lihat `DROP_MONSTER` / `DROP_BOSS` di `tower_mode.gd`. Rate gacha di `Game.BANNERS`.
+- Kartu equip: 4 slot per ninja, satu kartu hanya di satu ninja, drop dari monster/bos, 3 kelangkaan (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
 - Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.

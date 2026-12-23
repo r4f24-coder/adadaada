@@ -43,6 +43,11 @@ var prev_btn: Button
 var next_btn: Button
 var page_label: Label
 var drag_x := -1.0
+var slot_frame: Array = []
+var slot_btn: Array = []
+var picker: Control = null
+var pick_slot := 0
+var pick_page := 0
 
 
 func _ready() -> void:
@@ -78,23 +83,39 @@ func _ready() -> void:
 	add_child(close)
 
 	# kiri: upgrade bintang
-	_box(Vector2(120, 112), Vector2(510, 190))
-	st_name = _label("", Vector2(132, 118), 30, Color("ffe27a"), 486, HORIZONTAL_ALIGNMENT_LEFT)
-	st_info = _label("", Vector2(132, 164), 19, Color("ff9ee8"), 486, HORIZONTAL_ALIGNMENT_LEFT)
+	_box(Vector2(120, 112), Vector2(300, 190))
+	st_name = _label("", Vector2(130, 118), 24, Color("ffe27a"), 280, HORIZONTAL_ALIGNMENT_LEFT)
+	st_info = _label("", Vector2(130, 158), 15, Color("ff9ee8"), 280, HORIZONTAL_ALIGNMENT_LEFT)
 	st_btn = Button.new()
-	st_btn.position = Vector2(140, 222)
-	st_btn.size = Vector2(470, 60)
-	st_btn.add_theme_font_size_override("font_size", 22)
+	st_btn.position = Vector2(130, 232)
+	st_btn.size = Vector2(280, 58)
+	st_btn.add_theme_font_size_override("font_size", 19)
 	st_btn.pressed.connect(_star)
 	add_child(st_btn)
 
 	# kanan: upgrade level
-	_box(Vector2(650, 112), Vector2(510, 190))
-	lv_title = _label("", Vector2(662, 116), 28, Color.WHITE, 486, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_eff = _label("", Vector2(662, 154), 18, Color("ffd166"), 486, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_hint = _label("", Vector2(662, 180), 14, Color(1, 1, 1, 0.6), 486, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_up1 = _btn(Vector2(664, 214), Vector2(228, 70), _up.bind(1))
-	lv_up10 = _btn(Vector2(906, 214), Vector2(238, 70), _up.bind(10))
+	_box(Vector2(850, 112), Vector2(310, 190))
+	lv_title = _label("", Vector2(860, 116), 22, Color.WHITE, 290, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_eff = _label("", Vector2(860, 148), 15, Color("ffd166"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_hint = _label("", Vector2(860, 196), 15, Color("9ee8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_up1 = _btn(Vector2(860, 234), Vector2(143, 58), _up.bind(1))
+	lv_up10 = _btn(Vector2(1007, 234), Vector2(143, 58), _up.bind(10))
+	lv_up1.add_theme_font_size_override("font_size", 15)
+	lv_up10.add_theme_font_size_override("font_size", 15)
+
+	# tengah: 4 slot kartu equip (2x2)
+	for k in 4:
+		var sx: float = 430.0 + 206.0 * (k % 2)
+		var sy: float = 112.0 + 100.0 * (k / 2)
+		slot_frame.append(_box(Vector2(sx, sy), Vector2(200, 90)))
+		var sb := Button.new()
+		sb.flat = true
+		sb.position = Vector2(sx, sy)
+		sb.size = Vector2(200, 90)
+		sb.add_theme_font_size_override("font_size", 15)
+		sb.pressed.connect(_open_picker.bind(k))
+		add_child(sb)
+		slot_btn.append(sb)
 
 	# bawah: daftar ninja
 	var line := ColorRect.new()
@@ -325,6 +346,7 @@ func _refresh() -> void:
 	next_btn.visible = ids.size() > VISIBLE
 	page_label.text = "%d ninja" % ids.size() + ("   (geser untuk melihat lainnya)" if ids.size() > VISIBLE else "")
 
+	_refresh_slots()
 	if sel_id == "":
 		st_name.text = "(belum ada ninja)"
 		return
@@ -342,8 +364,9 @@ func _refresh() -> void:
 		st_btn.disabled = Game.fragments_of(sid) < cost
 	var lv: int = Game.ninja_level(sid)
 	lv_title.text = "LEVEL NINJA  %d / %d" % [lv, Game.NINJA_MAX]
-	lv_eff.text = "HP +%d%%   ATK +%d%%   CHAKRA +%d%%" % [int(round(float(Game.NINJA_STEP["hp"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["atk"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["ch"]) * 100.0 * (lv - 1)))]
-	lv_hint.text = "Tiap level: HP +5%, ATK +4%, chakra +0,4%."
+	lv_eff.text = "HP +%d%%   ATK +%d%%\nCHAKRA +%d%%   (+kartu)" % [int(round(float(Game.NINJA_STEP["hp"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "hp"))), int(round(float(Game.NINJA_STEP["atk"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "atk"))), int(round(float(Game.NINJA_STEP["ch"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "ch")))]
+	var cr: Vector2 = Game.char_crit(sid)
+	lv_hint.text = "CRIT %d%%   CRIT DMG x%.2f" % [int(round(cr.x * 100.0)), cr.y]
 	var c1: int = Game.ninja_cost(sid)
 	if c1 < 0:
 		lv_up1.text = "LEVEL MAKS"
@@ -365,3 +388,151 @@ func _process(_delta: float) -> void:
 		var s = card_skin[k]
 		if s != null and is_instance_valid(s):
 			s.pose("idle", float(ms) / 1000.0, -1.0, 1, false)
+
+
+# ---------------------------------------------------------------- kartu equip
+
+const RAR_COL := [Color("c9d1d9"), Color("5ec8ff"), Color("ffb347")]
+
+
+func _card_line(c: Dictionary) -> String:
+	return "%s\n%s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c)]
+
+
+func _refresh_slots() -> void:
+	for k in 4:
+		var sb: Button = slot_btn[k]
+		if sel_id == "":
+			sb.text = ""
+			sb.disabled = true
+			continue
+		sb.disabled = false
+		var c: Dictionary = Game.card_by_id(int(Game.equip_slots(sel_id)[k]))
+		if c.is_empty():
+			sb.text = "+ KARTU"
+			sb.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
+			slot_frame[k].border_color = Color(1, 1, 1, 0.25)
+			slot_frame[k].border_width = 2.0
+		else:
+			sb.text = _card_line(c)
+			var col: Color = RAR_COL[int(c["r"])]
+			sb.add_theme_color_override("font_color", col)
+			sb.add_theme_color_override("font_hover_color", col)
+			sb.add_theme_color_override("font_pressed_color", col)
+			slot_frame[k].border_color = col
+			slot_frame[k].border_width = 4.0
+
+
+func _open_picker(k: int) -> void:
+	if sel_id == "":
+		return
+	pick_slot = k
+	pick_page = 0
+	_build_picker()
+
+
+func _close_picker() -> void:
+	if picker != null and is_instance_valid(picker):
+		picker.queue_free()
+	picker = null
+
+
+func _pk_btn(pos: Vector2, sz: Vector2, txt: String, fs: int, cb: Callable) -> Button:
+	var b := Button.new()
+	b.position = pos
+	b.size = sz
+	b.text = txt
+	b.add_theme_font_size_override("font_size", fs)
+	b.pressed.connect(cb)
+	picker.add_child(b)
+	return b
+
+
+func _build_picker() -> void:
+	_close_picker()
+	picker = Control.new()
+	picker.size = Vector2(1280, 720)
+	picker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(picker)
+	var bg := ColorRect.new()
+	bg.color = Color(0.06, 0.07, 0.14, 0.98)
+	bg.position = Vector2(130, 62)
+	bg.size = Vector2(1020, 556)
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	picker.add_child(bg)
+	var title := Label.new()
+	title.text = "KARTU %s  -  SLOT %d" % [_char_name(sel_id), pick_slot + 1]
+	title.position = Vector2(150, 70)
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color("ffd166"))
+	picker.add_child(title)
+	_pk_btn(Vector2(1070, 68), Vector2(64, 40), "X", 22, _close_picker)
+	var cur: Dictionary = Game.card_by_id(int(Game.equip_slots(sel_id)[pick_slot]))
+	var off := _pk_btn(Vector2(640, 68), Vector2(130, 40), "LEPAS", 18, _unequip)
+	off.disabled = cur.is_empty()
+	_pk_btn(Vector2(780, 68), Vector2(140, 40), "JUAL BIASA", 16, _sell.bind(0))
+	_pk_btn(Vector2(928, 68), Vector2(130, 40), "JUAL LANGKA", 14, _sell.bind(1))
+	var cards: Array = Game.cards.duplicate()
+	cards.sort_custom(func(a, b): return int(a["r"]) > int(b["r"]))
+	var per := 15
+	var pages: int = maxi(1, int(ceil(float(cards.size()) / float(per))))
+	pick_page = clampi(pick_page, 0, pages - 1)
+	if cards.is_empty():
+		var e := Label.new()
+		e.text = "Belum punya kartu. Kartu jatuh dari monster dan bos."
+		e.position = Vector2(300, 300)
+		e.add_theme_font_size_override("font_size", 22)
+		picker.add_child(e)
+	for i in per:
+		var idx: int = pick_page * per + i
+		if idx >= cards.size():
+			break
+		var c: Dictionary = cards[idx]
+		var cid: int = int(c["id"])
+		var cx: float = 150.0 + 196.0 * (i % 5)
+		var cy: float = 120.0 + 136.0 * (i / 5)
+		var own: String = Game.card_owner(cid)
+		var txt: String = _card_line(c)
+		if own != "":
+			txt += "\n(dipakai %s)" % _char_name(own)
+		var b := _pk_btn(Vector2(cx, cy), Vector2(188, 126), txt, 15, _equip.bind(cid))
+		var col: Color = RAR_COL[int(c["r"])]
+		b.add_theme_color_override("font_color", col)
+		b.add_theme_color_override("font_hover_color", col)
+		b.add_theme_color_override("font_pressed_color", col)
+	var pv := _pk_btn(Vector2(150, 560), Vector2(60, 46), "<", 22, _pk_page.bind(-1))
+	pv.disabled = pick_page <= 0
+	var nx := _pk_btn(Vector2(1070, 560), Vector2(64, 46), ">", 22, _pk_page.bind(1))
+	nx.disabled = pick_page >= pages - 1
+	var pl := Label.new()
+	pl.text = "%d kartu   halaman %d/%d   (jual: Biasa 500, Langka 3.000 ShadowCoin)" % [Game.cards.size(), pick_page + 1, pages]
+	pl.position = Vector2(230, 570)
+	pl.add_theme_font_size_override("font_size", 17)
+	picker.add_child(pl)
+
+
+func _pk_page(d: int) -> void:
+	pick_page += d
+	_build_picker()
+
+
+func _equip(cid: int) -> void:
+	Game.equip_card(sel_id, pick_slot, cid)
+	_close_picker()
+	note.text = ""
+	ninja_changed.emit()
+	_refresh()
+
+
+func _unequip() -> void:
+	Game.unequip_card(sel_id, pick_slot)
+	_close_picker()
+	ninja_changed.emit()
+	_refresh()
+
+
+func _sell(r: int) -> void:
+	var got: int = Game.sell_unequipped(r)
+	note.text = ("Terjual: +%s ShadowCoin" % _fmt(got)) if got > 0 else "Tidak ada kartu %s yang bisa dijual" % str(Game.CARD_RARITY[r]).to_lower()
+	_build_picker()
+	_refresh()

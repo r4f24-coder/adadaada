@@ -60,6 +60,8 @@ var ai_retarget := 0.0
 var level_tag := 0       # >0: tampilkan "Lv N" di atas bar HP (monster survival)
 var up_hp := 1.0         # pengali upgrade karakter (mode survival)
 var up_atk := 1.0
+var crit_chance := 0.0   # peluang critical (0..1), hanya pahlawan/penjaga
+var crit_mult := 1.5     # pengali damage saat critical
 var aura_on := false     # bintang maksimal: aura menyala di sekeliling karakter
 var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
@@ -856,7 +858,13 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 		return
 	if state == S.SKILL or state == S.ULT:
 		return  # kebal selama memakai jurus atau ultimate (tidak bisa dibatalkan)
+	var crit := false
+	if by != null and dmg > 0.0 and "crit_chance" in by and float(by.crit_chance) > 0.0 and randf() < float(by.crit_chance):
+		crit = true
+		dmg *= float(by.crit_mult)
 	hp -= dmg
+	if crit:
+		_crit_label()
 	queued = false
 	if dmg > 0.0:
 		FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
@@ -869,6 +877,26 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 	else:
 		velocity.x = dir * 160.0
 		_set_state(S.HURT)
+
+
+func _crit_label() -> void:
+	var p := get_parent()
+	if p == null:
+		return
+	var l := Label.new()
+	l.text = "CRIT!"
+	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
+	l.add_theme_color_override("font_outline_color", Color(0.4, 0.1, 0.0))
+	l.add_theme_constant_override("outline_size", 6)
+	l.position = position + Vector2(-36, -150)
+	l.z_index = 50
+	p.add_child(l)
+	var tw := l.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 40.0, 0.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	tw.chain().tween_callback(l.queue_free)
 
 
 # ---------------------------------------------------------------- drawing
