@@ -1,5 +1,4 @@
 extends "res://scripts/moveset.gd"
-const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Jurus Deidara (semua kode jurusnya ada di folder ini; angka di stats pada deidara.json).
 ##  S1 : tiga burung tanah liat mengejar musuh dan meledak
 ##  S2 : ranjau ledak beruntun di depan (meledak satu per satu)

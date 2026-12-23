@@ -1,5 +1,4 @@
 extends "res://scripts/moveset.gd"
-const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Jurus karakter ini. Semua kode jurusnya ada di folder ini.
 ## S1 = shuriken pengejar, S2 = dinding pilar, S3 = panggil monyet yang mencengkeram, ULT = cengkeram, kunci musuh, kuras HP sampai mati.
 ## Angka-angka diatur di bagian "stats" pada hiruzen.json.
