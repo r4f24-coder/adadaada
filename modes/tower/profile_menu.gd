@@ -109,12 +109,12 @@ func _ready() -> void:
 	lv_up10.add_theme_font_size_override("font_size", 15)
 
 	# tengah: 4 slot kartu equip (2x2)
-	for k in 4:
-		var sx: float = 430.0 + 206.0 * (k % 2)
-		var sy: float = 112.0 + 100.0 * (k / 2)
+	for k in Game.CARD_SLOTS:
+		var sx: float = 489.0 + 150.0 * k
+		var sy: float = 112.0
 		var sv = CardView.new()
 		sv.position = Vector2(sx, sy)
-		sv.size = Vector2(200, 90)
+		sv.size = Vector2(136, 190)
 		sv.pressed.connect(_open_picker.bind(k))
 		add_child(sv)
 		slot_view.append(sv)
@@ -420,7 +420,7 @@ func _close_bag() -> void:
 # ---------------------------------------------------------------- kartu equip
 
 func _refresh_slots() -> void:
-	for k in 4:
+	for k in Game.CARD_SLOTS:
 		var sv = slot_view[k]
 		sv.disabled = sel_id == ""
 		if sel_id == "":
@@ -480,7 +480,7 @@ func _build_picker() -> void:
 	_pk_btn(Vector2(928, 68), Vector2(130, 40), "JUAL EPIK", 16, _sell.bind(1))
 	var cards: Array = Game.cards.duplicate()
 	cards.sort_custom(func(a, b): return int(a["r"]) > int(b["r"]))
-	var per := 15
+	var per := 14
 	var pages: int = maxi(1, int(ceil(float(cards.size()) / float(per))))
 	pick_page = clampi(pick_page, 0, pages - 1)
 	if cards.is_empty():
@@ -495,12 +495,12 @@ func _build_picker() -> void:
 			break
 		var c: Dictionary = cards[idx]
 		var cid: int = int(c["id"])
-		var cx: float = 150.0 + 196.0 * (i % 5)
-		var cy: float = 120.0 + 136.0 * (i / 5)
+		var cx: float = 150.0 + 134.0 * (i % 7)
+		var cy: float = 120.0 + 185.0 * (i / 7)
 		var own: String = Game.card_owner(cid)
 		var cv = CardView.new()
 		cv.position = Vector2(cx, cy)
-		cv.size = Vector2(188, 126)
+		cv.size = Vector2(124, 173)
 		picker.add_child(cv)
 		cv.setup(c, false, ("dipakai " + _char_name(own)) if own != "" else "")
 		cv.pressed.connect(_equip.bind(cid))

@@ -9,7 +9,7 @@ const Game = preload("res://scripts/game.gd")
 
 const CardView = preload("res://scripts/card_view.gd")
 const FRAG_IDS := ["naruto", "minato", "hiruzen", "hashirama"]
-const PER_PAGE := 15
+const PER_PAGE := 14
 
 var tab := 0            # 0 = fragmen, 1 = kartu
 var page := 0
@@ -190,12 +190,12 @@ func _build_cards() -> void:
 			break
 		var c: Dictionary = cards[idx]
 		var cid: int = int(c["id"])
-		var cx: float = 150.0 + 196.0 * (i % 5)
-		var cy: float = 124.0 + 136.0 * (i / 5)
+		var cx: float = 150.0 + 134.0 * (i % 7)
+		var cy: float = 124.0 + 185.0 * (i / 7)
 		var own: String = Game.card_owner(cid)
 		var cv = CardView.new()
 		cv.position = Vector2(cx, cy)
-		cv.size = Vector2(188, 126)
+		cv.size = Vector2(124, 173)
 		body.add_child(cv)
 		cv.setup(c, cid == sel_card, ("dipakai " + _char_name(own)) if own != "" else "")
 		cv.pressed.connect(_select.bind(cid))

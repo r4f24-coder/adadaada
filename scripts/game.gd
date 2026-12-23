@@ -138,6 +138,7 @@ const UP_MAX := 10
 const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar ShadowCoin; naik per level
 # ---- kartu equip (4 slot per ninja) dan critical
 const CARD_MAX := 100
+const CARD_SLOTS := 2                     # slot kartu per ninja
 const CARD_STATS := ["hp", "atk", "ch", "crit", "cdmg"]
 const CARD_VAL := {"hp": [5, 10, 18], "atk": [4, 8, 14], "ch": [5, 10, 16], "crit": [2, 4, 7], "cdmg": [10, 20, 35]}   # bonus (%) per kelangkaan
 const CARD_NAME := {"hp": "HP", "atk": "ATK", "ch": "CHAKRA", "crit": "CRIT", "cdmg": "CRIT DMG"}
@@ -519,8 +520,12 @@ static func card_by_id(cid: int) -> Dictionary:
 
 
 static func equip_slots(nid: String) -> Array:
-	if not equip.has(nid) or typeof(equip[nid]) != TYPE_ARRAY or equip[nid].size() != 4:
-		equip[nid] = [-1, -1, -1, -1]
+	if not equip.has(nid) or typeof(equip[nid]) != TYPE_ARRAY or equip[nid].size() != CARD_SLOTS:
+		var old: Array = equip[nid] if (equip.has(nid) and typeof(equip[nid]) == TYPE_ARRAY) else []
+		var fresh: Array = []
+		for k in CARD_SLOTS:
+			fresh.append(int(old[k]) if k < old.size() else -1)
+		equip[nid] = fresh
 	return equip[nid]
 
 
@@ -643,8 +648,10 @@ static func _load_cards(d: Dictionary) -> void:
 		for nid in ed:
 			var arr = ed[nid]
 			if typeof(arr) == TYPE_ARRAY:
-				var out: Array = [-1, -1, -1, -1]
-				for k in mini(4, arr.size()):
+				var out: Array = []
+				for k in CARD_SLOTS:
+					out.append(-1)
+				for k in mini(CARD_SLOTS, arr.size()):
 					var cid: int = int(arr[k])
 					if not card_by_id(cid).is_empty() and card_owner(cid) == "":
 						out[k] = cid
