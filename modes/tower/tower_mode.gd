@@ -26,7 +26,7 @@ const LANE_MAX := 700.0
 const CoinScript = preload("res://modes/tower/coin_drop.gd")
 const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
-const MAX_MONSTERS := 7
+const MAX_MONSTERS := 5
 const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
@@ -227,7 +227,7 @@ func _process(delta: float) -> void:
 			continue
 		spawn_ts[a] = float(spawn_ts[a]) - delta
 		if float(spawn_ts[a]) <= 0.0:
-			spawn_ts[a] = randf_range(1.5, 3.5)
+			spawn_ts[a] = randf_range(3.0, 5.5)
 			if _alive_monsters(a) < MAX_MONSTERS:
 				var x := 1230.0 if randf() < 0.5 else 50.0
 				_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)), a)
