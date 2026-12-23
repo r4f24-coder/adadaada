@@ -15,7 +15,18 @@ var disabled := false
 var _t := 0.0
 
 
+const ANIM_FPS := 14.0
 static var _art_cache := {}
+static var _frames_re: RegEx = null
+
+
+## Jumlah frame dari nama file strip animasi "nama_f12.png" (12 frame berjajar mendatar); 1 = gambar diam.
+static func frames_of(nm: String) -> int:
+	if _frames_re == null:
+		_frames_re = RegEx.new()
+		_frames_re.compile("_f(\\d+)\\.[A-Za-z]+$")
+	var m := _frames_re.search(nm)
+	return maxi(1, int(m.get_string(1))) if m != null else 1
 
 
 ## Gambar kartu dari folder modes/tower/cards/<kelangkaan>/ (nama file tersimpan di kartu: "a").
@@ -42,7 +53,7 @@ func setup(c: Dictionary, sel: bool = false, t: String = "") -> void:
 
 
 func _process(delta: float) -> void:
-	if not card.is_empty() and int(card["r"]) == 2:
+	if not card.is_empty() and (int(card["r"]) == 2 or frames_of(str(card.get("a", ""))) > 1):
 		_t += delta
 		queue_redraw()
 
@@ -73,7 +84,13 @@ func _draw() -> void:
 	var bottom: float = h - (15.0 if tag != "" else 4.0)
 	if art != null:
 		# gambar kartu buatan pemain: stat ditulis di panel gelap bagian bawah
-		draw_texture_rect(art, Rect2(0, 0, w, h), false)
+		var nfr: int = frames_of(str(card.get("a", "")))
+		if nfr > 1:
+			var fw: float = float(art.get_width()) / float(nfr)
+			var fi: int = int(_t * ANIM_FPS) % nfr
+			draw_texture_rect_region(art, Rect2(0, 0, w, h), Rect2(fw * fi, 0.0, fw, float(art.get_height())))
+		else:
+			draw_texture_rect(art, Rect2(0, 0, w, h), false)
 		top = h * 0.56
 		draw_rect(Rect2(5, top - 2.0, w - 10.0, bottom - top + 4.0), Color(0, 0, 0, 0.72))
 	else:
