@@ -31,7 +31,8 @@ const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
 const XP_MONSTER := 5            # XP dasar monster; monster level N memberi XP_MONSTER + 0,6 x (N-1)
-const BOSS_HP_BASE := 1050.0     # HP bos (dikali 1 + 5% per level pemain)
+const BOSS_HP := 1500.0          # HP bos TETAP (tidak naik mengikuti level pemain)
+const BOSS_DMG := 0.55           # pengali serangan bos TETAP
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
 const BossAuraScript = preload("res://modes/tower/boss_aura.gd")
 const XP_BOSS := 50
@@ -634,9 +635,9 @@ func _spawn_boss(a: int) -> void:
 	var side := 1230.0 if randf() < 0.5 else 50.0
 	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent, a)
 	Game.apply_entry(b, e)
-	b.max_hp = BOSS_HP_BASE * (1.0 + 0.05 * float(Game.level()))
+	b.max_hp = BOSS_HP
 	b.hp = b.max_hp
-	b.dmg_mult = 0.68
+	b.dmg_mult = BOSS_DMG
 	b.ai_mult = 1.2
 	b.set_meta("boss", true)
 	var aura = BossAuraScript.new()
