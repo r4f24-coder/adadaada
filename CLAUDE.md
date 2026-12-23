@@ -1,0 +1,42 @@
+# Shadow Brawl (Godot 4.2, game Android)
+
+Panduan untuk sesi Claude berikutnya. Baca ini dulu, lalu `modes/tower/README.md` (dokumentasi fitur mode survival, selalu diperbarui).
+
+## Cara kerja dengan pemilik repo
+- Pengguna berbahasa Indonesia (zona waktu Asia/Jakarta). Balas dalam bahasa Indonesia, ringkas, kebanyakan prosa.
+- Godot TIDAK terpasang di sandbox, jadi tidak ada yang bisa dijalankan. Selalu katakan terus terang bahwa perubahan belum diuji di Godot.
+- Pengguna menguji lewat build GitHub Actions dan pembaruan OTA. Setiap balasan perubahan diakhiri: tekan **CEK UPDATE**, lalu tutup dan buka lagi game-nya.
+- Push langsung ke `main` (tanpa zip/unduh/unggah): `git pull -q --rebase origin main` lalu `git push -q origin HEAD:main`.
+- Judul game tetap "Shadow Brawl". Jangan menggambar karakter yang sudah dikenal; gambar/sprite dari pengguna dipakai lewat pemuat generik.
+- Gambar kiriman pengguna selalu diperiksa dulu sebelum dipakai (pernah salah sprite).
+
+## Aturan commit
+Setiap pesan commit diakhiri dua baris ini:
+
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01YJQgykHaXGd7fb58HaT8rA
+
+Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claude.com/claude-code)` dan URL sesi yang sama.
+
+## Aturan GDScript (sering jadi sumber bug)
+- Indentasi HANYA tab. Cek: `grep -rnP "^ +\S" scripts modes characters --include=*.gd` (kosong = lulus).
+- `:=` gagal untuk nilai Variant; pakai tipe eksplisit. `"nama" in obj` hanya cek properti (pakai `has_method` untuk metode).
+- Error parse di satu skrip bisa membuat layar kosong atau menu tidak bisa diklik tanpa pesan. Skrip menu dimuat dengan `load()` saat dibuka (bukan `preload`) agar galat satu menu tidak merusak mode survival.
+- JANGAN mengganti teks massal dengan pola pendek seperti `e.position` (pernah merusak `frame.position` jadi `frammb.position`). Periksa hasil penggantian dengan grep.
+- Subkelas yang `extends moveset.gd` mewarisi konstanta `ArenaUtil`; jangan mendeklarasikannya lagi.
+- Godot tidak bisa memutar GIF/MP4: ubah jadi strip frame PNG/JPG (lihat `scripts/anim_icon.gd`). Tekstur maks sekitar 16384 px.
+- Bash tidak punya jaringan untuk instal paket; PIL, numpy, ffmpeg tersedia.
+
+## Arsitektur singkat
+- `scripts/game.gd`: data bersama (profil, koin, trade, potion, level ninja, bintang/fragmen, gacha `BANNERS`, penjaga `guards`/`guards2`, upgrade tower per peta).
+- `modes/tower/tower_mode.gd`: logika survival. Dua medan (peta 1 dan 2) berupa node `arena_root.gd`; pencarian musuh lewat `scripts/arena_util.gd`.
+- Menu: `tower_menu.gd`, `profile_menu.gd`, `gacha_menu.gd`, `upgrade_panel.gd` (shop/border); dibuka lewat `tower_mode.open_menu(mode)`.
+- Karakter: `characters/<id>/<id>.json` + `<id>.gd` (plug-in). OTA: `boot.gd` memuat `user://update.pck` dari cabang `updates`.
+- Data simpanan per nickname di `user://players/<nama>/save.json`; kode ekspor `SB1-...`.
+
+## Keputusan desain pengguna (jangan dibalik tanpa diminta)
+- Satu ninja hanya boleh di satu slot penjaga di peta mana pun. Slot 1 peta 1 = karakter yang dikendalikan (otomatis Naruto bila kosong).
+- Level akun (maks 150) terpisah dari level ninja (maks 150, dibeli dengan ShadowCoin); level akun tidak menambah kekuatan.
+- Bos Deidara: HP dan ATK TETAP (tidak naik mengikuti level). Peta 2 terbuka di `Game.MAP2_LEVEL`.
+- Drop koin: lihat `DROP_MONSTER` / `DROP_BOSS` di `tower_mode.gd`. Rate gacha di `Game.BANNERS`.
+- Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.
