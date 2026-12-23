@@ -133,3 +133,7 @@ Tampilan kartu digambar oleh `scripts/card_view.gd` (dipakai slot profil, pemili
 - Koin diambil otomatis oleh pahlawan ATAU penjaga tower terdekat di peta yang sama (`coin_drop.gd` `_collector`), jadi kill penjaga peta 2 tetap menambah koin.
 Gambar kartu: taruh sebanyak apa pun di `modes/tower/cards/biasa/`, `epik/`, `legenda/` (png/jpg/webp, disarankan 600x840 px, rasio 5:7). Tiap kartu yang jatuh diberi satu gambar acak dari folder kelangkaannya (nama file disimpan di kartu, field `a`) dan stat ditulis di panel gelap ~44% bagian bawah. Kartu tanpa gambar memakai gaya gambar kode. Jangan ubah/hapus nama file gambar yang sudah dipakai kartu pemain.
 Kartu animasi: gambar berupa strip frame mendatar dengan akhiran `_f<jumlah frame>` pada nama file (mis. `legenda_naruto_f21.png`, tiap frame 240x336), diputar 14 fps oleh `card_view.gd`. GIF harus diubah dulu jadi strip (Godot tidak bisa memutar GIF). Sudah ada: `legenda_naruto_f21.png` dan `legenda_sasuke_f12.png` (dipotong dari GIF kiriman pemain).
+
+## Peta 2 dimatikan sementara
+`Game.MAP2_ENABLED := false`: arena peta 2 disembunyikan dan tidak diproses, gambar peta 2 tidak dimuat, tombol panah/geser peta mati, slot penjaga peta 2 terkunci. Ubah ke `true` untuk menyalakan lagi (tidak ada data yang dihapus).
+Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS` 1% per kill; Biasa/Epik memakai `CARD_DROP_*` dan bobot `CARD_RARITY_*`.

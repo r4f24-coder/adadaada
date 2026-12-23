@@ -147,8 +147,10 @@ const CARD_COL := [Color("4aa3ff"), Color("b45cff"), Color("ffcc33")]
 const CARD_SELL := [500, 3000, 15000]
 const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster kecil
 const CARD_DROP_BOSS := 20.0              # dari bos
-const CARD_RARITY_MONSTER := [88, 11, 1]  # bobot kelangkaan
-const CARD_RARITY_BOSS := [50, 38, 12]
+const CARD_RARITY_MONSTER := [89, 11, 0]  # bobot Biasa/Epik/Legenda (Legenda diundi terpisah)
+const CARD_RARITY_BOSS := [57, 43, 0]
+const CARD_LEGEND_MONSTER := 0.1          # peluang (%) kartu Legenda per kill monster kecil
+const CARD_LEGEND_BOSS := 1.0             # per kill bos
 const CRIT_BASE := 0.05                   # peluang crit dasar ninja
 const CRIT_DMG_BASE := 1.5                # pengali damage crit dasar
 static var cards: Array = []              # [{"id": int, "r": kelangkaan, "s": [stat], "v": [nilai]}]
@@ -169,6 +171,7 @@ const POTION_PRICE := 1000              # ShadowCoin per potion
 static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
+const MAP2_ENABLED := false               # peta 2 dimatikan sementara (berat di HP); ubah ke true untuk menyalakan lagi
 const MAP2_LEVEL := 25                 # level akun untuk membuka peta 2 (dan 3 slot penjaganya)
 static var guards2 := ["", "", ""]    # penjaga peta 2 (3 slot, semuanya CPU)
 static var guards := ["", "", ""]     # id karakter penjaga per slot (tersimpan di profil)
@@ -531,9 +534,13 @@ static func _roll_rarity(w: Array) -> int:
 static func roll_card_drop(is_boss: bool) -> Dictionary:
 	if cards.size() >= CARD_MAX:
 		return {}
-	if randf() * 100.0 >= (CARD_DROP_BOSS if is_boss else CARD_DROP_MONSTER):
+	var c: Dictionary
+	if randf() * 100.0 < (CARD_LEGEND_BOSS if is_boss else CARD_LEGEND_MONSTER):
+		c = new_card(2)
+	elif randf() * 100.0 < (CARD_DROP_BOSS if is_boss else CARD_DROP_MONSTER):
+		c = new_card(_roll_rarity(CARD_RARITY_BOSS if is_boss else CARD_RARITY_MONSTER))
+	else:
 		return {}
-	var c: Dictionary = new_card(_roll_rarity(CARD_RARITY_BOSS if is_boss else CARD_RARITY_MONSTER))
 	cards.append(c)
 	save_profile()
 	return c
@@ -723,7 +730,7 @@ static func guards_of(m: int) -> Array:
 static func guard_unlocked_in(m: int, slot: int) -> bool:
 	if m == 0:
 		return guard_unlocked(slot)
-	return level() >= MAP2_LEVEL
+	return MAP2_ENABLED and level() >= MAP2_LEVEL
 
 
 static func guard_unlocked(slot: int) -> bool:

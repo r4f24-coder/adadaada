@@ -260,7 +260,7 @@ const MAP_ARROW_R := Vector2(1240, 350)
 
 ## Tombol pindah peta di tepi layar: ke peta 2 (kanan) saat di peta 1, ke peta 1 (kiri) saat di peta 2.
 func _draw_map_arrows() -> void:
-	if main == null or not main.has_method("slide_to") or main.upgrade_open:
+	if main == null or not main.has_method("slide_to") or main.upgrade_open or not main.map2_enabled:
 		return
 	var font := ThemeDB.fallback_font
 	var to_right: bool = int(main.view) == 0
@@ -290,7 +290,7 @@ func _menu_tap(pos: Vector2) -> bool:
 	if pos.distance_to(Vector2(52, 56)) <= 48.0:
 		main.open_menu("border")
 		return true
-	if main.has_method("slide_to"):
+	if main.has_method("slide_to") and main.map2_enabled:
 		if pos.distance_to(MAP_ARROW_L) <= 44.0 and int(main.view) == 1:
 			main.slide_to(0)
 			return true

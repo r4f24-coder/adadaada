@@ -54,6 +54,7 @@ var tower2 = null
 var view := 0                      # medan yang sedang dilihat (= tempat pahlawan berada)
 var view_pos := 0.0                # posisi geser layar (animasi)
 var map2_open := false
+var map2_enabled: bool = Game.MAP2_ENABLED   # false = peta 2 dimatikan (arena tidak digambar/diproses)
 var tw_respawn := [0.0, 0.0]
 var bosses: Array = [null, null]
 var boss_names: Array = ["", ""]
@@ -99,8 +100,8 @@ func _ready() -> void:
 	for a in 2:
 		var ar = ArenaScript.new()
 		ar.arena_id = a
-		ar.map_tex = map_tex if a == 0 else (load(MAP2_PATH) as Texture2D if ResourceLoader.exists(MAP2_PATH) else map_tex)
-		ar.boss_tex = map_boss_tex if a == 0 else (load(MAP2_BOSS_PATH) as Texture2D if ResourceLoader.exists(MAP2_BOSS_PATH) else map_boss_tex)
+		ar.map_tex = map_tex if (a == 0 or not Game.MAP2_ENABLED) else (load(MAP2_PATH) as Texture2D if ResourceLoader.exists(MAP2_PATH) else map_tex)
+		ar.boss_tex = map_boss_tex if (a == 0 or not Game.MAP2_ENABLED) else (load(MAP2_BOSS_PATH) as Texture2D if ResourceLoader.exists(MAP2_BOSS_PATH) else map_boss_tex)
 		ar.boss_src_y = 45.0 if a == 0 else 0.0
 		ar.position.x = float(a) * 1280.0
 		add_child(ar)
@@ -119,8 +120,11 @@ func _ready() -> void:
 	arena_roots[1].add_child(tower2)
 	tower2.apply_upgrades(true)
 	towers_arr[1] = tower2
-	map2_open = Game.level() >= MAP2_MIN_LEVEL
+	map2_open = Game.MAP2_ENABLED and Game.level() >= MAP2_MIN_LEVEL
 	tower2.visible = map2_open
+	if not Game.MAP2_ENABLED:
+		arena_roots[1].visible = false
+		arena_roots[1].process_mode = Node.PROCESS_MODE_DISABLED
 	player = _spawn(0, Vector2(430, 650), true, Color("3b6ea5"), Color("f2c14e"))
 	player.no_regen = true
 	# survival: satu karakter pilihan (tanpa ganti karakter), tanpa GIF cut-in
@@ -256,6 +260,8 @@ func slide_to(a: int) -> void:
 		return
 	if player == null or not is_instance_valid(player) or player.is_dead() or respawn_t > 0.0:
 		return
+	if a == 1 and not Game.MAP2_ENABLED:
+		return   # peta 2 dimatikan sementara
 	if a == 1 and not map2_open:
 		banner_msg = "PETA 2 TERBUKA DI LEVEL %d" % MAP2_MIN_LEVEL
 		banner_t = 2.0
@@ -680,7 +686,7 @@ func _apply_level(first: bool) -> void:
 		if lv == BOSS_MIN_LEVEL:
 			banner_msg = "LEVEL %d! BOS MULAI MUNCUL, MONSTER LEBIH KUAT" % lv
 		banner_t = 2.5
-		if lv >= MAP2_MIN_LEVEL and not map2_open:
+		if Game.MAP2_ENABLED and lv >= MAP2_MIN_LEVEL and not map2_open:
 			_unlock_map2()
 		Game.save_profile()
 		for i in 3:

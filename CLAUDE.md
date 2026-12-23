@@ -42,3 +42,4 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Tas (`bag_menu.gd`, tombol TAS di menu profil) menyimpan fragmen dan kartu; kartu bisa dihapus (bukan yang sedang dipakai).
 - Kartu equip: 2 slot per ninja (kartu berbentuk tegak), satu kartu hanya di satu ninja, drop dari monster/bos, 3 kelangkaan: Biasa biru 1 stat, Epik ungu 2 stat, Legenda emas 3 stat (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
 - Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.
+- Peta 2 sedang dimatikan (`Game.MAP2_ENABLED := false`) karena berat di HP; jangan dinyalakan tanpa diminta.
