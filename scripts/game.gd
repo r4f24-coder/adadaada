@@ -547,6 +547,18 @@ static func unequip_card(nid: String, slot: int) -> void:
 	save_profile()
 
 
+## Hapus satu kartu (ditolak bila sedang dipakai ninja).
+static func delete_card(cid: int) -> bool:
+	if card_owner(cid) != "":
+		return false
+	for k in cards.size():
+		if int(cards[k]["id"]) == cid:
+			cards.remove_at(k)
+			save_profile()
+			return true
+	return false
+
+
 ## Jual semua kartu kelangkaan `r` yang tidak sedang dipakai. Mengembalikan jumlah ShadowCoin yang didapat.
 static func sell_unequipped(r: int) -> int:
 	var keep: Array = []

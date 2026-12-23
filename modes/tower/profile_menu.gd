@@ -20,7 +20,6 @@ const CARD_Y := 344.0
 const CARD_H := 240.0
 
 var tower = null
-var coin_label: Label
 var note: Label
 var sel_id := ""
 var first := 0                   # indeks ninja pertama yang terlihat di daftar bawah
@@ -73,7 +72,13 @@ func _ready() -> void:
 	add_child(catcher)
 
 	_label("PROFIL NINJA", Vector2(124, 58), 34, Color("ffd166"), 300, HORIZONTAL_ALIGNMENT_LEFT)
-	coin_label = _label("", Vector2(380, 66), 22, Color("ffd166"), 620, HORIZONTAL_ALIGNMENT_CENTER)
+	var bag_btn := Button.new()
+	bag_btn.text = "TAS"
+	bag_btn.position = Vector2(850, 58)
+	bag_btn.size = Vector2(150, 44)
+	bag_btn.add_theme_font_size_override("font_size", 24)
+	bag_btn.pressed.connect(_open_bag)
+	add_child(bag_btn)
 	var close := Button.new()
 	close.text = "X"
 	close.position = Vector2(1100, 58)
@@ -319,7 +324,6 @@ func _fmt(v: int) -> String:
 
 
 func _refresh() -> void:
-	coin_label.text = "ShadowCoin %s      KageCoin %s" % [_fmt(int(Game.coins["shadow"])), _fmt(int(Game.coins["kage"]))]
 	var ids: Array = Game.owned_chars()
 	first = clampi(first, 0, maxi(0, ids.size() - VISIBLE))
 	for k in VISIBLE:
@@ -388,6 +392,32 @@ func _process(_delta: float) -> void:
 		var s = card_skin[k]
 		if s != null and is_instance_valid(s):
 			s.pose("idle", float(ms) / 1000.0, -1.0, 1, false)
+
+
+# ---------------------------------------------------------------- tas
+
+var bag = null
+
+
+func _open_bag() -> void:
+	if bag != null and is_instance_valid(bag):
+		return
+	var scr = load("res://modes/tower/bag_menu.gd")
+	if scr == null:
+		note.text = "Tas gagal dimuat"
+		return
+	_close_picker()
+	bag = scr.new()
+	bag.closed.connect(_close_bag)
+	bag.changed.connect(_refresh)
+	add_child(bag)
+
+
+func _close_bag() -> void:
+	if bag != null and is_instance_valid(bag):
+		bag.queue_free()
+	bag = null
+	_refresh()
 
 
 # ---------------------------------------------------------------- kartu equip

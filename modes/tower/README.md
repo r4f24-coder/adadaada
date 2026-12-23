@@ -125,3 +125,6 @@ Tower tiap peta punya upgrade sendiri (`Game.tower_up`, `Game.tower_up2`; menu t
 - Kartu jatuh dari monster (`CARD_DROP_MONSTER` 1,2%) dan bos (`CARD_DROP_BOSS` 20%); inventaris maks `CARD_MAX` 100. Kartu yang tidak dipakai bisa dijual (Biasa 500, Langka 3.000 ShadowCoin; tombol di pemilih kartu).
 - Crit: dasar 5% peluang, damage x1,5 (hanya pahlawan/penjaga). Kartu menambah peluang (poin %) dan pengali. Diterapkan di `Fighter.take_hit` (label "CRIT!").
 - Disimpan di profil/kode ekspor: `cards`, `equip`, `cseq`.
+
+## Tas
+Tombol TAS di menu profil (menggantikan tulisan koin) membuka `bag_menu.gd` sebagai lapisan: tab FRAGMEN (jumlah fragmen per ninja) dan tab KARTU (semua kartu, ketuk lalu HAPUS; kartu yang sedang dipakai ditolak).
