@@ -10,6 +10,7 @@ signal ninja_changed
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const AuraFx = preload("res://scripts/aura_fx.gd")
+const CardView = preload("res://scripts/card_view.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
 const VISIBLE := 3
@@ -42,8 +43,7 @@ var prev_btn: Button
 var next_btn: Button
 var page_label: Label
 var drag_x := -1.0
-var slot_frame: Array = []
-var slot_btn: Array = []
+var slot_view: Array = []
 var picker: Control = null
 var pick_slot := 0
 var pick_page := 0
@@ -112,15 +112,12 @@ func _ready() -> void:
 	for k in 4:
 		var sx: float = 430.0 + 206.0 * (k % 2)
 		var sy: float = 112.0 + 100.0 * (k / 2)
-		slot_frame.append(_box(Vector2(sx, sy), Vector2(200, 90)))
-		var sb := Button.new()
-		sb.flat = true
-		sb.position = Vector2(sx, sy)
-		sb.size = Vector2(200, 90)
-		sb.add_theme_font_size_override("font_size", 15)
-		sb.pressed.connect(_open_picker.bind(k))
-		add_child(sb)
-		slot_btn.append(sb)
+		var sv = CardView.new()
+		sv.position = Vector2(sx, sy)
+		sv.size = Vector2(200, 90)
+		sv.pressed.connect(_open_picker.bind(k))
+		add_child(sv)
+		slot_view.append(sv)
 
 	# bawah: daftar ninja
 	var line := ColorRect.new()
@@ -422,35 +419,14 @@ func _close_bag() -> void:
 
 # ---------------------------------------------------------------- kartu equip
 
-const RAR_COL := [Color("c9d1d9"), Color("5ec8ff"), Color("ffb347")]
-
-
-func _card_line(c: Dictionary) -> String:
-	return "%s\n%s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c)]
-
-
 func _refresh_slots() -> void:
 	for k in 4:
-		var sb: Button = slot_btn[k]
+		var sv = slot_view[k]
+		sv.disabled = sel_id == ""
 		if sel_id == "":
-			sb.text = ""
-			sb.disabled = true
-			continue
-		sb.disabled = false
-		var c: Dictionary = Game.card_by_id(int(Game.equip_slots(sel_id)[k]))
-		if c.is_empty():
-			sb.text = "+ KARTU"
-			sb.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
-			slot_frame[k].border_color = Color(1, 1, 1, 0.25)
-			slot_frame[k].border_width = 2.0
+			sv.setup({})
 		else:
-			sb.text = _card_line(c)
-			var col: Color = RAR_COL[int(c["r"])]
-			sb.add_theme_color_override("font_color", col)
-			sb.add_theme_color_override("font_hover_color", col)
-			sb.add_theme_color_override("font_pressed_color", col)
-			slot_frame[k].border_color = col
-			slot_frame[k].border_width = 4.0
+			sv.setup(Game.card_by_id(int(Game.equip_slots(sel_id)[k])))
 
 
 func _open_picker(k: int) -> void:
@@ -501,7 +477,7 @@ func _build_picker() -> void:
 	var off := _pk_btn(Vector2(640, 68), Vector2(130, 40), "LEPAS", 18, _unequip)
 	off.disabled = cur.is_empty()
 	_pk_btn(Vector2(780, 68), Vector2(140, 40), "JUAL BIASA", 16, _sell.bind(0))
-	_pk_btn(Vector2(928, 68), Vector2(130, 40), "JUAL LANGKA", 14, _sell.bind(1))
+	_pk_btn(Vector2(928, 68), Vector2(130, 40), "JUAL EPIK", 16, _sell.bind(1))
 	var cards: Array = Game.cards.duplicate()
 	cards.sort_custom(func(a, b): return int(a["r"]) > int(b["r"]))
 	var per := 15
@@ -522,20 +498,18 @@ func _build_picker() -> void:
 		var cx: float = 150.0 + 196.0 * (i % 5)
 		var cy: float = 120.0 + 136.0 * (i / 5)
 		var own: String = Game.card_owner(cid)
-		var txt: String = _card_line(c)
-		if own != "":
-			txt += "\n(dipakai %s)" % _char_name(own)
-		var b := _pk_btn(Vector2(cx, cy), Vector2(188, 126), txt, 15, _equip.bind(cid))
-		var col: Color = RAR_COL[int(c["r"])]
-		b.add_theme_color_override("font_color", col)
-		b.add_theme_color_override("font_hover_color", col)
-		b.add_theme_color_override("font_pressed_color", col)
+		var cv = CardView.new()
+		cv.position = Vector2(cx, cy)
+		cv.size = Vector2(188, 126)
+		picker.add_child(cv)
+		cv.setup(c, false, ("dipakai " + _char_name(own)) if own != "" else "")
+		cv.pressed.connect(_equip.bind(cid))
 	var pv := _pk_btn(Vector2(150, 560), Vector2(60, 46), "<", 22, _pk_page.bind(-1))
 	pv.disabled = pick_page <= 0
 	var nx := _pk_btn(Vector2(1070, 560), Vector2(64, 46), ">", 22, _pk_page.bind(1))
 	nx.disabled = pick_page >= pages - 1
 	var pl := Label.new()
-	pl.text = "%d kartu   halaman %d/%d   (jual: Biasa 500, Langka 3.000 ShadowCoin)" % [Game.cards.size(), pick_page + 1, pages]
+	pl.text = "%d kartu   halaman %d/%d   (jual: Biasa 500, Epik 3.000 ShadowCoin)" % [Game.cards.size(), pick_page + 1, pages]
 	pl.position = Vector2(230, 570)
 	pl.add_theme_font_size_override("font_size", 17)
 	picker.add_child(pl)

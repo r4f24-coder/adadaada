@@ -7,7 +7,7 @@ signal changed
 
 const Game = preload("res://scripts/game.gd")
 
-const RAR_COL := [Color("c9d1d9"), Color("5ec8ff"), Color("ffb347")]
+const CardView = preload("res://scripts/card_view.gd")
 const FRAG_IDS := ["naruto", "minato", "hiruzen", "hashirama"]
 const PER_PAGE := 15
 
@@ -193,23 +193,12 @@ func _build_cards() -> void:
 		var cx: float = 150.0 + 196.0 * (i % 5)
 		var cy: float = 124.0 + 136.0 * (i / 5)
 		var own: String = Game.card_owner(cid)
-		var txt: String = "%s\n%s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c)]
-		if own != "":
-			txt += "\n(dipakai %s)" % _char_name(own)
-		var b := _button(Vector2(cx, cy), Vector2(188, 126), txt, 15, _select.bind(cid), body)
-		var col: Color = RAR_COL[int(c["r"])]
-		b.add_theme_color_override("font_color", col)
-		b.add_theme_color_override("font_hover_color", col)
-		b.add_theme_color_override("font_pressed_color", col)
-		if cid == sel_card:
-			var f := ReferenceRect.new()
-			f.position = Vector2(cx, cy)
-			f.size = Vector2(188, 126)
-			f.border_color = Color("ffd166")
-			f.border_width = 5.0
-			f.editor_only = false
-			f.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			_add(f)
+		var cv = CardView.new()
+		cv.position = Vector2(cx, cy)
+		cv.size = Vector2(188, 126)
+		body.add_child(cv)
+		cv.setup(c, cid == sel_card, ("dipakai " + _char_name(own)) if own != "" else "")
+		cv.pressed.connect(_select.bind(cid))
 	var pv := _button(Vector2(150, 560), Vector2(60, 46), "<", 22, _turn.bind(-1), body)
 	pv.disabled = page <= 0
 	var nx := _button(Vector2(1070, 560), Vector2(64, 46), ">", 22, _turn.bind(1), body)

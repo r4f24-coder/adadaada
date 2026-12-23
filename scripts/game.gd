@@ -141,7 +141,8 @@ const CARD_MAX := 100
 const CARD_STATS := ["hp", "atk", "ch", "crit", "cdmg"]
 const CARD_VAL := {"hp": [5, 10, 18], "atk": [4, 8, 14], "ch": [5, 10, 16], "crit": [2, 4, 7], "cdmg": [10, 20, 35]}   # bonus (%) per kelangkaan
 const CARD_NAME := {"hp": "HP", "atk": "ATK", "ch": "CHAKRA", "crit": "CRIT", "cdmg": "CRIT DMG"}
-const CARD_RARITY := ["BIASA", "LANGKA", "EPIK"]
+const CARD_RARITY := ["BIASA", "EPIK", "LEGENDA"]   # 1 / 2 / 3 stat; border biru / ungu / emas
+const CARD_COL := [Color("4aa3ff"), Color("b45cff"), Color("ffcc33")]
 const CARD_SELL := [500, 3000, 15000]
 const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster kecil
 const CARD_DROP_BOSS := 20.0              # dari bos
@@ -475,7 +476,7 @@ static func buy_up(kind: String, m: int = 0) -> bool:
 static func new_card(r: int) -> Dictionary:
 	var pool: Array = CARD_STATS.duplicate()
 	pool.shuffle()
-	var n: int = 1 if r == 0 else 2
+	var n: int = r + 1
 	var s: Array = []
 	var v: Array = []
 	for k in n:
@@ -619,6 +620,18 @@ static func _load_cards(d: Dictionary) -> void:
 					if CARD_STATS.has(str(sl[k])):
 						s.append(str(sl[k]))
 						v.append(int(vl[k]))
+			# kartu lama: samakan jumlah stat dengan kelangkaan (r+1)
+			while s.size() > r + 1:
+				s.pop_back()
+				v.pop_back()
+			var pool: Array = CARD_STATS.duplicate()
+			pool.shuffle()
+			for ps in pool:
+				if s.size() >= r + 1 or s.is_empty():
+					break
+				if not s.has(str(ps)):
+					s.append(str(ps))
+					v.append(int(CARD_VAL[str(ps)][r]))
 			if not s.is_empty():
 				cards.append({"id": int(c.get("id", 0)), "r": r, "s": s, "v": v})
 	card_seq = maxi(1, int(d.get("cseq", 1)))
