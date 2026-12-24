@@ -43,3 +43,8 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Kartu equip: 2 slot per ninja (kartu berbentuk tegak), satu kartu hanya di satu ninja, drop dari monster/bos, 3 kelangkaan: Biasa biru 1 stat, Epik ungu 2 stat, Legenda emas 3 stat (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
 - Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.
 - Peta 2 sedang dimatikan (`Game.MAP2_ENABLED := false`) karena berat di HP; jangan dinyalakan tanpa diminta.
+
+## Keamanan update (OTA)
+- `update.pck` ditandatangani RSA-SHA256 atas teks `<build>:<sha256>`. Kunci PUBLIK ada di `boot.gd` (`UPDATE_PUBLIC_KEY`); kunci PRIVAT hanya di rahasia GitHub Actions `UPDATE_SIGN_KEY`. JANGAN pernah menaruh kunci privat di repo atau di berkas proyek.
+- `boot.gd` menolak paket tanpa tanda tangan sah (unduhan baru maupun paket tersimpan). Perubahan `boot.gd` hanya berlaku lewat APK baru, bukan OTA.
+- Bila kunci diganti, semua pemain harus memasang APK baru.

@@ -66,9 +66,21 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGN_KEY: ${{ secrets.UPDATE_SIGN_KEY }}
         run: |
           godot --headless --export-pack "Android" build/update.pck
           SHA=$(sha256sum build/update.pck | cut -d' ' -f1)
+          # Tanda tangan RSA-SHA256 atas "<build>:<sha256>" dengan kunci privat dari rahasia repo (tidak pernah ada di kode).
+          SIG=""
+          if [ -n "$SIGN_KEY" ]; then
+            printf '%s\n' "$SIGN_KEY" > /tmp/sign.pem
+            printf '%s' "${{ github.run_number }}:$SHA" > /tmp/sign.msg
+            openssl dgst -sha256 -sign /tmp/sign.pem -out /tmp/sign.bin /tmp/sign.msg
+            SIG=$(base64 -w0 /tmp/sign.bin)
+            shred -u /tmp/sign.pem || rm -f /tmp/sign.pem
+          else
+            echo "::warning::Rahasia UPDATE_SIGN_KEY belum diisi: paket TIDAK ditandatangani, APK baru akan menolak pembaruan ini"
+          fi
           # Cabang "updates" berisi 2 commit: (1) update.pck, (2) build_info_remote.json yang menunjuk ke commit (1).
           # Game mengunduh paket lewat alamat terkunci ke commit (1) sehingga tidak bisa tertukar saat penerbitan.
           rm -rf /tmp/upd && mkdir /tmp/upd
@@ -80,7 +92,7 @@ jobs:
           git add update.pck
           git commit -qm "pck build ${{ github.run_number }}"
           PCK_COMMIT=$(git rev-parse HEAD)
-          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\", \"commit\": \"$PCK_COMMIT\"}" > build_info_remote.json
+          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\", \"commit\": \"$PCK_COMMIT\", \"sig\": \"$SIG\"}" > build_info_remote.json
           cat build_info_remote.json
           git add build_info_remote.json
           git commit -qm "info build ${{ github.run_number }}"

@@ -10,6 +10,20 @@ const VER_CACHE := "user://update_build.txt"   # nomor build paket yang tersimpa
 const BAD_CACHE := "user://update_bad.txt"     # nomor build paket yang bikin game gagal buka
 const PENDING := "user://boot_pending"         # ada = boot terakhir belum sampai menu (mode aman)
 const STATUS := "user://update_status.txt"      # hasil pembaruan terakhir (dibaca layar menu)
+const SIG_CACHE := "user://update.sig"          # tanda tangan paket yang tersimpan (base64)
+# Kunci PUBLIK untuk memeriksa tanda tangan update. Kunci privatnya hanya ada di rahasia GitHub Actions (UPDATE_SIGN_KEY).
+const UPDATE_PUBLIC_KEY := """-----BEGIN PUBLIC KEY-----
+MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqs3P7GaTn8lh4PH5KjFF
+lRwrPi8BrTfodxvII1HdjJqS8Sloglyi8Whb7pPYcXk7Kw4egQ0XWuKi1iSiVD5j
+SC060j4FiZdVb7K9opWePjs3VWHjr1NguHs5pK3zdQsoEuAmXPNA3JTwRkiPWUf9
+bLfKDko5KxmVACoe+WNiPzhnMsP9CTKV0V45hiZvx5zDbvF1i9++GpBj0Rvg4J5k
+L+dwvkIQA98qa0j4/XQVDzD3H8O2vWJShfp4JrRCokEhER6xLChkLADukNY/TX7r
+uMZXBcKd2cy17uIl5zra2eiaOtp9GuhqzmCSpuMAt4Ik2o9ktlz5Ydpoe52WyjU/
+IFCDEdTG8edwtwp3iJrcUakOXDhErfyNmjSJx9ls+1tVV1g/mdYL56dwJmeO4PIR
+1f9q4IVwQC5e4qRFTAqbcX7A2TBRBY59ZIPpK1S8W08c4zuR6m8hgOVaC4xDahpq
+Ag8cgOWvzB+2xEt3HxVXkZcDUxjBzp2fVKr2JVa+/mSPAgMBAAE=
+-----END PUBLIC KEY-----
+"""
 const NEXT_SCENE := "res://mode_select.tscn"
 
 var label: Label
@@ -109,11 +123,26 @@ func _remove(path: String) -> void:
 		DirAccess.remove_absolute(path)
 
 
+## Periksa tanda tangan RSA-SHA256 atas teks "<build>:<sha256 paket>". Tanpa tanda tangan sah, paket tidak dipakai.
+func _sig_ok(build: int, sha: String, sig_b64: String) -> bool:
+	if sig_b64 == "" or sha == "":
+		return false
+	var key := CryptoKey.new()
+	if key.load_from_string(UPDATE_PUBLIC_KEY, true) != OK:
+		return false
+	var sig: PackedByteArray = Marshalls.base64_to_raw(sig_b64)
+	if sig.is_empty():
+		return false
+	var msg := "%d:%s" % [build, sha]
+	return Crypto.new().verify(HashingContext.HASH_SHA256, msg.sha256_buffer(), sig, key)
+
+
 func _discard_patch(mark_bad: bool) -> void:
 	if mark_bad:
 		_write(BAD_CACHE, str(_read_int(VER_CACHE)))
 	_remove(PCK_CACHE)
 	_remove(VER_CACHE)
+	_remove(SIG_CACHE)
 
 
 ## Muat paket update tersimpan, kecuali: lebih tua dari APK, atau boot sebelumnya gagal (mode aman).
@@ -126,6 +155,11 @@ func _load_cached_patch() -> void:
 		return
 	if _read_int(VER_CACHE) <= apk_build:
 		_discard_patch(false)  # APK baru sudah lebih baru dari paket lama
+		return
+	var cached_sig: String = FileAccess.get_file_as_string(SIG_CACHE) if FileAccess.file_exists(SIG_CACHE) else ""
+	if not _sig_ok(_read_int(VER_CACHE), FileAccess.get_sha256(PCK_CACHE), cached_sig):
+		_discard_patch(false)   # paket tersimpan tidak bertanda tangan sah (mis. dari sebelum fitur ini): buang
+		_status("Paket tersimpan tidak bertanda tangan sah (dibuang)", 2.0)
 		return
 	_write(PENDING, "1")
 	if not ProjectSettings.load_resource_pack(PCK_CACHE, true):
@@ -182,6 +216,11 @@ func _install_download() -> void:
 		_status("Unduhan rusak (sha256 tidak cocok), dilewati", 2.0)
 		_next()
 		return
+	if not _sig_ok(int(remote.get("build", 0)), got, str(remote.get("sig", ""))):
+		_remove(PCK_TMP)
+		_status("Tanda tangan pembaruan tidak sah, pembaruan DITOLAK", 3.0)
+		_next()
+		return
 	_remove(PCK_CACHE)
 	var err := DirAccess.rename_absolute(PCK_TMP, PCK_CACHE)
 	if err != OK:
@@ -193,6 +232,7 @@ func _install_download() -> void:
 		return
 	var want_build := int(remote.get("build", 0))
 	_write(VER_CACHE, str(want_build))
+	_write(SIG_CACHE, str(remote.get("sig", "")))
 	_write(PENDING, "1")
 	if not ProjectSettings.load_resource_pack(PCK_CACHE, true):
 		_discard_patch(false)
