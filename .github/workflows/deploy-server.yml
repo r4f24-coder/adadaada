@@ -48,6 +48,17 @@ jobs:
           database_id = "$DBID"
           EOF
           sed -i 's/^          //' wrangler.toml
+          # daftarkan subdomain workers.dev lewat API bila akun belum punya
+          SUBURL="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          CUR=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$SUBURL" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const j=JSON.parse(s);console.log((j.result&&j.result.subdomain)||"")}catch(e){console.log("")}})')
+          if [ -z "$CUR" ]; then
+            SUBNAME="sb-$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | cut -c1-10)"
+            echo "Mendaftarkan subdomain $SUBNAME"
+            curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "{\"subdomain\":\"$SUBNAME\"}" "$SUBURL"
+            echo
+          else
+            echo "Subdomain sudah ada: $CUR"
+          fi
           npx --yes wrangler@3 deploy
           if [ -n "$MIGRATE_KEY" ]; then
             printf '%s' "$MIGRATE_KEY" | npx --yes wrangler@3 secret put MIGRATE_KEY
