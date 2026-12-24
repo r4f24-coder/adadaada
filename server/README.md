@@ -26,3 +26,11 @@ D1 100.000 tulis/hari dan Worker 100.000 permintaan/hari. Satu pemain aktif mema
 
 ## Pasang otomatis lewat GitHub Actions (disarankan)
 Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`, mengikatnya sebagai `DB`, dan men-deploy Worker. Rahasia repo yang dibutuhkan: `CLOUDFLARE_API_TOKEN` (izin Workers Scripts: Edit dan D1: Edit) dan `CLOUDFLARE_ACCOUNT_ID`; opsional `MIGRATE_KEY`. Jalankan lewat tab Actions: Deploy server: Run workflow. Alamat Worker tercetak di log langkah deploy.
+
+## Perlindungan tambahan
+- Penyimpanan memakai kunci optimistik (kolom `ver`): permintaan `/sync` atau `/gacha` yang berjalan paralel dengan token sama hanya satu yang lolos, sisanya dibalas "coba lagi".
+- Login: 5 kali salah password mengunci akun sementara (30 detik, berlipat sampai 15 menit). Perlu diingat orang lain bisa mengunci akun yang bukan miliknya; Rate Limiting Rules Cloudflare di depan Worker menambah lapisan.
+- Sesi (token) berlaku 30 hari. `MIGRATE_KEY` dibandingkan dengan waktu-tetap.
+- Tes alur: `node --experimental-sqlite server/flow_test.mjs`.
+- Belum ditutup: kartu rekaan dengan stat wajar masih bisa masuk pelan-pelan (dibatasi `CARD_RATE`/`CARD_SLACK`); menutupnya butuh endpoint drop di server.
+

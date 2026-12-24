@@ -230,19 +230,40 @@ let ready = false;
 async function init(env) {
   if (ready) return;
   await env.DB.exec("CREATE TABLE IF NOT EXISTS accounts (nick TEXT PRIMARY KEY, salt TEXT NOT NULL, pass TEXT NOT NULL, token TEXT, profile TEXT NOT NULL, updated INTEGER NOT NULL, strikes INTEGER NOT NULL DEFAULT 0)");
+  // kolom tambahan (aman dijalankan berulang: kolom yang sudah ada diabaikan)
+  for (const col of ["ver INTEGER NOT NULL DEFAULT 0", "bad INTEGER NOT NULL DEFAULT 0", "lock_until INTEGER NOT NULL DEFAULT 0", "token_exp INTEGER NOT NULL DEFAULT 0"]) {
+    try { await env.DB.exec("ALTER TABLE accounts ADD COLUMN " + col); } catch { /* sudah ada */ }
+  }
   ready = true;
+}
+
+const TOKEN_TTL = 30 * 86400;   // sesi berlaku 30 hari sejak masuk
+const LOGIN_FREE_TRIES = 5;     // salah password sebanyak ini dulu, setelah itu akun dikunci sementara
+
+// perbandingan waktu-tetap (lewat hash supaya panjang sama)
+async function safeEq(a, b) {
+  const [x, y] = await Promise.all([sha(String(a)), sha(String(b))]);
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return d === 0;
 }
 
 async function byToken(env, token) {
   if (typeof token !== "string" || token.length < 20) return null;
   const row = await env.DB.prepare("SELECT * FROM accounts WHERE token = ?").bind(await sha(token)).first();
-  return row ?? null;
+  if (!row) return null;
+  const exp = row.token_exp || (row.updated + TOKEN_TTL);   // sesi lama tanpa batas: hitung dari waktu terakhir aktif
+  if (Math.floor(Date.now() / 1000) > exp) return null;
+  return row;
 }
 
-async function save(env, nick, profile, strikes) {
-  await env.DB.prepare("UPDATE accounts SET profile = ?, updated = ?, strikes = ? WHERE nick = ?")
-    .bind(JSON.stringify(profile), Math.floor(Date.now() / 1000), strikes, nick).run();
+// Simpan hanya bila data belum diubah permintaan lain sejak dibaca (kolom ver). false = kalah balapan, jangan dianggap berhasil.
+async function save(env, row, profile, strikes) {
+  const r = await env.DB.prepare("UPDATE accounts SET profile = ?, updated = ?, strikes = ?, ver = ver + 1 WHERE nick = ? AND ver = ?")
+    .bind(JSON.stringify(profile), Math.floor(Date.now() / 1000), strikes, row.nick, row.ver ?? 0).run();
+  return r.meta.changes === 1;
 }
+const RETRY = { ok: false, reason: "coba lagi" };
 
 export default {
   async fetch(req, env) {
@@ -261,19 +282,26 @@ export default {
       if (await env.DB.prepare("SELECT nick FROM accounts WHERE nick = ?").bind(nick).first()) return json({ ok: false, reason: "nickname sudah dipakai" }, 409);
       // migrasi data lama hanya dengan kunci rahasia pemilik (supaya pemain tidak bisa mendaftar dengan data palsu)
       let profile = freshProfile(String(b.nick));
-      if (b.profile && env.MIGRATE_KEY && b.migrate === env.MIGRATE_KEY) { profile = sanitize(b.profile); profile.nickname = String(b.nick); if (!profile.owned.includes("naruto")) profile.owned.push("naruto"); }
+      if (b.profile && env.MIGRATE_KEY && typeof b.migrate === "string" && await safeEq(b.migrate, env.MIGRATE_KEY)) { profile = sanitize(b.profile); profile.nickname = String(b.nick); if (!profile.owned.includes("naruto")) profile.owned.push("naruto"); }
       const salt = rnd(16), token = rnd(32);
-      await env.DB.prepare("INSERT INTO accounts (nick, salt, pass, token, profile, updated, strikes) VALUES (?,?,?,?,?,?,0)")
-        .bind(nick, salt, await hashPass(b.pass, salt), await sha(token), JSON.stringify(profile), now).run();
+      await env.DB.prepare("INSERT INTO accounts (nick, salt, pass, token, profile, updated, strikes, token_exp) VALUES (?,?,?,?,?,?,0,?)")
+        .bind(nick, salt, await hashPass(b.pass, salt), await sha(token), JSON.stringify(profile), now, now + TOKEN_TTL).run();
       return json({ ok: true, token, profile });
     }
 
     if (path === "/login") {
       const nick = String(b.nick ?? "").toLowerCase();
       const row = await env.DB.prepare("SELECT * FROM accounts WHERE nick = ?").bind(nick).first();
-      if (!row || typeof b.pass !== "string" || (await hashPass(b.pass, row.salt)) !== row.pass) return json({ ok: false, reason: "nickname atau password salah" }, 401);
+      if (!row) return json({ ok: false, reason: "nickname atau password salah" }, 401);
+      if ((row.lock_until ?? 0) > now) return json({ ok: false, reason: `terlalu banyak salah password, coba lagi ${row.lock_until - now} detik lagi` }, 429);
+      if (typeof b.pass !== "string" || (await hashPass(b.pass, row.salt)) !== row.pass) {
+        const bad = (row.bad ?? 0) + 1;
+        const lock = bad >= LOGIN_FREE_TRIES ? now + Math.min(900, 30 * 2 ** (bad - LOGIN_FREE_TRIES)) : 0;
+        await env.DB.prepare("UPDATE accounts SET bad = ?, lock_until = ? WHERE nick = ?").bind(bad, lock, nick).run();
+        return json({ ok: false, reason: "nickname atau password salah" }, 401);
+      }
       const token = rnd(32);
-      await env.DB.prepare("UPDATE accounts SET token = ?, updated = ? WHERE nick = ?").bind(await sha(token), now, nick).run();
+      await env.DB.prepare("UPDATE accounts SET token = ?, updated = ?, token_exp = ?, bad = 0, lock_until = 0 WHERE nick = ?").bind(await sha(token), now, now + TOKEN_TTL, nick).run();
       return json({ ok: true, token, profile: JSON.parse(row.profile) });
     }
 
@@ -283,17 +311,17 @@ export default {
 
     if (path === "/sync") {
       const v = validate(stored, b.profile, now - row.updated);
-      if (!v.ok) { await save(env, row.nick, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
-      await save(env, row.nick, v.profile, row.strikes);
+      if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
+      if (!(await save(env, row, v.profile, row.strikes))) return json(RETRY);
       return json({ ok: true, owned: v.profile.owned, pity: v.profile.pity });
     }
 
     if (path === "/gacha") {
       const v = validate(stored, b.profile, now - row.updated);
-      if (!v.ok) { await save(env, row.nick, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
+      if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
       const g = pullGacha(v.profile, String(b.banner), Number(b.count), rngReal);
-      if (!g.ok) { await save(env, row.nick, v.profile, row.strikes); return json({ ok: false, reason: g.reason, profile: v.profile }); }
-      await save(env, row.nick, g.profile, row.strikes);
+      if (!g.ok) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: g.reason, profile: v.profile }); }
+      if (!(await save(env, row, g.profile, row.strikes))) return json(RETRY);
       return json({ ok: true, results: g.results, profile: g.profile });
     }
 
