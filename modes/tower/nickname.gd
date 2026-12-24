@@ -13,8 +13,10 @@ var code_edit: TextEdit
 var popup_msg: Label
 var pending_overwrite := false
 var pass_edit: LineEdit
-var reg_btn: Button
-var mig_edit: LineEdit
+var pass2_edit: LineEdit
+var head: Label
+var switch_btn: Button
+var reg_mode := false
 var busy := false
 
 
@@ -26,7 +28,7 @@ func _ready() -> void:
 	add_child(bg)
 
 	_label("LINDUNGI TOWER", Vector2(0, 90), 56, Color.WHITE)
-	_label("Masukkan nickname", Vector2(0, 200), 28, Color("ffd166"))
+	head = _label("Masukkan nickname", Vector2(0, 200), 28, Color("ffd166"))
 
 	edit = LineEdit.new()
 	edit.position = Vector2(390, 260)
@@ -90,42 +92,65 @@ func _ready() -> void:
 
 
 func _server_layout(copy_btn: Button, paste_btn: Button) -> void:
-	# mode server: masuk/daftar dengan password; kode save lokal dimatikan (data resmi ada di server)
+	# mode server: layar MASUK dan layar DAFTAR terpisah; kode save lokal dimatikan (data resmi ada di server)
 	copy_btn.visible = false
 	paste_btn.visible = false
 	info.visible = false
-	pass_edit = LineEdit.new()
-	pass_edit.position = Vector2(390, 360)
-	pass_edit.size = Vector2(500, 70)
-	pass_edit.secret = true
-	pass_edit.max_length = 64
-	pass_edit.placeholder_text = "password (min 6)"
-	pass_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	pass_edit.add_theme_font_size_override("font_size", 30)
-	pass_edit.text_submitted.connect(func(_t): _online_login())
-	add_child(pass_edit)
-	mig_edit = LineEdit.new()
-	mig_edit.position = Vector2(440, 450)
-	mig_edit.size = Vector2(400, 40)
-	mig_edit.placeholder_text = "kode migrasi (hanya pemilik, opsional)"
-	mig_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mig_edit.add_theme_font_size_override("font_size", 16)
-	mig_edit.visible = false   # migrasi data lama sudah ditutup di server
-	add_child(mig_edit)
-	start_btn.position = Vector2(680, 510)
+	pass_edit = _pass_field("password (min 6)")
+	pass_edit.text_submitted.connect(func(_t): _online_action())
+	pass2_edit = _pass_field("ulangi password")
+	pass2_edit.text_submitted.connect(func(_t): _online_action())
+	switch_btn = Button.new()
+	switch_btn.size = Vector2(420, 52)
+	switch_btn.add_theme_font_size_override("font_size", 22)
+	switch_btn.pressed.connect(func(): _set_mode(not reg_mode))
+	add_child(switch_btn)
+	_set_mode(false)
+
+
+func _pass_field(hint: String) -> LineEdit:
+	var e := LineEdit.new()
+	e.size = Vector2(500, 64)
+	e.secret = true
+	e.max_length = 64
+	e.placeholder_text = hint
+	e.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.add_theme_font_size_override("font_size", 28)
+	add_child(e)
+	return e
+
+
+## Susun ulang layar: reg=false -> MASUK (nickname + password), reg=true -> DAFTAR (nickname + password + ulangi).
+func _set_mode(reg: bool) -> void:
+	reg_mode = reg
+	note.text = ""
+	pass_edit.text = ""
+	pass2_edit.text = ""
+	pass2_edit.visible = reg
+	if reg:
+		head.text = "DAFTAR AKUN BARU"
+		edit.position = Vector2(390, 250)
+		pass_edit.position = Vector2(390, 335)
+		pass2_edit.position = Vector2(390, 410)
+		start_btn.text = "DAFTAR"
+		start_btn.position = Vector2(490, 495)
+		note.position = Vector2(0, 578)
+		switch_btn.text = "Sudah punya akun? MASUK"
+		switch_btn.position = Vector2(430, 625)
+	else:
+		head.text = "MASUK"
+		edit.position = Vector2(390, 260)
+		pass_edit.position = Vector2(390, 360)
+		start_btn.text = "MASUK"
+		start_btn.position = Vector2(490, 460)
+		note.position = Vector2(0, 552)
+		switch_btn.text = "Belum punya akun? DAFTAR"
+		switch_btn.position = Vector2(430, 600)
 	start_btn.size = Vector2(300, 80)
-	reg_btn = Button.new()
-	reg_btn.text = "DAFTAR"
-	reg_btn.position = Vector2(300, 510)
-	reg_btn.size = Vector2(300, 80)
-	reg_btn.add_theme_font_size_override("font_size", 32)
-	reg_btn.pressed.connect(_online_register)
-	add_child(reg_btn)
-	note.position = Vector2(0, 610)
-	note.text = "Game ini wajib online."
+	edit.size = Vector2(500, 80)
 
 
-func _label(t: String, pos: Vector2, fs: int, col: Color) -> void:
+func _label(t: String, pos: Vector2, fs: int, col: Color) -> Label:
 	var l := Label.new()
 	l.text = t
 	l.position = pos
@@ -134,6 +159,7 @@ func _label(t: String, pos: Vector2, fs: int, col: Color) -> void:
 	l.add_theme_font_size_override("font_size", fs)
 	l.add_theme_color_override("font_color", col)
 	add_child(l)
+	return l
 
 
 func _on_changed(t: String) -> void:
@@ -154,7 +180,7 @@ func _start() -> void:
 	if Game._safe(edit.text) == "":
 		return
 	if Game.server_on():
-		_online_login()
+		_online_action()
 		return
 	Game.login(edit.text)
 	# survival hanya memakai satu karakter
@@ -163,23 +189,27 @@ func _start() -> void:
 	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
 
 
-func _online_login() -> void:
-	if busy or Game._safe(edit.text) == "":
+func _online_action() -> void:
+	if busy:
+		return
+	note.add_theme_color_override("font_color", Color("ff9f9f"))
+	if Game._safe(edit.text) == "":
+		note.text = "Nickname: pakai huruf, angka, atau _ (3-16 karakter)"
+		return
+	if pass_edit.text.length() < 6:
+		note.text = "Password minimal 6 karakter"
+		return
+	if reg_mode and pass_edit.text != pass2_edit.text:
+		note.text = "Password dan ulangi password tidak sama"
 		return
 	busy = true
 	note.add_theme_color_override("font_color", Color("ffd166"))
-	note.text = "Menghubungi server..."
-	var d: Dictionary = await Game.api().login(edit.text.strip_edges(), pass_edit.text)
-	busy = false
-	_online_done(d)
-
-
-func _online_register() -> void:
-	if busy or Game._safe(edit.text) == "":
-		return
-	busy = true
-	note.text = "Mendaftar..."
-	var d: Dictionary = await Game.api().register(edit.text.strip_edges(), pass_edit.text, mig_edit.text.strip_edges())
+	note.text = "Mendaftar..." if reg_mode else "Menghubungi server..."
+	var d: Dictionary
+	if reg_mode:
+		d = await Game.api().register(edit.text.strip_edges(), pass_edit.text)
+	else:
+		d = await Game.api().login(edit.text.strip_edges(), pass_edit.text)
 	busy = false
 	_online_done(d)
 
