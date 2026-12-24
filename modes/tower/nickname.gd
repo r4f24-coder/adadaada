@@ -110,6 +110,7 @@ func _server_layout(copy_btn: Button, paste_btn: Button) -> void:
 	mig_edit.placeholder_text = "kode migrasi (hanya pemilik, opsional)"
 	mig_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mig_edit.add_theme_font_size_override("font_size", 16)
+	mig_edit.visible = false   # migrasi data lama sudah ditutup di server
 	add_child(mig_edit)
 	start_btn.position = Vector2(680, 510)
 	start_btn.size = Vector2(300, 80)
