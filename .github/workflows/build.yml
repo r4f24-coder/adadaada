@@ -34,7 +34,10 @@ jobs:
           use-dotnet: false
           include-templates: true
 
-      - name: Konfigurasi editor dan keystore debug
+      - name: Konfigurasi editor dan keystore
+        env:
+          RELEASE_KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          RELEASE_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           mkdir -p ~/.config/godot
           cat > ~/.config/godot/editor_settings-4.tres <<EOF
@@ -43,12 +46,31 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
-            -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" \
-            -validity 9999 -deststoretype pkcs12
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/debug.keystore" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
+          if [ -n "$RELEASE_KS_B64" ]; then
+            # keystore rilis milik sendiri (dari rahasia repo): tanda tangan APK tidak bisa ditiru orang lain
+            echo "$RELEASE_KS_B64" | base64 -d > release.keystore
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/release.keystore" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=shadowbrawl" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$RELEASE_KS_PASS" >> $GITHUB_ENV
+          else
+            echo "::warning::Rahasia ANDROID_KEYSTORE_B64 belum diisi: APK memakai sertifikat debug sementara"
+            keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android \
+              -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" \
+              -validity 9999 -deststoretype pkcs12
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$PWD/debug.keystore" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> $GITHUB_ENV
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> $GITHUB_ENV
+          fi
+
+      - name: Tulis kunci tanda tangan data simpanan
+        env:
+          SAVE_KEY: ${{ secrets.SAVE_KEY }}
+        run: |
+          if [ -n "$SAVE_KEY" ]; then
+            printf '{"k": "%s"}' "$SAVE_KEY" > save_key.json
+          else
+            echo "::warning::Rahasia SAVE_KEY belum diisi: data simpanan tidak ditandatangani"
+          fi
 
       - name: Tulis nomor build
         shell: bash

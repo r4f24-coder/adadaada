@@ -263,9 +263,15 @@ static func peek_profile(n: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		path = _old_path(n)  # data dari versi lama tetap terbaca
 	if FileAccess.file_exists(path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if typeof(d) == TYPE_DICTIONARY:
-			return d
+		var r: Dictionary = _read_save(path)
+		if bool(r["ok"]):
+			return r["d"]
+		# file utama rusak atau diubah: pakai cadangan terakhir yang sah
+		var rb: Dictionary = _read_save(path + ".bak")
+		if bool(rb["ok"]):
+			save_warning = "DATA SIMPANAN RUSAK/DIUBAH. DIPULIHKAN DARI CADANGAN."
+			return rb["d"]
+		save_warning = "DATA SIMPANAN TIDAK SAH, PROFIL DIMULAI ULANG."
 	return {}
 
 
@@ -349,13 +355,74 @@ static func _profile_dict() -> Dictionary:
 		"nlv": ninja_lv, "stars": stars, "frags": fragments, "pity": pity}
 
 
+# ---------------------------------------------------------------- tanda tangan data simpanan
+# Penghalang untuk edit file save (bukan keamanan mutlak: kunci ada di dalam game, jadi hanya menyulitkan).
+const SAVE_KEY_FILE := "res://save_key.json"   # dibuat oleh workflow dari rahasia SAVE_KEY (tidak ada di repo)
+static var _skey := ""
+static var _skey_loaded := false
+
+
+## Kunci tanda tangan data. Kosong (mis. build lokal tanpa rahasia) = penandatanganan nonaktif.
+static func _save_key() -> String:
+	if not _skey_loaded:
+		_skey_loaded = true
+		if FileAccess.file_exists(SAVE_KEY_FILE):
+			var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE_KEY_FILE))
+			if typeof(j) == TYPE_DICTIONARY:
+				_skey = str(j.get("k", ""))
+	return _skey
+static var save_warning := ""     # pesan bila data simpanan rusak/diubah (ditampilkan di game)
+static var _bak_ms := -100000
+
+
+static func _hmac(text: String) -> String:
+	var c := Crypto.new()
+	return c.hmac_digest(HashingContext.HASH_SHA256, _save_key().to_utf8_buffer(), text.to_utf8_buffer()).hex_encode()
+
+
+## Baca satu berkas save. ok=false bila rusak atau tanda tangan tidak cocok. Berkas lama (tanpa tanda tangan) diterima sekali
+## lalu ditandatangani pada penyimpanan berikutnya.
+static func _read_save(path: String) -> Dictionary:
+	var bad := {"ok": false, "d": {}}
+	if not FileAccess.file_exists(path):
+		return bad
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(raw) != TYPE_DICTIONARY:
+		return bad
+	if raw.has("data") and raw.has("sig"):
+		var data: String = str(raw["data"])
+		if _hmac(data) != str(raw["sig"]):
+			return bad
+		var inner = JSON.parse_string(data)
+		if typeof(inner) != TYPE_DICTIONARY:
+			return bad
+		return {"ok": true, "d": inner}
+	# berkas tanpa tanda tangan: hanya diterima bila profil ini belum pernah menyimpan versi bertanda tangan
+	if _save_key() != "" and FileAccess.file_exists(path.get_base_dir().path_join("signed")):
+		return bad
+	return {"ok": true, "d": raw}
+
+
 static func _write_profile(n: String, d: Dictionary) -> void:
 	if _safe(n) == "":
 		return
 	DirAccess.make_dir_recursive_absolute(profile_dir(n))
-	var f := FileAccess.open(profile_path(n), FileAccess.WRITE)
+	var path: String = profile_path(n)
+	# cadangan: salin berkas lama yang sah (paling sering 1x per menit)
+	if Time.get_ticks_msec() - _bak_ms > 60000 and FileAccess.file_exists(path):
+		_bak_ms = Time.get_ticks_msec()
+		if bool(_read_save(path)["ok"]):
+			DirAccess.copy_absolute(path, path + ".bak")
+	var data: String = JSON.stringify(d)
+	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify(d))
+		if _save_key() == "":
+			f.store_string(data)   # tanpa kunci: format lama (tidak bertanda tangan)
+		else:
+			f.store_string(JSON.stringify({"v": 2, "data": data, "sig": _hmac(data)}))
+			var mk := FileAccess.open(path.get_base_dir().path_join("signed"), FileAccess.WRITE)
+			if mk != null:
+				mk.store_string("1")
 
 
 static func save_profile() -> void:
@@ -376,7 +443,9 @@ static func make_code(d: Dictionary) -> String:
 		"pity": d.get("pity", {}), "nlv": d.get("nlv", {}), "cup": d.get("cup", {}), "stars": d.get("stars", {}), "frags": d.get("frags", {}),
 	}
 	var json: String = JSON.stringify(clean)
-	return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
+	if _save_key() == "":
+		return "SB1-%s-%s" % [Marshalls.utf8_to_base64(json), json.sha256_text().substr(0, 6)]
+	return "SB2-%s-%s" % [Marshalls.utf8_to_base64(json), _hmac(json).substr(0, 16)]
 
 
 ## Kode save profil yang sedang dimainkan.
@@ -388,10 +457,15 @@ static func export_code() -> String:
 static func decode_code(code: String) -> Dictionary:
 	var t: String = code.strip_edges().replace("\n", "").replace("\r", "").replace(" ", "")
 	var parts: PackedStringArray = t.split("-")
-	if parts.size() != 3 or parts[0] != "SB1":
+	if parts.size() != 3 or (parts[0] != "SB1" and parts[0] != "SB2"):
 		return {}
 	var json: String = Marshalls.base64_to_utf8(parts[1])
-	if json == "" or json.sha256_text().substr(0, 6) != parts[2]:
+	if json == "":
+		return {}
+	if parts[0] == "SB2":
+		if _save_key() == "" or _hmac(json).substr(0, 16) != parts[2]:
+			return {}
+	elif json.sha256_text().substr(0, 6) != parts[2]:   # kode lama SB1 tetap bisa dipulihkan
 		return {}
 	var d = JSON.parse_string(json)
 	if typeof(d) != TYPE_DICTIONARY:

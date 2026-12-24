@@ -48,3 +48,5 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - `update.pck` ditandatangani RSA-SHA256 atas teks `<build>:<sha256>`. Kunci PUBLIK ada di `boot.gd` (`UPDATE_PUBLIC_KEY`); kunci PRIVAT hanya di rahasia GitHub Actions `UPDATE_SIGN_KEY`. JANGAN pernah menaruh kunci privat di repo atau di berkas proyek.
 - `boot.gd` menolak paket tanpa tanda tangan sah (unduhan baru maupun paket tersimpan). Perubahan `boot.gd` hanya berlaku lewat APK baru, bukan OTA.
 - Bila kunci diganti, semua pemain harus memasang APK baru.
+- APK ditandatangani keystore rilis dari rahasia `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD` (alias `shadowbrawl`). Tanpa rahasia itu workflow jatuh ke sertifikat debug. JANGAN ganti keystore: pemain harus pasang ulang (data lokal hilang).
+- Data simpanan ditandatangani HMAC (`Game._hmac`, kunci dari rahasia `SAVE_KEY` yang ditulis ke `save_key.json` saat build, tidak ada di repo). Hanya penghalang edit file save, bukan keamanan mutlak. JANGAN ganti `SAVE_KEY` (save dan kode SB2 lama jadi tidak sah). Cadangan otomatis `save.json.bak`. Kode save baru berawalan `SB2-`; `SB1-` lama tetap bisa dipulihkan.

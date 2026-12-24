@@ -155,7 +155,7 @@ func _open_popup() -> void:
 	code_edit = TextEdit.new()
 	code_edit.position = Vector2(240, 150)
 	code_edit.size = Vector2(800, 220)
-	code_edit.placeholder_text = "SB1-..."
+	code_edit.placeholder_text = "SB2-..."
 	code_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	code_edit.add_theme_font_size_override("font_size", 20)
 	popup.add_child(code_edit)

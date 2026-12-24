@@ -158,6 +158,9 @@ func _ready() -> void:
 	_reset_boss_timer(1)
 	sync_guards()
 	banner_msg = "SELAMAT DATANG, %s" % Game.nick.to_upper()
+	if Game.save_warning != "":
+		banner_msg = Game.save_warning
+		Game.save_warning = ""
 	banner_t = 2.5
 
 
