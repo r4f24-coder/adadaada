@@ -181,6 +181,12 @@ func _upd_install() -> void:
 	var f := FileAccess.open(VER_CACHE, FileAccess.WRITE)
 	if f != null:
 		f.store_string(str(int(upd_remote.get("build", 0))))
+		f.close()
+	# simpan tanda tangan agar boot.gd mau memuat paket ini saat game dibuka lagi
+	var fs := FileAccess.open("user://update.sig", FileAccess.WRITE)
+	if fs != null:
+		fs.store_string(str(upd_remote.get("sig", "")))
+		fs.close()
 	if FileAccess.file_exists("user://update_bad.txt"):
 		DirAccess.remove_absolute("user://update_bad.txt")
 	_upd_end("Build %d terpasang! TUTUP game sepenuhnya lalu buka lagi." % int(upd_remote.get("build", 0)))
