@@ -411,8 +411,10 @@ func _refresh() -> void:
 	var ct: String = "KARTU %d/%d TERPASANG" % [used, Game.CARD_SLOTS]
 	if used == Game.CARD_SLOTS:
 		ct += "  (SET LENGKAP)"
-	if Game.card_has_art(sid, "naruto"):
-		ct += "\nEFEK: MODE KURAMA 8 dtk / 30 dtk"
+	if Game.card_set_complete(sid):
+		ct += "\nSET NARUTO & SASUKE AKTIF: ATK +15%, CRIT +10%, petir"
+	elif Game.card_has_art(sid, "naruto") or Game.card_has_art(sid, "sasuke"):
+		ct += "\nPasang kartu Naruto + Sasuke untuk efek set"
 	in_card.text = ct
 
 

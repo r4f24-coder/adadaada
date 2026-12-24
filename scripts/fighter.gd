@@ -32,12 +32,7 @@ const ATK_REACH := [85.0, 85.0, 105.0]
 @export var max_hp := 100.0
 @export var max_energy := 100.0
 @export var speed := 220.0
-var _dmg_base := 1.0
-@export var dmg_mult: float:
-	get:
-		return _dmg_base * (KURAMA_ATK if kurama_t > 0.0 else 1.0)   # efek kartu Naruto ikut semua serangan/jurus
-	set(v):
-		_dmg_base = v
+@export var dmg_mult := 1.0
 
 var hp := 0.0
 var energy := 0.0
@@ -67,13 +62,7 @@ var up_hp := 1.0         # pengali upgrade karakter (mode survival)
 var up_atk := 1.0
 var crit_chance := 0.0   # peluang critical (0..1), hanya pahlawan/penjaga
 var crit_mult := 1.5     # pengali damage saat critical
-const KURAMA_DUR := 8.0        # lama mode Kurama (kartu Naruto)
-const KURAMA_COOLDOWN := 30.0  # jarak antar aktivasi (dihitung dari awal mode)
-const KURAMA_ATK := 1.3
-const KURAMA_CHAKRA := 12.0    # tambahan pemulihan chakra per detik selama mode
-var kurama_cap := false        # memakai kartu Naruto
-var kurama_t := 0.0
-var kurama_cd := 10.0
+var chain_on := false      # set kartu Naruto & Sasuke lengkap: serangan kadang memicu petir ke musuh sekitar
 var aura_on := false     # bintang maksimal: aura menyala di sekeliling karakter
 var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
@@ -220,17 +209,6 @@ func _physics_process(delta: float) -> void:
 	for i in skill_cds.size():
 		skill_cds[i] = maxf(0.0, skill_cds[i] - delta)
 	invuln = maxf(0.0, invuln - delta)
-	if kurama_cap and state != S.DEAD:
-		kurama_cd -= delta
-		if kurama_t > 0.0:
-			kurama_t = maxf(0.0, kurama_t - delta)
-			energy = minf(max_energy, energy + KURAMA_CHAKRA * delta)
-		elif kurama_cd <= 0.0:
-			kurama_t = KURAMA_DUR
-			kurama_cd = KURAMA_COOLDOWN
-			_float_text("MODE KURAMA!", Color(1.0, 0.8, 0.15))
-	elif kurama_t > 0.0:
-		kurama_t = 0.0
 	swap_cd = maxf(0.0, swap_cd - delta)
 	root_t = maxf(0.0, root_t - delta)
 	combo_window = maxf(0.0, combo_window - delta)
@@ -268,8 +246,6 @@ func _physics_process(delta: float) -> void:
 		var a := _skin_anim()
 		skin.pose(a[0], a[1], a[2], facing, invuln > 0.0 and int(anim_t * 20.0) % 2 == 0)
 		var tint := Color(0.65, 1.0, 0.65) if root_t > 0.0 else Color.WHITE  # terikat = kehijauan
-		if kurama_t > 0.0:
-			tint = Color(1.25, 1.1, 0.6)   # mode Kurama = keemasan
 		skin.modulate = Color(tint.r, tint.g, tint.b, skin.modulate.a)
 	_update_aura()
 	queue_redraw()
@@ -890,6 +866,8 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 	hp -= dmg
 	if crit:
 		_crit_label()
+	if by != null and dmg > 0.0 and "chain_on" in by and by.chain_on and randf() < Game.SET_CHAIN_CHANCE:
+		_chain_lightning(dmg * Game.SET_CHAIN_DMG)
 	queued = false
 	if dmg > 0.0:
 		FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
@@ -904,24 +882,33 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 		_set_state(S.HURT)
 
 
-func _float_text(txt: String, col: Color) -> void:
+## Petir susulan (efek set Naruto & Sasuke): menyambar sampai 2 petarung sekutu korban di sekitar.
+func _chain_lightning(d: float) -> void:
 	var p := get_parent()
 	if p == null:
 		return
-	var l := Label.new()
-	l.text = txt
-	l.add_theme_font_size_override("font_size", 24)
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0.3, 0.1, 0.0))
-	l.add_theme_constant_override("outline_size", 6)
-	l.position = position + Vector2(-70, -170)
-	l.z_index = 50
-	p.add_child(l)
-	var tw := l.create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(l, "position:y", l.position.y - 40.0, 1.0)
-	tw.tween_property(l, "modulate:a", 0.0, 1.0)
-	tw.chain().tween_callback(l.queue_free)
+	var hit := 0
+	for e in ArenaUtil.fighters(self):
+		if hit >= 2:
+			break
+		if e == self or e.team != team or e.is_dead() or absf(e.position.x - position.x) > 260.0:
+			continue
+		hit += 1
+		e.take_hit(d, 1 if e.position.x >= position.x else -1, false, null)
+		var ln := Line2D.new()
+		ln.width = 4.0
+		ln.default_color = Color(0.8, 0.7, 1.0)
+		var a: Vector2 = position + Vector2(0, -70)
+		var b: Vector2 = e.position + Vector2(0, -70)
+		ln.add_point(a)
+		for k in range(1, 4):
+			ln.add_point(a.lerp(b, float(k) / 4.0) + Vector2(randf_range(-14.0, 14.0), randf_range(-14.0, 14.0)))
+		ln.add_point(b)
+		ln.z_index = 40
+		p.add_child(ln)
+		var tw := ln.create_tween()
+		tw.tween_property(ln, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(ln.queue_free)
 
 
 func _crit_label() -> void:
@@ -1044,7 +1031,7 @@ var aura_node = null
 
 ## Aura bintang maksimal: node anak di belakang sprite (aura_fx.gd), tampil selama aura_on dan karakter hidup.
 func _update_aura() -> void:
-	var want: bool = (aura_on or kurama_t > 0.0) and skin != null and state != S.DEAD
+	var want: bool = aura_on and skin != null and state != S.DEAD
 	if want and aura_node == null:
 		aura_node = AuraFx.new()
 		aura_node.skin = skin
@@ -1053,7 +1040,6 @@ func _update_aura() -> void:
 		if aura_node.skin != skin:
 			aura_node.skin = skin
 		aura_node.visible = want
-		aura_node.gold = kurama_t > 0.0
 
 
 func _draw_overlay() -> void:

@@ -557,6 +557,17 @@ static func card_has_art(nid: String, key: String) -> bool:
 	return false
 
 
+## Set lengkap: kartu Naruto DAN kartu Sasuke terpasang pada ninja yang sama (satu pasang tetap).
+static func card_set_complete(nid: String) -> bool:
+	return card_has_art(nid, "naruto") and card_has_art(nid, "sasuke")
+
+
+const SET_ATK := 15.0        # bonus ATK (%) set Naruto & Sasuke
+const SET_CRIT := 10.0       # bonus crit (poin %)
+const SET_CHAIN_CHANCE := 0.2
+const SET_CHAIN_DMG := 0.5   # damage petir susulan = 50% damage serangan
+
+
 static func card_by_id(cid: int) -> Dictionary:
 	for c in cards:
 		if int(c["id"]) == cid:
@@ -631,6 +642,11 @@ static func card_bonus(nid: String, stat: String) -> float:
 	if not equip.has(nid):
 		return 0.0
 	var total := 0.0
+	if card_set_complete(nid):
+		if stat == "atk":
+			total += SET_ATK
+		elif stat == "crit":
+			total += SET_CRIT
 	for cid in equip[nid]:
 		var c: Dictionary = card_by_id(int(cid))
 		if c.is_empty():

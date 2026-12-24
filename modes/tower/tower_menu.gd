@@ -8,6 +8,7 @@ signal guards_changed
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const AuraFx = preload("res://scripts/aura_fx.gd")
+const StarRow = preload("res://scripts/star_row.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
 const ROWS := [
@@ -23,6 +24,7 @@ var level_labels := {}
 var buttons := {}
 var slot_title: Array = []
 var slot_name: Array = []
+var slot_stars: Array = []
 var slot_note: Array = []
 var slot_btns: Array = []
 var slot_cover: Array = []
@@ -158,6 +160,11 @@ func _slot(i: int, x: float, y: float) -> void:
 	slot_holder.append(holder)
 	slot_skin.append(null)
 	slot_name.append(_label("", Vector2(x + 40, y + 164), 20, Color("ffe27a"), 240, HORIZONTAL_ALIGNMENT_CENTER))
+	var sr = StarRow.new()
+	sr.position = Vector2(x + 70, y + 196)
+	sr.size = Vector2(180, 26)
+	add_child(sr)
+	slot_stars.append(sr)
 	slot_note.append(_label("", Vector2(x + 10, y + 4), 16, Color("7bd88f"), 300, HORIZONTAL_ALIGNMENT_RIGHT))
 	var pair: Array = []
 	for d in 2:
@@ -297,6 +304,9 @@ func _refresh() -> void:
 		if slot_shown[i] != want:
 			_set_slot_skin(i, want)
 		slot_name[i].text = ("%s  Lv %d" % [_char_name(want), Game.ninja_level(want)] if want != "" else "(KOSONG)") if unlocked else "TERKUNCI"
+		slot_stars[i].visible = want != ""
+		if want != "":
+			slot_stars[i].setup(Game.star_of(want), Game.STAR_MAX)
 		slot_note[i].text = "Terbuka" if unlocked else "Buka di LV %d" % (int(Game.GUARD_UNLOCK[i]) if map_sel == 0 else Game.MAP2_LEVEL)
 		slot_title[i].text = "PENJAGA 1 (KAMU)" if (map_sel == 0 and i == 0) else "PENJAGA %d" % (i + 1)
 		slot_note[i].add_theme_color_override("font_color", Color("7bd88f") if unlocked else Color("ff9f9f"))
