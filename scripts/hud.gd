@@ -320,16 +320,21 @@ func _draw_menu_icons() -> void:
 			draw_texture_rect(t, Rect2(r.position + (r.size - sz) * 0.5, sz), false)
 
 
+## Mode server tidak memakai kode save, jadi tombol SIMPAN & KELUAR menempati posisi tombol salin.
+func _exit_rect() -> Rect2:
+	return COPY_RECT if Game.server_on() else EXIT_RECT
+
+
 func _pause_tap(pos: Vector2) -> bool:
 	if main == null or not ("paused_menu" in main):
 		return false
 	if main.paused_menu:
 		if RESUME_RECT.has_point(pos):
 			main.set_pause(false)
-		elif COPY_RECT.has_point(pos):
+		elif not Game.server_on() and COPY_RECT.has_point(pos):
 			DisplayServer.clipboard_set(Game.export_code())
 			copy_msg_t = 3.0
-		elif EXIT_RECT.has_point(pos):
+		elif _exit_rect().has_point(pos):
 			main.exit_to_menu()
 		return true
 	if not main.game_over and main.has_method("toggle_auto") and pos.distance_to(AUTO_C) <= 36.0:
@@ -449,7 +454,10 @@ func _draw() -> void:
 	if "paused_menu" in main and main.paused_menu:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.65))
 		draw_string(font, Vector2(0, 250), "JEDA", HORIZONTAL_ALIGNMENT_CENTER, 1280, 52)
-		for pair in [[RESUME_RECT, "LANJUT"], [COPY_RECT, "SALIN KODE SAVE"], [EXIT_RECT, "SIMPAN & KELUAR"]]:
+		var pause_btns: Array = [[RESUME_RECT, "LANJUT"], [_exit_rect(), "SIMPAN & KELUAR"]]
+		if not Game.server_on():
+			pause_btns = [[RESUME_RECT, "LANJUT"], [COPY_RECT, "SALIN KODE SAVE"], [EXIT_RECT, "SIMPAN & KELUAR"]]
+		for pair in pause_btns:
 			var r: Rect2 = pair[0]
 			draw_rect(r, Color(0.15, 0.15, 0.2, 0.95))
 			draw_rect(r, Color(1, 1, 1, 0.8), false, 3.0)
