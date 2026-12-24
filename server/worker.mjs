@@ -10,9 +10,10 @@ export const CFG = {
   XP_RATE: 300, XP_SLACK: 3000,            // XP maks per detik + cadangan
   KILL_RATE: 6, KILL_SLACK: 60,
   SHADOW_RATE: 4000, SHADOW_SLACK: 150000, // pemasukan ShadowCoin maks per detik + cadangan (drop monster/bos)
-  KAGE_PRICE_MAX: 1e10, KAGE_PRICE_MIN: 2e8, // harga 1 KageCoin (rupiah BTC) batas atas / bawah untuk jual / beli
+  KAGE_PRICE_MAX: 3e9, KAGE_PRICE_MIN: 2e8, // harga 1 KageCoin (rupiah BTC) batas atas / bawah untuk jual / beli
   JOUNIN_RATE: 0.3, JOUNIN_SLACK: 60,      // JouninCoin dari drop (bos selalu menjatuhkan 5-10, muncul tiap 30-150 detik)
-  KAGE_DROP_RATE: 1 / 30, KAGE_DROP_SLACK: 3,
+  KAGE_DROP_RATE: 1 / 300, KAGE_DROP_SLACK: 2, KAGE_REFILL_SEC: 3600,   // Kage: jatah maks 2 sekaligus, isi ulang 2 per jam
+  BANK_REFILL_SEC: 60,                     // cadangan (SLACK) terisi penuh lagi dalam selang ini; tidak bisa diambil ulang dengan sinkron berulang
   CARD_RATE: 1 / 12, CARD_SLACK: 4,        // kartu baru dari drop
   LEGEND_RATE: 1 / 120, LEGEND_SLACK: 1,
   MAX_DT: 6 * 3600,                        // selang waktu maks yang dihitung untuk jatah
@@ -139,14 +140,24 @@ export function validate(oldP, newPIn, dtSec) {
   const dt = Math.min(Math.max(dtSec, 1), CFG.MAX_DT);
   const bad = (reason) => ({ ok: false, reason, profile: o });
 
+  // Cadangan (SLACK) berupa jatah yang terisi pelan-pelan, bukan hadiah tiap permintaan: sinkron berulang tidak menambah jatah.
+  const bank = { ...(o.bank ?? {}) };
+  const refill = (key, slack, sec = CFG.BANK_REFILL_SEC) => Math.min(slack, (bank[key] ?? slack) + (slack * dt) / sec);
+  const take = (key, gain, rate, slack, sec) => {
+    const cur = refill(key, slack, sec);
+    if (gain > rate * dt + cur) return false;
+    bank[key] = Math.max(0, cur - Math.max(0, gain - rate * dt));
+    return true;
+  };
+
   // kolom milik server
   n.nickname = o.nickname;
   n.owned = o.owned.slice();
   n.pity = { ...o.pity };
 
   if (n.xp < o.xp) return bad("xp turun");
-  if (n.xp - o.xp > CFG.XP_RATE * dt + CFG.XP_SLACK) return bad("xp naik terlalu cepat");
-  if (n.kills < o.kills || n.kills - o.kills > CFG.KILL_RATE * dt + CFG.KILL_SLACK) return bad("kills tidak wajar");
+  if (!take("xp", n.xp - o.xp, CFG.XP_RATE, CFG.XP_SLACK)) return bad("xp naik terlalu cepat");
+  if (n.kills < o.kills || !take("kills", n.kills - o.kills, CFG.KILL_RATE, CFG.KILL_SLACK)) return bad("kills tidak wajar");
 
   // kartu: kartu baru harus sah dan jumlahnya wajar; kartu yang hilang (dijual/dihapus) memberi jatah ShadowCoin
   const oldIds = new Set(o.cards.map((c) => c.id));
@@ -166,15 +177,18 @@ export function validate(oldP, newPIn, dtSec) {
     if (c.r === 2) addedLegend++;
   }
   for (const c of o.cards) if (!newIds.has(c.id)) sold += CFG.CARD_SELL[c.r] ?? 0;
-  if (added > CFG.CARD_RATE * dt + CFG.CARD_SLACK) return bad("kartu baru terlalu banyak");
-  if (addedLegend > CFG.LEGEND_RATE * dt + CFG.LEGEND_SLACK) return bad("kartu legenda terlalu banyak");
+  if (!take("card", added, CFG.CARD_RATE, CFG.CARD_SLACK, 600)) return bad("kartu baru terlalu banyak");
+  if (!take("legend", addedLegend, CFG.LEGEND_RATE, CFG.LEGEND_SLACK, 1800)) return bad("kartu legenda terlalu banyak");
 
   // koin langka
-  if (n.jounin - o.jounin > Math.floor(CFG.JOUNIN_RATE * dt) + CFG.JOUNIN_SLACK) return bad("jouninCoin naik terlalu cepat");
+  if (!take("jounin", n.jounin - o.jounin, CFG.JOUNIN_RATE, CFG.JOUNIN_SLACK)) return bad("jouninCoin naik terlalu cepat");
   const dKage = n.kage - o.kage;
-  const kageDrops = Math.floor(CFG.KAGE_DROP_RATE * dt) + CFG.KAGE_DROP_SLACK;
+  const kcur = refill("kage", CFG.KAGE_DROP_SLACK, CFG.KAGE_REFILL_SEC);
+  const kageAllow = Math.floor(CFG.KAGE_DROP_RATE * dt + kcur);   // Kage dari drop yang boleh muncul di selang ini
+  const kept = Math.max(0, dKage);
+  const kageDrops = Math.min(kept, kageAllow);                  // kenaikan Kage yang dianggap drop
   const kageSold = Math.max(0, -dKage);
-  const kageBought = Math.max(0, dKage - kageDrops);
+  const kageBought = kept - kageDrops;                          // sisanya harus dibeli (harus ada ShadowCoin keluar)
 
   // pecahan: nilai (fragmen + biaya bintang) tidak boleh naik; fragmen baru hanya dari gacha di server
   if (fragValue(n) > fragValue(o)) return bad("fragmen naik tanpa gacha");
@@ -183,8 +197,21 @@ export function validate(oldP, newPIn, dtSec) {
   // ShadowCoin: tidak boleh melebihi (saldo lama + pemasukan maksimal + hasil jual) dikurangi pengeluaran yang terbukti
   const potBought = Math.max(0, n.pot_hp - o.pot_hp) + Math.max(0, n.pot_ch - o.pot_ch);
   const spent = ninjaSpent(o.nlv, n.nlv) + towerSpent(o, n) + potBought * CFG.POTION_PRICE + kageBought * CFG.KAGE_PRICE_MIN;
-  const available = o.shadow + CFG.SHADOW_RATE * dt + CFG.SHADOW_SLACK + kageSold * CFG.KAGE_PRICE_MAX + sold;
-  if (n.shadow + spent > available) return bad("shadowCoin tidak wajar");
+  const scur = refill("shadow", CFG.SHADOW_SLACK);
+  const base = o.shadow + CFG.SHADOW_RATE * dt + kageSold * CFG.KAGE_PRICE_MAX + sold;
+  const need = n.shadow + spent - (base + scur);
+  // Kage yang jatuh LALU DIJUAL di selang sinkron yang sama tidak terlihat di jumlah Kage; kelebihan ShadowCoin dijelaskan oleh
+  // jual Kage hasil drop, selama jumlahnya tidak melebihi jatah drop dan harganya tidak melebihi batas harga.
+  let hidden = 0;
+  if (need > 0) {
+    if (n.shadow + spent - base < CFG.KAGE_PRICE_MIN) return bad("shadowCoin tidak wajar");   // lebih kecil dari harga 1 Kage: bukan hasil jual Kage
+    hidden = Math.ceil(need / CFG.KAGE_PRICE_MAX);
+    if (hidden > kageAllow - kageDrops) return bad("shadowCoin tidak wajar");
+  }
+  const excess = Math.max(0, n.shadow + spent - base);
+  bank.shadow = Math.max(0, scur - Math.min(scur, excess));
+  bank.kage = Math.max(0, kcur - Math.max(0, kageDrops + hidden - CFG.KAGE_DROP_RATE * dt));
+  n.bank = bank;
   return { ok: true, reason: "", profile: n };
 }
 

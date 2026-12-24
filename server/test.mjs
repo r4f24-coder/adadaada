@@ -12,8 +12,25 @@ t("sinkron normal diterima", () => {
   assert.equal(validate(o, x, 30).ok, true);
 });
 t("shadowCoin dipalsukan ditolak", () => {
-  const o = base(), x = clone(o); x.shadow = 999999999;
+  const o = base(), x = clone(o); x.shadow = 5000000;
   assert.equal(validate(o, x, 30).ok, false);
+});
+t("jual Kage hasil drop dalam satu jendela sinkron diterima, tapi menghabiskan jatah Kage", () => {
+  const o = base(), x = clone(o); x.shadow += 908519901;   // 1 Kage jatuh lalu dijual sebelum sinkron
+  const v = validate(o, x, 20);
+  assert.equal(v.ok, true);
+  assert.ok(v.profile.bank.kage < 2);
+  const again = clone(v.profile); again.shadow += 9e9;
+  assert.equal(validate(v.profile, again, 1).ok, false);   // jatah Kage habis, lonjakan berikutnya ditolak
+});
+t("sinkron berulang tidak menambah jatah cadangan", () => {
+  let cur = base(), okn = 0;
+  for (let i = 0; i < 10; i++) {
+    const x = clone(cur); x.shadow += 150000; x.xp += 3000;
+    const v = validate(cur, x, 1);
+    if (v.ok) { okn++; cur = v.profile; }
+  }
+  assert.ok(okn <= 2, "lolos " + okn);
 });
 t("xp melonjak ditolak", () => {
   const o = base(), x = clone(o); x.xp += 1e6;

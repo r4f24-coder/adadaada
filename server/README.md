@@ -33,4 +33,7 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 - Sesi (token) berlaku 30 hari. `MIGRATE_KEY` dibandingkan dengan waktu-tetap.
 - Tes alur: `node --experimental-sqlite server/flow_test.mjs`.
 - Belum ditutup: kartu rekaan dengan stat wajar masih bisa masuk pelan-pelan (dibatasi `CARD_RATE`/`CARD_SLACK`); menutupnya butuh endpoint drop di server.
+- Cadangan (`*_SLACK`) kini berupa jatah yang terisi pelan (`BANK_REFILL_SEC`, disimpan server di `profile.bank`), bukan hadiah tiap sinkron: sebelumnya sinkron berulang cepat bisa mengambil cadangan berkali-kali.
+- Kage yang jatuh lalu langsung dijual sebelum sinkron berikutnya diterima (jumlah Kage tidak berubah tapi ShadowCoin naik sebesar harga Kage). Syaratnya: lonjakan minimal `KAGE_PRICE_MIN`, tidak lebih dari `KAGE_PRICE_MAX` per Kage, dan jumlahnya dalam jatah drop Kage (`KAGE_DROP_SLACK` 2, isi ulang 2 per jam). Konsekuensinya: pemalsu bisa mengklaim penjualan Kage palsu sebanyak jatah itu; tidak bisa dibedakan dari penjualan asli tanpa bukti drop dari server.
+- Tes: `node --experimental-sqlite server/kage_test.mjs`.
 
