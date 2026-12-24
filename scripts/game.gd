@@ -173,7 +173,7 @@ const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
 ## Alamat server akun (Cloudflare Worker, lihat server/README.md), contoh "https://shadowbrawl.NAMAKAMU.workers.dev".
 ## KOSONG = mode offline lama (tanpa password, tanpa server). Isi hanya setelah server terpasang dan dites.
-const SERVER_URL := ""
+const SERVER_URL := "https://shadowbrawl.sb-56674d396f.workers.dev"
 
 
 static func server_on() -> bool:

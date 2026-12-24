@@ -51,6 +51,7 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - APK ditandatangani keystore rilis dari rahasia `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD` (alias `shadowbrawl`). Tanpa rahasia itu workflow jatuh ke sertifikat debug. JANGAN ganti keystore: pemain harus pasang ulang (data lokal hilang).
 - Data simpanan ditandatangani HMAC (`Game._hmac`, kunci dari rahasia `SAVE_KEY` yang ditulis ke `save_key.json` saat build, tidak ada di repo). Hanya penghalang edit file save, bukan keamanan mutlak. JANGAN ganti `SAVE_KEY` (save dan kode SB2 lama jadi tidak sah). Cadangan otomatis `save.json.bak`. Kode save baru berawalan `SB2-`; `SB1-` lama tetap bisa dipulihkan.
 
-## Server akun (opsional, belum aktif)
+## Server akun (AKTIF sejak build setelah 196)
 - `server/worker.mjs` (Cloudflare Worker + D1) menyimpan data resmi, memvalidasi sinkron, dan mengundi gacha; tes `node server/test.mjs`. Klien: `scripts/server_api.gd`, `Game.SERVER_URL` (KOSONG = mode offline lama; isi hanya setelah server terpasang dan dites). Saat aktif: masuk dengan password, kode save lokal mati, game wajib online.
 - Aturan `CFG` dan `BANNERS` di `worker.mjs` harus disamakan dengan `scripts/game.gd` bila angka berubah.
+- Worker terpasang lewat `.github/workflows/deploy-server.yml` (Actions > Deploy server). Alamat: `https://shadowbrawl.sb-56674d396f.workers.dev` (sudah diisi di `Game.SERVER_URL`; belum diuji di game). Rahasia GitHub: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, opsional `MIGRATE_KEY`. Untuk mematikan server kembali ke mode offline, kosongkan `SERVER_URL`.
