@@ -142,13 +142,13 @@ const CARD_SLOTS := 2                     # slot kartu per ninja
 const CARD_STATS := ["hp", "atk", "ch", "crit", "cdmg"]
 const CARD_VAL := {"hp": [5, 10, 18], "atk": [4, 8, 14], "ch": [5, 10, 16], "crit": [2, 4, 7], "cdmg": [10, 20, 35]}   # bonus (%) per kelangkaan
 const CARD_NAME := {"hp": "HP", "atk": "ATK", "ch": "CHAKRA", "crit": "CRIT", "cdmg": "CRIT DMG"}
-const CARD_RARITY := ["BIASA", "EPIK", "LEGENDA"]   # 1 / 2 / 3 stat; border biru / ungu / emas
+const CARD_RARITY := ["BIASA", "EPIK", "LEGENDA"]   # indeks 1 (EPIK) sudah DIHAPUS dan tidak pernah jatuh lagi; hanya Biasa (1 stat, biru) dan Legenda (3 stat, emas)
 const CARD_COL := [Color("4aa3ff"), Color("b45cff"), Color("ffcc33")]
 const CARD_SELL := [500, 3000, 15000]
 const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster kecil
 const CARD_DROP_BOSS := 20.0              # dari bos
-const CARD_RARITY_MONSTER := [89, 11, 0]  # bobot Biasa/Epik/Legenda (Legenda diundi terpisah)
-const CARD_RARITY_BOSS := [57, 43, 0]
+const CARD_RARITY_MONSTER := [100, 0, 0]  # bobot Biasa/(Epik dihapus)/Legenda (Legenda diundi terpisah)
+const CARD_RARITY_BOSS := [100, 0, 0]
 const CARD_LEGEND_MONSTER := 0.1          # peluang (%) kartu Legenda per kill monster kecil
 const CARD_LEGEND_BOSS := 1.0             # per kill bos
 const CRIT_BASE := 0.05                   # peluang crit dasar ninja
@@ -772,6 +772,9 @@ static func _load_cards(d: Dictionary) -> void:
 			if typeof(c) != TYPE_DICTIONARY or cards.size() >= CARD_MAX:
 				continue
 			var r: int = clampi(int(c.get("r", 0)), 0, 2)
+			var was_epic: bool = (r == 1)
+			if was_epic:
+				r = 0   # kartu Epik dihapus dari game: kartu lama diubah jadi Biasa (stat pertamanya saja)
 			var s: Array = []
 			var v: Array = []
 			var sl = c.get("s", [])
@@ -785,6 +788,8 @@ static func _load_cards(d: Dictionary) -> void:
 			while s.size() > r + 1:
 				s.pop_back()
 				v.pop_back()
+			if was_epic and not s.is_empty():
+				v[0] = int(CARD_VAL[str(s[0])][0])
 			var pool: Array = CARD_STATS.duplicate()
 			pool.shuffle()
 			for ps in pool:

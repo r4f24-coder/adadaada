@@ -40,7 +40,7 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Bos Deidara: HP dan ATK TETAP (tidak naik mengikuti level). Peta 2 terbuka di `Game.MAP2_LEVEL`.
 - Drop koin: lihat `DROP_MONSTER` / `DROP_BOSS` di `tower_mode.gd`. Rate gacha di `Game.BANNERS`.
 - Tas (`bag_menu.gd`, tombol TAS di menu profil) menyimpan fragmen dan kartu; kartu bisa dihapus (bukan yang sedang dipakai).
-- Kartu equip: 2 slot per ninja (kartu berbentuk tegak), satu kartu hanya di satu ninja, drop dari monster/bos, 3 kelangkaan: Biasa biru 1 stat, Epik ungu 2 stat, Legenda emas 3 stat (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
+- Kartu equip: 2 slot per ninja (kartu berbentuk tegak), satu kartu hanya di satu ninja, drop dari monster/bos, 2 kelangkaan: Biasa biru 1 stat dan Legenda emas 3 stat (Epik DIHAPUS; kartu Epik lama otomatis jadi Biasa; indeks r=1 tidak dipakai). Info "dapat kartu" hanya muncul untuk Legenda. Bos selalu menjatuhkan 5-10 JouninCoin (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
 - Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.
 - Peta 2 sedang dimatikan (`Game.MAP2_ENABLED := false`) karena berat di HP; jangan dinyalakan tanpa diminta.
 

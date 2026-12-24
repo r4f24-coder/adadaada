@@ -120,9 +120,9 @@ Penjaga per peta: menu tower mengikuti peta tempat kamu berada (ketuk tower peta
 Tower tiap peta punya upgrade sendiri (`Game.tower_up`, `Game.tower_up2`; menu tower mengikuti tab PETA 1/2). Meninggalkan peta 1 butuh minimal satu penjaga hidup di peta itu. Ganti hero (POV) berlaku di peta tempat pahlawan berada, termasuk tiga penjaga peta 2.
 
 ## Kartu equip dan critical
-- Tiap ninja punya 2 slot kartu (`Game.CARD_SLOTS`, menu profil, tengah atas, kartu tegak 136x190). Kartu = stat 1-2 bonus dari HP, ATK, Chakra, Crit%, CritDMG%. Kelangkaan Biasa (border biru, 1 stat) / Epik (ungu, 2 stat) / Legenda (emas, 3 stat, berkilau) menentukan besar bonus (`Game.CARD_VAL`).
+- Tiap ninja punya 2 slot kartu (`Game.CARD_SLOTS`, menu profil, tengah atas, kartu tegak 136x190). Kartu = stat bonus dari HP, ATK, Chakra, Crit%, CritDMG%. Kelangkaan Biasa (border biru, 1 stat) / Legenda (emas, 3 stat, berkilau) menentukan besar bonus (`Game.CARD_VAL`). Kelangkaan Epik sudah dihapus: kartu Epik lama otomatis menjadi Biasa (stat pertamanya), indeks r=1 tidak dipakai lagi.
 - Satu kartu hanya untuk satu ninja; memasang kartu yang dipakai ninja lain memindahkannya. Kartu bisa dipasang ke ninja mana pun.
-- Kartu jatuh dari monster (`CARD_DROP_MONSTER` 1,2%) dan bos (`CARD_DROP_BOSS` 20%); inventaris maks `CARD_MAX` 100. Kartu yang tidak dipakai bisa dijual (Biasa 500, Epik 3.000 ShadowCoin; tombol di pemilih kartu).
+- Kartu jatuh dari monster (`CARD_DROP_MONSTER` 1,2%) dan bos (`CARD_DROP_BOSS` 20%); inventaris maks `CARD_MAX` 100. Kartu yang tidak dipakai bisa dijual (Biasa 500 ShadowCoin; tombol JUAL SEMUA BIASA di pemilih kartu).
 - Crit: dasar 5% peluang, damage x1,5 (hanya pahlawan/penjaga). Kartu menambah peluang (poin %) dan pengali. Diterapkan di `Fighter.take_hit` (label "CRIT!").
 - Disimpan di profil/kode ekspor: `cards`, `equip`, `cseq`.
 
@@ -131,12 +131,12 @@ Tombol TAS di menu profil (menggantikan tulisan koin) membuka `bag_menu.gd` seba
 
 Tampilan kartu digambar oleh `scripts/card_view.gd` (dipakai slot profil, pemilih kartu, dan tas). Kartu simpanan lama otomatis disesuaikan jumlah statnya (r+1) saat dimuat.
 - Koin diambil otomatis oleh pahlawan ATAU penjaga tower terdekat di peta yang sama (`coin_drop.gd` `_collector`), jadi kill penjaga peta 2 tetap menambah koin.
-Gambar kartu: taruh sebanyak apa pun di `modes/tower/cards/biasa/`, `epik/`, `legenda/` (png/jpg/webp, disarankan 600x840 px, rasio 5:7). Tiap kartu yang jatuh diberi satu gambar acak dari folder kelangkaannya (nama file disimpan di kartu, field `a`) dan stat ditulis di panel gelap ~44% bagian bawah. Kartu tanpa gambar memakai gaya gambar kode. Jangan ubah/hapus nama file gambar yang sudah dipakai kartu pemain.
+Gambar kartu: taruh sebanyak apa pun di `modes/tower/cards/biasa/`, `legenda/` (folder `epik/` tidak dipakai lagi) (png/jpg/webp, disarankan 600x840 px, rasio 5:7). Tiap kartu yang jatuh diberi satu gambar acak dari folder kelangkaannya (nama file disimpan di kartu, field `a`) dan stat ditulis di panel gelap ~44% bagian bawah. Kartu tanpa gambar memakai gaya gambar kode. Jangan ubah/hapus nama file gambar yang sudah dipakai kartu pemain.
 Kartu animasi: gambar berupa strip frame mendatar dengan akhiran `_f<jumlah frame>` pada nama file (mis. `legenda_naruto_f21.png`, tiap frame 240x336), diputar 14 fps oleh `card_view.gd`. GIF harus diubah dulu jadi strip (Godot tidak bisa memutar GIF). Sudah ada: `legenda_naruto_f21.png` dan `legenda_sasuke_f12.png` (dipotong dari GIF kiriman pemain).
 
 ## Peta 2 dimatikan sementara
 `Game.MAP2_ENABLED := false`: arena peta 2 disembunyikan dan tidak diproses, gambar peta 2 tidak dimuat, tombol panah/geser peta mati, slot penjaga peta 2 terkunci. Ubah ke `true` untuk menyalakan lagi (tidak ada data yang dihapus).
-Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS` 1% per kill; Biasa/Epik memakai `CARD_DROP_*` dan bobot `CARD_RARITY_*`.
+Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS` 1% per kill; Biasa memakai `CARD_DROP_*` (bobot `CARD_RARITY_*` kini 100% Biasa). Pemberitahuan dan popup "dapat kartu" hanya muncul untuk Legenda. Bos selalu menjatuhkan 5-10 JouninCoin (`DROP_BOSS`).
 
 ## Kartu: tampilan, popup, efek khusus
 - Stat kartu ditulis kecil berjalan di strip bawah (`card_view.gd`), gambar kartu penuh di atasnya.

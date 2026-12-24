@@ -46,7 +46,7 @@ const BOSS_GD := "res://characters/_deidara/deidara.gd"
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
 const MONSTER_ATK_PER_LEVEL := 0.065   # ATK monster kecil naik 8% tiap level pemain
 const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.1}
-const DROP_BOSS := {"shadow": 100.0, "jounin": 10.0, "kage": 1.0}
+const DROP_BOSS := {"shadow": 100.0, "jounin": 100.0, "kage": 1.0}   # bos: JouninCoin pasti jatuh, 5-10 keping
 
 var player = null
 var kills := 0            # jumlah musuh dikalahkan di sesi ini
@@ -746,6 +746,8 @@ func _drop_coins(f, is_boss: bool) -> void:
 		var amount := 1
 		if kind == "shadow":
 			amount = 10000 if is_boss else randi_range(100, 1000)
+		elif kind == "jounin" and is_boss:
+			amount = randi_range(5, 10)
 		var c = CoinScript.new()
 		c.kind = kind
 		c.amount = amount
@@ -761,8 +763,9 @@ func _drop_card(is_boss: bool) -> void:
 	var c: Dictionary = Game.roll_card_drop(is_boss)
 	if c.is_empty():
 		return
-	if int(c["r"]) == 2:
-		show_card_popup(c)
+	if int(c["r"]) != 2:
+		return   # info dapat kartu hanya untuk Legenda; kartu Biasa masuk TAS tanpa pemberitahuan
+	show_card_popup(c)
 	banner_msg = "KARTU %s DAPAT: %s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c).replace("\n", ", ")]
 	banner_t = 3.5
 

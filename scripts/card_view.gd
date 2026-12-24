@@ -1,6 +1,6 @@
 extends Control
 ## Tampilan satu kartu equip (gaya kartu koleksi): border dan warna menurut kelangkaan.
-## Biasa = biru, 1 stat. Epik = ungu, 2 stat. Legenda = emas, 3 stat (berkilau pelan).
+## Biasa = biru, 1 stat. Legenda = emas, 3 stat (berkilau pelan). (Epik sudah dihapus.)
 ## Stat ditulis kecil berjalan (ticker) di strip bawah kartu; gambar kartu (bisa animasi) mengisi sisanya.
 
 signal pressed

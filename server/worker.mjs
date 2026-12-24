@@ -11,7 +11,7 @@ export const CFG = {
   KILL_RATE: 6, KILL_SLACK: 60,
   SHADOW_RATE: 4000, SHADOW_SLACK: 150000, // pemasukan ShadowCoin maks per detik + cadangan (drop monster/bos)
   KAGE_PRICE_MAX: 1e10, KAGE_PRICE_MIN: 2e8, // harga 1 KageCoin (rupiah BTC) batas atas / bawah untuk jual / beli
-  JOUNIN_RATE: 0.1, JOUNIN_SLACK: 6,       // JouninCoin dari drop
+  JOUNIN_RATE: 0.3, JOUNIN_SLACK: 60,      // JouninCoin dari drop (bos selalu menjatuhkan 5-10, muncul tiap 30-150 detik)
   KAGE_DROP_RATE: 1 / 30, KAGE_DROP_SLACK: 3,
   CARD_RATE: 1 / 12, CARD_SLACK: 4,        // kartu baru dari drop
   LEGEND_RATE: 1 / 120, LEGEND_SLACK: 1,
@@ -111,8 +111,16 @@ export function fragValue(p) {
   for (const id of Object.keys(p.stars)) for (let i = 0; i < p.stars[id]; i++) f += CFG.STAR_COST[i] ?? 0;
   return f;
 }
+// Kartu Epik (r=1) sudah dihapus dari game: data lama diubah jadi Biasa dengan stat pertamanya (sama dengan yang dilakukan klien).
+export function normCards(p) {
+  return { ...p, cards: p.cards.map((c) => {
+    if (c.r !== 1) return c;
+    const st = c.s[0], t = CFG.CARD_VAL[st];
+    return t ? { ...c, r: 0, s: [st], v: [t[0]] } : { ...c, r: 0, s: [], v: [] };
+  }) };
+}
 function cardValid(c) {
-  if (c.r < 0 || c.r > 2 || c.s.length !== c.r + 1 || c.v.length !== c.r + 1) return false;
+  if (c.r < 0 || c.r > 2 || c.r === 1 || c.s.length !== c.r + 1 || c.v.length !== c.r + 1) return false;
   if (new Set(c.s).size !== c.s.length) return false;
   for (let k = 0; k < c.s.length; k++) {
     const t = CFG.CARD_VAL[c.s[k]];
@@ -126,8 +134,8 @@ function cardValid(c) {
  * `profile` = data yang disimpan server (kolom yang dikendalikan server: owned, pity tidak diambil dari klien).
  */
 export function validate(oldP, newPIn, dtSec) {
-  const o = oldP;
-  const n = sanitize(newPIn);
+  const o = normCards(oldP);
+  const n = normCards(sanitize(newPIn));
   const dt = Math.min(Math.max(dtSec, 1), CFG.MAX_DT);
   const bad = (reason) => ({ ok: false, reason, profile: o });
 
@@ -145,8 +153,14 @@ export function validate(oldP, newPIn, dtSec) {
   const newIds = new Set(n.cards.map((c) => c.id));
   if (newIds.size !== n.cards.length) return bad("id kartu ganda");
   let added = 0, addedLegend = 0, sold = 0;
+  const oldById = new Map(o.cards.map((c) => [c.id, c]));
   for (const c of n.cards) {
-    if (oldIds.has(c.id)) continue;
+    if (oldIds.has(c.id)) {
+      // kartu yang sudah ada tidak boleh berubah kelangkaan atau stat-nya
+      const oc = oldById.get(c.id);
+      if (oc.r !== c.r || oc.s.join() !== c.s.join() || oc.v.join() !== c.v.join()) return bad("kartu diubah");
+      continue;
+    }
     if (!cardValid(c)) return bad("kartu tidak sah");
     added++;
     if (c.r === 2) addedLegend++;

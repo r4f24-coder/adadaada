@@ -520,8 +520,7 @@ func _build_picker() -> void:
 	var cur: Dictionary = Game.card_by_id(int(Game.equip_slots(sel_id)[pick_slot]))
 	var off := _pk_btn(Vector2(640, 68), Vector2(130, 40), "LEPAS", 18, _unequip)
 	off.disabled = cur.is_empty()
-	_pk_btn(Vector2(780, 68), Vector2(140, 40), "JUAL BIASA", 16, _sell.bind(0))
-	_pk_btn(Vector2(928, 68), Vector2(130, 40), "JUAL EPIK", 16, _sell.bind(1))
+	_pk_btn(Vector2(780, 68), Vector2(200, 40), "JUAL SEMUA BIASA", 16, _sell.bind(0))
 	var cards: Array = Game.cards.duplicate()
 	cards.sort_custom(func(a, b): return int(a["r"]) > int(b["r"]))
 	var per := 14
@@ -553,7 +552,7 @@ func _build_picker() -> void:
 	var nx := _pk_btn(Vector2(1070, 560), Vector2(64, 46), ">", 22, _pk_page.bind(1))
 	nx.disabled = pick_page >= pages - 1
 	var pl := Label.new()
-	pl.text = "%d kartu   halaman %d/%d   (jual: Biasa 500, Epik 3.000 ShadowCoin)" % [Game.cards.size(), pick_page + 1, pages]
+	pl.text = "%d kartu   halaman %d/%d   (jual: Biasa 500 ShadowCoin)" % [Game.cards.size(), pick_page + 1, pages]
 	pl.position = Vector2(230, 570)
 	pl.add_theme_font_size_override("font_size", 17)
 	picker.add_child(pl)
