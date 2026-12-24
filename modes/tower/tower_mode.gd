@@ -8,6 +8,7 @@ const HudScript = preload("res://scripts/hud.gd")
 const Game = preload("res://scripts/game.gd")
 const TowerScript = preload("res://modes/tower/tower.gd")
 const AnimIconScript = preload("res://scripts/anim_icon.gd")
+const CardView = preload("res://scripts/card_view.gd")
 
 const MAP_PATH := "res://modes/tower/images/map.png"
 const POTION_HP_FRAC := 0.4        # satu potion HP memulihkan 40% HP maks
@@ -438,6 +439,7 @@ func _apply_char_mods(f, id: String) -> void:
 	f.max_energy = 100.0 * Game.char_up_mult(id, "ch")
 	f.energy = minf(f.energy, f.max_energy)
 	f.aura_on = Game.star_of(id) >= Game.STAR_MAX
+	f.kurama_cap = Game.card_has_art(id, "naruto")
 	var cr: Vector2 = Game.char_crit(id)
 	f.crit_chance = cr.x
 	f.crit_mult = cr.y
@@ -739,6 +741,8 @@ func _drop_card(is_boss: bool) -> void:
 	var c: Dictionary = Game.roll_card_drop(is_boss)
 	if c.is_empty():
 		return
+	if int(c["r"]) == 2:
+		show_card_popup(c)
 	banner_msg = "KARTU %s DAPAT: %s" % [str(Game.CARD_RARITY[int(c["r"])]), Game.card_text(c).replace("\n", ", ")]
 	banner_t = 3.5
 
@@ -789,6 +793,58 @@ func _notification(what: int) -> void:
 	# simpan otomatis saat aplikasi ditutup / dipindah ke latar belakang (Android)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_PREDELETE:
 		Game.save_profile()
+
+
+## Popup besar saat mendapat kartu Legenda (kartu bergerak + daftar stat).
+func show_card_popup(c: Dictionary) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 25
+	add_child(layer)
+	var root := Control.new()
+	root.size = Vector2(1280, 720)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(root)
+	var bg := ColorRect.new()
+	bg.color = Color(0, 0, 0, 0.85)
+	bg.position = Vector2(440, 110)
+	bg.size = Vector2(400, 500)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
+	var frame := ReferenceRect.new()
+	frame.position = bg.position
+	frame.size = bg.size
+	frame.border_color = Game.CARD_COL[2]
+	frame.border_width = 3.0
+	frame.editor_only = false
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(frame)
+	var title := Label.new()
+	title.text = "DAPAT KARTU LEGENDA!"
+	title.position = Vector2(440, 122)
+	title.size = Vector2(400, 40)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Game.CARD_COL[2])
+	root.add_child(title)
+	var cv = CardView.new()
+	cv.position = Vector2(550, 172)
+	cv.size = Vector2(180, 252)
+	root.add_child(cv)
+	cv.setup(c)
+	var sub := Label.new()
+	sub.text = Game.card_text(c)
+	sub.position = Vector2(440, 436)
+	sub.size = Vector2(400, 120)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_size_override("font_size", 26)
+	sub.add_theme_color_override("font_color", Color.WHITE)
+	root.add_child(sub)
+	root.modulate.a = 0.0
+	var tw := root.create_tween()
+	tw.tween_property(root, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(3.0)
+	tw.tween_property(root, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(layer.queue_free)
 
 
 ## Popup besar saat mendapat KageCoin.

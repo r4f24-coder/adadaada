@@ -11,6 +11,7 @@ const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const AuraFx = preload("res://scripts/aura_fx.gd")
 const CardView = preload("res://scripts/card_view.gd")
+const StarRow = preload("res://scripts/star_row.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
 const VISIBLE := 3
@@ -25,7 +26,9 @@ var note: Label
 var sel_id := ""
 var first := 0                   # indeks ninja pertama yang terlihat di daftar bawah
 var st_name: Label
-var st_info: Label
+var in_name: Label
+var in_card: Label
+var star_row
 var st_btn: Button
 var lv_title: Label
 var lv_eff: Label
@@ -33,6 +36,7 @@ var lv_hint: Label
 var lv_up1: Button
 var lv_up10: Button
 var card_title: Array = []
+var card_stars: Array = []
 var card_name: Array = []
 var card_holder: Array = []
 var card_skin: Array = []
@@ -87,26 +91,34 @@ func _ready() -> void:
 	close.pressed.connect(_close)
 	add_child(close)
 
-	# kiri: upgrade bintang
-	_box(Vector2(120, 112), Vector2(300, 190))
-	st_name = _label("", Vector2(130, 118), 24, Color("ffe27a"), 280, HORIZONTAL_ALIGNMENT_LEFT)
-	st_info = _label("", Vector2(130, 158), 15, Color("ff9ee8"), 280, HORIZONTAL_ALIGNMENT_LEFT)
+	# kiri atas: upgrade bintang (sederhana, ikon bintang terisi / kosong)
+	_box(Vector2(120, 112), Vector2(300, 100))
+	st_name = _label("", Vector2(130, 116), 16, Color("ffe27a"), 120, HORIZONTAL_ALIGNMENT_LEFT)
+	star_row = StarRow.new()
+	star_row.position = Vector2(225, 118)
+	star_row.size = Vector2(185, 28)
+	add_child(star_row)
 	st_btn = Button.new()
-	st_btn.position = Vector2(130, 232)
-	st_btn.size = Vector2(280, 58)
-	st_btn.add_theme_font_size_override("font_size", 19)
+	st_btn.position = Vector2(130, 154)
+	st_btn.size = Vector2(280, 50)
+	st_btn.add_theme_font_size_override("font_size", 16)
 	st_btn.pressed.connect(_star)
 	add_child(st_btn)
 
-	# kanan: upgrade level
+	# kiri bawah: upgrade level (sederhana)
+	_box(Vector2(120, 222), Vector2(300, 80))
+	lv_title = _label("", Vector2(130, 224), 16, Color.WHITE, 280, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_up1 = _btn(Vector2(130, 250), Vector2(138, 46), _up.bind(1))
+	lv_up10 = _btn(Vector2(276, 250), Vector2(134, 46), _up.bind(10))
+	lv_up1.add_theme_font_size_override("font_size", 14)
+	lv_up10.add_theme_font_size_override("font_size", 14)
+
+	# kanan: info semua stat ninja
 	_box(Vector2(850, 112), Vector2(310, 190))
-	lv_title = _label("", Vector2(860, 116), 22, Color.WHITE, 290, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_eff = _label("", Vector2(860, 148), 15, Color("ffd166"), 290, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_hint = _label("", Vector2(860, 196), 15, Color("9ee8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_up1 = _btn(Vector2(860, 234), Vector2(143, 58), _up.bind(1))
-	lv_up10 = _btn(Vector2(1007, 234), Vector2(143, 58), _up.bind(10))
-	lv_up1.add_theme_font_size_override("font_size", 15)
-	lv_up10.add_theme_font_size_override("font_size", 15)
+	in_name = _label("", Vector2(860, 116), 24, Color("ffe27a"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_eff = _label("", Vector2(860, 150), 15, Color("ffd166"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_hint = _label("", Vector2(860, 216), 15, Color("9ee8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	in_card = _label("", Vector2(860, 240), 14, Color("d9a8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
 
 	# tengah: 4 slot kartu equip (2x2)
 	for k in Game.CARD_SLOTS:
@@ -200,7 +212,12 @@ func _card(k: int, x: float, y: float) -> void:
 	add_child(holder)
 	card_holder.append(holder)
 	card_skin.append(null)
-	card_name.append(_label("", Vector2(x + 10, y + 188), 20, Color("ffe27a"), CARD_W - 20, HORIZONTAL_ALIGNMENT_CENTER))
+	var sr = StarRow.new()
+	sr.position = Vector2(x + 60, y + 214)
+	sr.size = Vector2(CARD_W - 120, 20)
+	add_child(sr)
+	card_stars.append(sr)
+	card_name.append(_label("", Vector2(x + 10, y + 182), 20, Color("ffe27a"), CARD_W - 20, HORIZONTAL_ALIGNMENT_CENTER))
 	var tap := Button.new()
 	tap.flat = true
 	tap.position = Vector2(x, y)
@@ -298,6 +315,7 @@ func _star() -> void:
 	else:
 		note.text = ""
 		card_shown = ["?", "?", "?"]   # bangun ulang idle agar aura bintang maksimal langsung tampil
+		ninja_changed.emit()          # terapkan aura/stat ke pahlawan dan penjaga di medan sekarang juga
 	_refresh()
 
 
@@ -331,12 +349,14 @@ func _refresh() -> void:
 		card_name[k].text = "%s  Lv %d" % [_char_name(id), Game.ninja_level(id)] if has else ""
 		var tag := ""
 		if has:
-			tag = "BINTANG %d/%d" % [Game.star_of(id), Game.STAR_MAX]
 			var gi: int = Game.guards.find(id)
 			if gi == 0:
-				tag += "   (DIKENDALIKAN)"
+				tag = "DIKENDALIKAN"
 			elif gi > 0:
-				tag += "   (PENJAGA %d)" % (gi + 1)
+				tag = "PENJAGA %d" % (gi + 1)
+		card_stars[k].visible = has
+		if has:
+			card_stars[k].setup(Game.star_of(id), Game.STAR_MAX)
 		card_title[k].text = tag
 		card_btn[k].disabled = not has
 		card_frame[k].border_color = Color("ffd166") if (has and id == sel_id) else Color(1, 1, 1, 0.25)
@@ -349,25 +369,23 @@ func _refresh() -> void:
 
 	_refresh_slots()
 	if sel_id == "":
-		st_name.text = "(belum ada ninja)"
+		in_name.text = "(belum ada ninja)"
+		st_name.text = ""
+		star_row.setup(0, Game.STAR_MAX)
 		return
 	var sid: String = sel_id
-	st_name.text = _char_name(sid).to_upper()
 	var st: int = Game.star_of(sid)
 	var cost: int = Game.star_cost(sid)
+	star_row.setup(st, Game.STAR_MAX)
+	st_name.text = "BINTANG %d/%d" % [st, Game.STAR_MAX]
 	if cost < 0:
-		st_info.text = "BINTANG %d/%d  (MAKS, AURA MENYALA)" % [st, Game.STAR_MAX]
 		st_btn.text = "BINTANG MAKS"
 		st_btn.disabled = true
 	else:
-		st_info.text = "BINTANG %d/%d    FRAGMEN %d/%d" % [st, Game.STAR_MAX, Game.fragments_of(sid), cost]
-		st_btn.text = "NAIK BINTANG"
+		st_btn.text = "NAIK BINTANG   FRAGMEN %d/%d" % [Game.fragments_of(sid), cost]
 		st_btn.disabled = Game.fragments_of(sid) < cost
 	var lv: int = Game.ninja_level(sid)
-	lv_title.text = "LEVEL NINJA  %d / %d" % [lv, Game.NINJA_MAX]
-	lv_eff.text = "HP +%d%%   ATK +%d%%\nCHAKRA +%d%%   (+kartu)" % [int(round(float(Game.NINJA_STEP["hp"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "hp"))), int(round(float(Game.NINJA_STEP["atk"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "atk"))), int(round(float(Game.NINJA_STEP["ch"]) * 100.0 * (lv - 1) + Game.card_bonus(sid, "ch")))]
-	var cr: Vector2 = Game.char_crit(sid)
-	lv_hint.text = "CRIT %d%%   CRIT DMG x%.2f" % [int(round(cr.x * 100.0)), cr.y]
+	lv_title.text = "LEVEL %d / %d" % [lv, Game.NINJA_MAX]
 	var c1: int = Game.ninja_cost(sid)
 	if c1 < 0:
 		lv_up1.text = "LEVEL MAKS"
@@ -375,12 +393,36 @@ func _refresh() -> void:
 		lv_up10.text = "LEVEL MAKS"
 		lv_up10.disabled = true
 	else:
-		lv_up1.text = "NAIK 1 LEVEL\n%s" % _fmt(c1)
+		lv_up1.text = "+1 LEVEL\n%s" % _fmt(c1)
 		lv_up1.disabled = int(Game.coins["shadow"]) < c1
 		var n10: int = mini(10, Game.NINJA_MAX - lv)
 		var c10: int = Game.ninja_cost_n(sid, n10)
-		lv_up10.text = "NAIK %d LEVEL\n%s" % [n10, _fmt(c10)]
+		lv_up10.text = "+%d LEVEL\n%s" % [n10, _fmt(c10)]
 		lv_up10.disabled = int(Game.coins["shadow"]) < c10
+	# info semua stat
+	in_name.text = "%s   Lv %d" % [_char_name(sid).to_upper(), lv]
+	lv_eff.text = "%s\n%s\n%s" % [_stat_line(sid, "hp", "HP", lv), _stat_line(sid, "atk", "ATK", lv), _stat_line(sid, "ch", "CHAKRA", lv)]
+	var cr: Vector2 = Game.char_crit(sid)
+	lv_hint.text = "CRIT %d%%    CRIT DMG x%.2f" % [int(round(cr.x * 100.0)), cr.y]
+	var used := 0
+	for k in Game.CARD_SLOTS:
+		if not Game.card_by_id(int(Game.equip_slots(sid)[k])).is_empty():
+			used += 1
+	var ct: String = "KARTU %d/%d TERPASANG" % [used, Game.CARD_SLOTS]
+	if used == Game.CARD_SLOTS:
+		ct += "  (SET LENGKAP)"
+	if Game.card_has_art(sid, "naruto"):
+		ct += "\nEFEK: MODE KURAMA 8 dtk / 30 dtk"
+	in_card.text = ct
+
+
+func _stat_line(sid: String, key: String, nm: String, lv: int) -> String:
+	var base: float = float(Game.NINJA_STEP[key]) * 100.0 * float(lv - 1)
+	var cb: float = Game.card_bonus(sid, key)
+	var s: String = "%s +%d%%" % [nm, int(round(base + cb))]
+	if cb > 0.0:
+		s += "   (kartu +%d%%)" % int(round(cb))
+	return s
 
 
 func _process(_delta: float) -> void:

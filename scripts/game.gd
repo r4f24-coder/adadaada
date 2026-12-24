@@ -546,6 +546,17 @@ static func roll_card_drop(is_boss: bool) -> Dictionary:
 	return c
 
 
+## Apakah ninja memakai kartu yang gambarnya mengandung kata `key` (mis. "naruto" memberi efek khusus).
+static func card_has_art(nid: String, key: String) -> bool:
+	if not equip.has(nid):
+		return false
+	for cid in equip[nid]:
+		var c: Dictionary = card_by_id(int(cid))
+		if not c.is_empty() and str(c.get("a", "")).to_lower().contains(key):
+			return true
+	return false
+
+
 static func card_by_id(cid: int) -> Dictionary:
 	for c in cards:
 		if int(c["id"]) == cid:
