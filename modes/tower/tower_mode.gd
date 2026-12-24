@@ -29,6 +29,8 @@ const CoinScript = preload("res://modes/tower/coin_drop.gd")
 const MONSTER_DIR := "res://modes/tower/monsters"
 const MONSTER_COUNT := 6
 const MAX_MONSTERS := 5
+const SPAWN_STEP := 0.88          # pengali jeda spawn per kelipatan 10 level akun
+const SPAWN_MIN_FACTOR := 0.4
 const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
@@ -234,8 +236,8 @@ func _process(delta: float) -> void:
 			continue
 		spawn_ts[a] = float(spawn_ts[a]) - delta
 		if float(spawn_ts[a]) <= 0.0:
-			spawn_ts[a] = randf_range(3.0, 5.5)
-			if _alive_monsters(a) < MAX_MONSTERS:
+			spawn_ts[a] = randf_range(3.0, 5.5) * _spawn_factor()
+			if _alive_monsters(a) < _max_monsters():
 				var x := 1230.0 if randf() < 0.5 else 50.0
 				_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)), a)
 		if bosses[a] == null and Game.level() >= BOSS_MIN_LEVEL:
@@ -707,6 +709,21 @@ func toggle_auto() -> void:
 
 func nick_label() -> String:
 	return Game.nick
+
+
+## Tingkat kecepatan muncul monster mengikuti level akun: LV 1-10 = dasar, tiap kelipatan 10 level naik satu tingkat.
+func _spawn_tier() -> int:
+	return maxi(0, (Game.level() - 1) / 10)
+
+
+## Pengali jeda spawn (makin kecil = makin cepat): turun 12% per tingkat, batas bawah 0,4.
+func _spawn_factor() -> float:
+	return maxf(SPAWN_MIN_FACTOR, pow(SPAWN_STEP, float(_spawn_tier())))
+
+
+## Batas monster di lapangan: 5, naik 1 tiap 3 tingkat (maks 8) supaya spawn cepat benar-benar terasa.
+func _max_monsters() -> int:
+	return MAX_MONSTERS + mini(3, _spawn_tier() / 3)
 
 
 func _alive_monsters(a: int) -> int:

@@ -144,3 +144,6 @@ Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS`
 - Efek khusus hanya untuk SET LENGKAP: kartu Naruto DAN kartu Sasuke (gambar bernama `*naruto*` dan `*sasuke*`) terpasang pada ninja yang sama. Efek: ATK +15%, crit +10 poin, dan 20% tiap serangan memicu petir ke sampai 2 musuh di sekitar korban (50% damage). Kartu satu per satu tidak memberi efek khusus. Lihat `Game.card_set_complete`, `Fighter._chain_lightning`.
 - Menu tower menampilkan ikon bintang tiap penjaga.
 - Menu profil: kiri atas upgrade bintang (ikon bintang), kiri bawah upgrade level, kanan info semua stat (termasuk bonus kartu), bintang juga tampil di kartu ninja. Naik bintang langsung memperbarui aura di battle (`ninja_changed`).
+
+## Kecepatan spawn monster kecil
+Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti dasar), LV 11-20 = 1, dst. Jeda dikali 0,88 per tingkat (batas bawah 0,4); batas monster di lapangan 5 + 1 tiap 3 tingkat (maks 8). Contoh jeda: LV 11-20 sekitar 2,6-4,8 dtk, LV 41-50 sekitar 1,8-3,3 dtk, LV 91+ sekitar 1,2-2,2 dtk.
