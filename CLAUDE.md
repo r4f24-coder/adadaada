@@ -50,3 +50,7 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Bila kunci diganti, semua pemain harus memasang APK baru.
 - APK ditandatangani keystore rilis dari rahasia `ANDROID_KEYSTORE_B64` + `ANDROID_KEYSTORE_PASSWORD` (alias `shadowbrawl`). Tanpa rahasia itu workflow jatuh ke sertifikat debug. JANGAN ganti keystore: pemain harus pasang ulang (data lokal hilang).
 - Data simpanan ditandatangani HMAC (`Game._hmac`, kunci dari rahasia `SAVE_KEY` yang ditulis ke `save_key.json` saat build, tidak ada di repo). Hanya penghalang edit file save, bukan keamanan mutlak. JANGAN ganti `SAVE_KEY` (save dan kode SB2 lama jadi tidak sah). Cadangan otomatis `save.json.bak`. Kode save baru berawalan `SB2-`; `SB1-` lama tetap bisa dipulihkan.
+
+## Server akun (opsional, belum aktif)
+- `server/worker.mjs` (Cloudflare Worker + D1) menyimpan data resmi, memvalidasi sinkron, dan mengundi gacha; tes `node server/test.mjs`. Klien: `scripts/server_api.gd`, `Game.SERVER_URL` (KOSONG = mode offline lama; isi hanya setelah server terpasang dan dites). Saat aktif: masuk dengan password, kode save lokal mati, game wajib online.
+- Aturan `CFG` dan `BANNERS` di `worker.mjs` harus disamakan dengan `scripts/game.gd` bila angka berubah.

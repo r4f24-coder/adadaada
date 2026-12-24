@@ -171,6 +171,27 @@ const POTION_PRICE := 1000              # ShadowCoin per potion
 static var potions := {"hp": 0, "chakra": 0}   # stok potion (tersimpan di profil)
 const BORDERS := ["green", "pink", "none"]
 static var border := "green"           # bingkai profil terpilih (tersimpan di profil)
+## Alamat server akun (Cloudflare Worker, lihat server/README.md), contoh "https://shadowbrawl.NAMAKAMU.workers.dev".
+## KOSONG = mode offline lama (tanpa password, tanpa server). Isi hanya setelah server terpasang dan dites.
+const SERVER_URL := ""
+
+
+static func server_on() -> bool:
+	return SERVER_URL != ""
+
+
+static var _api = null
+
+
+## Node penghubung server (dibuat sekali di akar pohon adegan).
+static func api():
+	if _api == null or not is_instance_valid(_api):
+		_api = load("res://scripts/server_api.gd").new()
+		_api.process_mode = Node.PROCESS_MODE_ALWAYS
+		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_api)
+	return _api
+
+
 const MAP2_ENABLED := false               # peta 2 dimatikan sementara (berat di HP); ubah ke true untuk menyalakan lagi
 const MAP2_LEVEL := 25                 # level akun untuk membuka peta 2 (dan 3 slot penjaganya)
 static var guards2 := ["", "", ""]    # penjaga peta 2 (3 slot, semuanya CPU)

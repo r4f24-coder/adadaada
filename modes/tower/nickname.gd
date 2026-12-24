@@ -12,6 +12,10 @@ var popup: Control
 var code_edit: TextEdit
 var popup_msg: Label
 var pending_overwrite := false
+var pass_edit: LineEdit
+var reg_btn: Button
+var mig_edit: LineEdit
+var busy := false
 
 
 func _ready() -> void:
@@ -81,6 +85,43 @@ func _ready() -> void:
 	back.pressed.connect(_back)
 	add_child(back)
 	_on_changed(edit.text)
+	if Game.server_on():
+		_server_layout(copy_btn, paste_btn)
+
+
+func _server_layout(copy_btn: Button, paste_btn: Button) -> void:
+	# mode server: masuk/daftar dengan password; kode save lokal dimatikan (data resmi ada di server)
+	copy_btn.visible = false
+	paste_btn.visible = false
+	info.visible = false
+	pass_edit = LineEdit.new()
+	pass_edit.position = Vector2(390, 360)
+	pass_edit.size = Vector2(500, 70)
+	pass_edit.secret = true
+	pass_edit.max_length = 64
+	pass_edit.placeholder_text = "password (min 6)"
+	pass_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pass_edit.add_theme_font_size_override("font_size", 30)
+	pass_edit.text_submitted.connect(func(_t): _online_login())
+	add_child(pass_edit)
+	mig_edit = LineEdit.new()
+	mig_edit.position = Vector2(440, 450)
+	mig_edit.size = Vector2(400, 40)
+	mig_edit.placeholder_text = "kode migrasi (hanya pemilik, opsional)"
+	mig_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mig_edit.add_theme_font_size_override("font_size", 16)
+	add_child(mig_edit)
+	start_btn.position = Vector2(680, 510)
+	start_btn.size = Vector2(300, 80)
+	reg_btn = Button.new()
+	reg_btn.text = "DAFTAR"
+	reg_btn.position = Vector2(300, 510)
+	reg_btn.size = Vector2(300, 80)
+	reg_btn.add_theme_font_size_override("font_size", 32)
+	reg_btn.pressed.connect(_online_register)
+	add_child(reg_btn)
+	note.position = Vector2(0, 610)
+	note.text = "Game ini wajib online."
 
 
 func _label(t: String, pos: Vector2, fs: int, col: Color) -> void:
@@ -111,9 +152,46 @@ func _on_submit(_t: String) -> void:
 func _start() -> void:
 	if Game._safe(edit.text) == "":
 		return
+	if Game.server_on():
+		_online_login()
+		return
 	Game.login(edit.text)
 	# survival hanya memakai satu karakter
 	Game.char_id = str(Game.guards[0])   # karakter yang dikendalikan = penjaga slot 1
+	Game.save_profile()
+	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
+
+
+func _online_login() -> void:
+	if busy or Game._safe(edit.text) == "":
+		return
+	busy = true
+	note.add_theme_color_override("font_color", Color("ffd166"))
+	note.text = "Menghubungi server..."
+	var d: Dictionary = await Game.api().login(edit.text.strip_edges(), pass_edit.text)
+	busy = false
+	_online_done(d)
+
+
+func _online_register() -> void:
+	if busy or Game._safe(edit.text) == "":
+		return
+	busy = true
+	note.text = "Mendaftar..."
+	var d: Dictionary = await Game.api().register(edit.text.strip_edges(), pass_edit.text, mig_edit.text.strip_edges())
+	busy = false
+	_online_done(d)
+
+
+func _online_done(d: Dictionary) -> void:
+	if not bool(d.get("ok", false)):
+		note.add_theme_color_override("font_color", Color("ff9f9f"))
+		note.text = str(d.get("reason", "gagal"))
+		return
+	var prof: Dictionary = d["profile"]
+	Game.import_profile(prof)   # simpan salinan data resmi dari server di HP ini
+	Game.login(str(prof.get("nickname", edit.text)))
+	Game.char_id = str(Game.guards[0])
 	Game.save_profile()
 	get_tree().change_scene_to_file("res://modes/tower/tower_mode.tscn")
 

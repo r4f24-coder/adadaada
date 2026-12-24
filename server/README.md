@@ -1,0 +1,25 @@
+# Server akun dan validasi ekonomi (Cloudflare Worker + D1)
+
+Satu berkas `worker.mjs`, tanpa dependensi, gratis di paket gratis Cloudflare untuk skala game ini.
+Tes logika: `node server/test.mjs` (20 tes: validasi koin/XP/kartu/level, gacha, peluang).
+
+## Yang dilakukan server
+- Akun: nickname + password (PBKDF2). Data pemain resmi disimpan di D1.
+- Sinkron tiap 20 dtk: server menolak lonjakan tidak wajar (ShadowCoin, XP, kartu palsu/banyak, level tanpa bayar, fragmen tanpa gacha, dst) dan mengembalikan data ke versi server.
+- Gacha diundi di server (karakter, fragmen, jaminan). `owned` dan `pity` hanya diubah server.
+- Game wajib online setelah `Game.SERVER_URL` diisi.
+
+## Batasan jujur
+Server tidak melihat pertarungan, jadi tidak bisa membuktikan koin dari kill itu asli. Ia hanya membatasi laju (angka di `CFG` dalam `worker.mjs`). Pelaku yang sabar dan pelan-pelan masih bisa menggelembungkan data sedikit demi sedikit. Konfigurasi harga KageCoin (`KAGE_PRICE_MIN/MAX`) harus disesuaikan bila harga BTC berubah jauh. Angka banner gacha di `BANNERS` harus sama dengan `Game.BANNERS`.
+
+## Pasang (lewat dashboard, tanpa alat apa pun)
+1. Daftar gratis di https://dash.cloudflare.com
+2. **Storage & databases → D1 SQL database → Create database**, nama `shadowbrawl`.
+3. **Compute (Workers) → Create application → Workers → Hello World**, nama `shadowbrawl`, **Deploy**, lalu **Edit code**: hapus isi bawaan, tempel seluruh isi `server/worker.mjs`, **Deploy**.
+4. Worker itu → **Settings → Bindings → Add → D1 database**: *Variable name* `DB`, pilih `shadowbrawl`, simpan/deploy. (Tabel dibuat otomatis saat permintaan pertama.)
+5. (Opsional, untuk migrasi data pemilik) **Settings → Variables and secrets → Add**: tipe *Secret*, nama `MIGRATE_KEY`, isi bebas rahasia. Isi yang sama dimasukkan sekali di kolom "kode migrasi" saat DAFTAR agar data lokal lama ikut dipindah.
+6. Alamat Worker (mis. `https://shadowbrawl.NAMA.workers.dev`): `Game.SERVER_URL` diisi alamat ini lalu build.
+7. Cek: buka alamat di browser, harus muncul `{"ok":false,"reason":"pakai POST"}`.
+
+## Batas paket gratis
+D1 100.000 tulis/hari dan Worker 100.000 permintaan/hari. Satu pemain aktif memakai ~180 tulis/jam (sinkron tiap 20 dtk). Bila muncul galat "CPU time exceeded" saat login, turunkan `PBKDF2_ITER` di `CFG`.

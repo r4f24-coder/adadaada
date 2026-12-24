@@ -312,10 +312,26 @@ func _refresh() -> void:
 	pity_l.text = "Jaminan karakter: %d / %d" % [Game.pity_of(str(b["id"])), int(b["pity"])]
 
 
+var pulling := false
+
+
 func _pull(n: int) -> void:
 	if result_layer != null or anim_node != null or ex_layer != null:
 		return
-	var res: Array = Game.gacha_pull(str(Game.BANNERS[sel]["id"]), n)
+	var res: Array = []
+	if Game.server_on():
+		if pulling:
+			return
+		pulling = true
+		note.text = "Menghubungi server..."
+		var d: Dictionary = await Game.api().gacha(str(Game.BANNERS[sel]["id"]), n)
+		pulling = false
+		if not bool(d.get("ok", false)):
+			note.text = str(d.get("reason", "gagal")).capitalize()
+			return
+		res = Array(d["results"])
+	else:
+		res = Game.gacha_pull(str(Game.BANNERS[sel]["id"]), n)
 	if res.is_empty():
 		note.text = "Koin tidak cukup"
 		return
