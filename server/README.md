@@ -23,3 +23,6 @@ Server tidak melihat pertarungan, jadi tidak bisa membuktikan koin dari kill itu
 
 ## Batas paket gratis
 D1 100.000 tulis/hari dan Worker 100.000 permintaan/hari. Satu pemain aktif memakai ~180 tulis/jam (sinkron tiap 20 dtk). Bila muncul galat "CPU time exceeded" saat login, turunkan `PBKDF2_ITER` di `CFG`.
+
+## Pasang otomatis lewat GitHub Actions (disarankan)
+Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`, mengikatnya sebagai `DB`, dan men-deploy Worker. Rahasia repo yang dibutuhkan: `CLOUDFLARE_API_TOKEN` (izin Workers Scripts: Edit dan D1: Edit) dan `CLOUDFLARE_ACCOUNT_ID`; opsional `MIGRATE_KEY`. Jalankan lewat tab Actions: Deploy server: Run workflow. Alamat Worker tercetak di log langkah deploy.

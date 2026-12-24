@@ -1,0 +1,54 @@
+name: Deploy server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-server.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Tes logika server
+        run: node server/test.mjs
+
+      - name: Pasang database dan Worker ke Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MIGRATE_KEY: ${{ secrets.MIGRATE_KEY }}
+        working-directory: server
+        shell: bash
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Rahasia CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID belum diisi, server tidak dipasang"
+            exit 0
+          fi
+          npx --yes wrangler@3 d1 create shadowbrawl || echo "(database mungkin sudah ada)"
+          DBID=$(npx --yes wrangler@3 d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s.slice(s.indexOf("[")));const x=a.find(d=>d.name==="shadowbrawl");console.log(x?x.uuid:"")})')
+          if [ -z "$DBID" ]; then echo "::error::ID database shadowbrawl tidak ditemukan"; exit 1; fi
+          cat > wrangler.toml <<EOF
+          name = "shadowbrawl"
+          main = "worker.mjs"
+          compatibility_date = "2024-11-01"
+          workers_dev = true
+
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "shadowbrawl"
+          database_id = "$DBID"
+          EOF
+          sed -i 's/^          //' wrangler.toml
+          npx --yes wrangler@3 deploy
+          if [ -n "$MIGRATE_KEY" ]; then
+            printf '%s' "$MIGRATE_KEY" | npx --yes wrangler@3 secret put MIGRATE_KEY
+          fi
