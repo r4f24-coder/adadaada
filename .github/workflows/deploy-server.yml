@@ -62,4 +62,8 @@ jobs:
           npx --yes wrangler@3 deploy
           if [ -n "$MIGRATE_KEY" ]; then
             printf '%s' "$MIGRATE_KEY" | npx --yes wrangler@3 secret put MIGRATE_KEY
+          else
+            # rahasia GitHub kosong: hapus juga kunci migrasi yang tersimpan di Worker
+            echo "MIGRATE_KEY kosong, menghapus kunci migrasi dari Worker"
+            printf 'y\n' | npx --yes wrangler@3 secret delete MIGRATE_KEY || echo "(tidak ada kunci migrasi untuk dihapus)"
           fi
