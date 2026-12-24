@@ -114,15 +114,15 @@ func _ready() -> void:
 	lv_up10.add_theme_font_size_override("font_size", 14)
 
 	# kanan: info semua stat ninja
-	_box(Vector2(850, 112), Vector2(310, 190))
-	in_name = _label("", Vector2(860, 116), 24, Color("ffe27a"), 290, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_eff = _label("", Vector2(860, 150), 15, Color("ffd166"), 290, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_hint = _label("", Vector2(860, 216), 15, Color("9ee8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
-	in_card = _label("", Vector2(860, 240), 14, Color("d9a8ff"), 290, HORIZONTAL_ALIGNMENT_LEFT)
+	_box(Vector2(742, 112), Vector2(418, 190))
+	in_name = _label("", Vector2(754, 114), 28, Color("ffe27a"), 396, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_eff = _label("", Vector2(754, 150), 17, Color("ffd166"), 396, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_hint = _label("", Vector2(754, 224), 17, Color("9ee8ff"), 396, HORIZONTAL_ALIGNMENT_LEFT)
+	in_card = _label("", Vector2(754, 250), 15, Color("d9a8ff"), 396, HORIZONTAL_ALIGNMENT_LEFT)
 
 	# tengah: 4 slot kartu equip (2x2)
 	for k in Game.CARD_SLOTS:
-		var sx: float = 489.0 + 150.0 * k
+		var sx: float = 436.0 + 150.0 * k
 		var sy: float = 112.0
 		var sv = CardView.new()
 		sv.position = Vector2(sx, sy)
