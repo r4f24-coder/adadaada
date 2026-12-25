@@ -35,13 +35,16 @@ const BOSS_MIN_LEVEL := 10
 const RESPAWN_TIME := 8.0       # detik sebelum pahlawan bangkit lagi
 const TOWER_REBUILD_TIME := 15.0 # detik sebelum tower yang hancur dibangun ulang
 const XP_MONSTER := 5            # XP dasar monster; monster level N memberi XP_MONSTER + 0,6 x (N-1)
-const BOSS_HP := 1500.0          # HP bos TETAP (tidak naik mengikuti level pemain)
-const BOSS_DMG := 0.55           # pengali serangan bos TETAP
 const BOSS_BURN := 0.006         # tower terbakar: 0,6% HP maks per detik selama bos hidup
 const BossAuraScript = preload("res://modes/tower/boss_aura.gd")
 const XP_BOSS := 50
-const BOSS_JSON := "res://characters/_deidara/deidara.json"
-const BOSS_GD := "res://characters/_deidara/deidara.gd"
+# Jenis bos. HP dan pengali serangan bos TETAP (tidak naik mengikuti level pemain).
+# Madara lebih berat dari Deidara (HP 2400 vs 1500); angka dasar serangannya sama dengan versi pemain.
+const BOSS_TYPES := [
+	{"id": "deidara", "json": "res://characters/_deidara/deidara.json", "gd": "res://characters/_deidara/deidara.gd", "hp": 1500.0, "dmg": 0.55},
+	{"id": "madara", "json": "res://characters/madara/madara.json", "gd": "res://characters/madara/madara.gd", "hp": 2400.0, "dmg": 0.5},
+]
+const BOSS_DUO_CHANCE := 0.04    # peluang dua bos (Deidara + Madara) muncul bersamaan: jarang sekali
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
 const MONSTER_ATK_PER_LEVEL := 0.065   # ATK monster kecil naik 8% tiap level pemain
@@ -61,6 +64,9 @@ var map2_enabled: bool = Game.MAP2_ENABLED   # false = peta 2 dimatikan (arena t
 var tw_respawn := [0.0, 0.0]
 var bosses: Array = [null, null]
 var boss_names: Array = ["", ""]
+var _boss_side := 1230.0
+var bosses2: Array = [null, null]       # bos kedua per peta (hanya saat dua bos muncul bersamaan)
+var boss_names2: Array = ["", ""]
 var boss_timers: Array = [60.0, 90.0]
 var tap_starts := {}               # indeks sentuhan -> posisi awal (untuk geser peta / ketuk tower)
 var save_t := 0.0
@@ -88,6 +94,8 @@ var pov_cd := 0.0
 var potion_cd := {"hp": 0.0, "chakra": 0.0}
 var boss = null
 var boss_name := ""
+var boss2 = null          # bos kedua (hanya saat dua bos bersamaan)
+var boss_name2 := ""
 var banner_msg := ""
 var monster_entries: Array = []
 var _base_hp := 100.0
@@ -197,7 +205,17 @@ func _process(delta: float) -> void:
 		if bs != null and not is_instance_valid(bs):
 			bosses[a] = null
 			bs = null
-		var alive: bool = bs != null and not bs.is_dead()
+		var b2 = bosses2[a]
+		if b2 != null and not is_instance_valid(b2):
+			bosses2[a] = null
+			b2 = null
+		if bs == null and b2 != null:   # bos pertama sudah tumbang: bos kedua jadi bos utama (bar HP, peringatan)
+			bosses[a] = b2
+			boss_names[a] = boss_names2[a]
+			bosses2[a] = null
+			bs = b2
+			b2 = null
+		var alive: bool = (bs != null and not bs.is_dead()) or (b2 != null and not b2.is_dead())
 		var ar = arena_roots[a]
 		ar.set_blend(move_toward(ar.blend, 1.0 if alive else 0.0, delta * 0.8))
 		var tw = towers_arr[a]
@@ -207,6 +225,8 @@ func _process(delta: float) -> void:
 				tw.take_damage(tw.max_hp * BOSS_BURN * delta)
 	boss = bosses[view]
 	boss_name = str(boss_names[view])
+	boss2 = bosses2[view]
+	boss_name2 = str(boss_names2[view])
 	if game_over:
 		return
 	# simpan otomatis tiap 10 detik
@@ -243,7 +263,7 @@ func _process(delta: float) -> void:
 			if _alive_monsters(a) < _max_monsters():
 				var x := 1230.0 if randf() < 0.5 else 50.0
 				_spawn_monster(Vector2(x, randf_range(LANE_MIN, LANE_MAX)), a)
-		if bosses[a] == null and Game.level() >= BOSS_MIN_LEVEL:
+		if bosses[a] == null and bosses2[a] == null and Game.level() >= BOSS_MIN_LEVEL:
 			boss_timers[a] = float(boss_timers[a]) - delta
 			if float(boss_timers[a]) <= 0.0:
 				_spawn_boss(a)
@@ -649,23 +669,44 @@ func _spawn_monster(pos: Vector2, arena: int = 0):
 
 func _spawn_boss(a: int) -> void:
 	_reset_boss_timer(a)
-	var e: Dictionary = Game.load_entry("boss", BOSS_JSON, BOSS_GD)
+	# bos acak: Deidara atau Madara; jarang sekali keduanya sekaligus
+	if randf() < BOSS_DUO_CHANCE:
+		var first: int = randi() % BOSS_TYPES.size()
+		_spawn_boss_type(a, first, false)
+		_spawn_boss_type(a, 1 - first, true)
+		banner_msg = "DUA BOS MUNCUL BERSAMAAN%s!" % [" DI PETA 2" if a == 1 else ""]
+		banner_t = 3.0
+	else:
+		_spawn_boss_type(a, randi() % BOSS_TYPES.size(), false)
+
+
+func _spawn_boss_type(a: int, type_i: int, second: bool) -> void:
+	var t: Dictionary = BOSS_TYPES[type_i]
+	var e: Dictionary = Game.load_entry("boss", str(t.json), str(t.gd))
 	var side := 1230.0 if randf() < 0.5 else 50.0
+	if second:
+		side = 50.0 if _boss_side > 640.0 else 1230.0   # bos kedua muncul dari sisi seberang
+	_boss_side = side
 	var b = _spawn(1, Vector2(side, randf_range(LANE_MIN, LANE_MAX)), false, e.color, e.accent, a)
 	Game.apply_entry(b, e)
-	b.max_hp = BOSS_HP
+	b.max_hp = float(t.hp)
 	b.hp = b.max_hp
-	b.dmg_mult = BOSS_DMG
+	b.dmg_mult = float(t.dmg)
 	b.ai_mult = 1.2
 	b.set_meta("boss", true)
+	b.set_meta("boss_name", str(e.name))
 	var aura = BossAuraScript.new()
 	aura.boss = b
 	aura.z_index = -1
 	b.add_child(aura)
-	bosses[a] = b
-	boss_names[a] = str(e.name)
-	banner_msg = "BOS %s MUNCUL%s!" % [str(e.name), " DI PETA 2" if a == 1 else ""]
-	banner_t = 2.5
+	if second:
+		bosses2[a] = b
+		boss_names2[a] = str(e.name)
+	else:
+		bosses[a] = b
+		boss_names[a] = str(e.name)
+		banner_msg = "BOS %s MUNCUL%s!" % [str(e.name), " DI PETA 2" if a == 1 else ""]
+		banner_t = 2.5
 
 
 ## Tambah XP; naik level otomatis tiap 100 XP. Tiap level: HP +5% dan damage +3%.
@@ -794,7 +835,7 @@ func _on_died(f) -> void:
 	_drop_coins(f, is_boss)
 	_drop_card(is_boss)
 	if is_boss:
-		banner_msg = "BOS %s TUMBANG!" % boss_name
+		banner_msg = "BOS %s TUMBANG!" % str(f.get_meta("boss_name", boss_name))
 		banner_t = 2.0
 
 

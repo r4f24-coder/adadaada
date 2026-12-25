@@ -8,7 +8,7 @@ signal changed
 const Game = preload("res://scripts/game.gd")
 
 const CardView = preload("res://scripts/card_view.gd")
-const FRAG_IDS := ["naruto", "minato", "hiruzen", "hashirama"]
+const FRAG_IDS := ["naruto", "minato", "hiruzen", "hashirama", "madara"]
 const PER_PAGE := 14
 
 var tab := 0            # 0 = fragmen, 1 = kartu

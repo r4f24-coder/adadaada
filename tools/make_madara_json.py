@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buat characters/_madara/madara.json dari atlas Madara (frame, animasi, titik pijak kaki per frame).
+"""Buat characters/madara/madara.json dari atlas Madara (frame, animasi, titik pijak kaki per frame).
 
 Pemakaian:  python3 tools/make_madara_json.py
 Titik pijak kaki (frame_anchors) dihitung dari piksel: dasar = baris piksel paling bawah yang bukan api/kubah biru,
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-DIR = ROOT / "characters" / "_madara"
+DIR = ROOT / "characters" / "madara"
 
 
 def nums(s):
@@ -113,23 +113,23 @@ for a in ANIMS.values():
 
 cfg = {
     "name": "MADARA",
-    "desc": "Bos: api, kayu, Susanoo, meteor",
+    "desc": "Api, kayu, meteor, Susanoo",
     "color": "#7b2d8e",
     "accent": "#3fa7ff",
     "sheets": [
-        {"plist": "res://characters/_madara/Madara.plist"},
-        {"plist": "res://characters/_madara/MadaraSkl.plist"},
+        {"plist": "res://characters/madara/Madara.plist"},
+        {"plist": "res://characters/madara/MadaraSkl.plist"},
     ],
     "stats": {
-        "hp": 1500, "speed": 250, "nattack_damage": 24, "attack_step": 40,
-        "skill1_cost": 25, "skill1_damage": 70, "skill1_range": 330,
-        "skill2_cost": 40, "skill2_damage": 80, "skill2_kick_damage": 50, "skill2_range": 340, "skill2_root": 2.0,
+        "hp": 450, "speed": 240, "nattack_damage": 22, "attack_step": 40,
+        "skill1_cost": 25, "skill1_damage": 65, "skill1_range": 330,
+        "skill2_cost": 40, "skill2_damage": 70, "skill2_kick_damage": 40, "skill2_range": 340, "skill2_root": 2.0,
         "skill2_dash": 760, "skill2_target_range": 750, "skill2_duration": 1.6,
-        "skill3_cost": 45, "skill3_damage": 90, "skill3_radius": 450, "skill3_pull": 380, "skill3_duration": 2.2,
+        "skill3_cost": 45, "skill3_damage": 85, "skill3_radius": 450, "skill3_pull": 380, "skill3_duration": 2.2,
         "ultimate_cost": 100, "ultimate_duration": 1.6, "ultimate_range": 600,
-        "susanoo_time": 60, "susanoo_mult": 1.4, "susanoo_slash_damage": 35, "susanoo_slash_reach": 450, "susanoo_scale": 1.8,
-        "fx_plist": "res://characters/_madara/Madara_Skill.plist",
-        "fx_plists": ["res://characters/_madara/Madara.plist"],
+        "susanoo_time": 60, "susanoo_mult": 1.3, "susanoo_slash_damage": 30, "susanoo_slash_reach": 450, "susanoo_scale": 1.8,
+        "fx_plist": "res://characters/madara/Madara_Skill.plist",
+        "fx_plists": ["res://characters/madara/Madara.plist"],
     },
     "scale": 2.0,
     "anchor": [0.5, 1.0],

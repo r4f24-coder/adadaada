@@ -1068,6 +1068,7 @@ const BANNERS := [
 	{"id": "standard", "name": "BANNER STANDAR", "tag": "STANDAR", "coin": "shadow", "cost": 10000, "chars": ["naruto", "minato"], "rates": {"naruto": 0.03, "minato": 0.03}, "frag_chars": ["naruto", "minato"], "frag_min": 1, "frag_max": 10, "dupe": 50, "pity": 50, "art": ["naruto", "minato"]},
 	{"id": "hashirama", "name": "LIMITED HASHIRAMA", "tag": "LIMITED", "coin": "jounin", "cost": 1, "chars": ["hashirama"], "rates": {"hashirama": 0.002}, "frag_chars": ["hashirama"], "frag_min": 1, "frag_max": 5, "dupe": 50, "pity": 80, "art": ["hashirama"]},
 	{"id": "hiruzen", "name": "LIMITED HIRUZEN", "tag": "LIMITED", "coin": "jounin", "cost": 1, "chars": ["hiruzen"], "rates": {"hiruzen": 0.002}, "frag_chars": ["hiruzen"], "frag_min": 1, "frag_max": 5, "dupe": 50, "pity": 80, "art": ["hiruzen"]},
+	{"id": "madara", "name": "LIMITED MADARA", "tag": "LIMITED", "coin": "jounin", "cost": 1, "chars": ["madara"], "rates": {"madara": 0.002}, "frag_chars": ["madara"], "frag_min": 1, "frag_max": 5, "dupe": 50, "pity": 80, "art": ["madara"]},
 ]
 
 

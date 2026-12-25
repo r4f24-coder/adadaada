@@ -445,6 +445,13 @@ func _draw() -> void:
 		draw_rect(Rect2(450, 64, 380.0 * clampf(bb.hp / bb.max_hp, 0.0, 1.0), 16), Color("b23a8e"))
 		draw_string_outline(font, Vector2(448, 100), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, 5, Color.BLACK)
 		draw_string(font, Vector2(448, 100), "BOS %s" % main.boss_name, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
+	if "boss2" in main and main.boss2 != null and is_instance_valid(main.boss2) and not main.boss2.is_dead():
+		var b2 = main.boss2
+		var yo := 56.0   # bar bos kedua di bawah bar bos pertama
+		draw_rect(Rect2(448, 62 + yo, 384, 20), Color(0, 0, 0, 0.65))
+		draw_rect(Rect2(450, 64 + yo, 380.0 * clampf(b2.hp / b2.max_hp, 0.0, 1.0), 16), Color("b23a8e"))
+		draw_string_outline(font, Vector2(448, 100 + yo), "BOS %s" % main.boss_name2, HORIZONTAL_ALIGNMENT_CENTER, 384, 18, 5, Color.BLACK)
+		draw_string(font, Vector2(448, 100 + yo), "BOS %s" % main.boss_name2, HORIZONTAL_ALIGNMENT_CENTER, 384, 18)
 
 	if "tower" in main and main.tower != null:
 		_draw_wallet(font)

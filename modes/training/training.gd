@@ -19,7 +19,7 @@ var sub_message := ""
 
 # bos yang bisa dipratinjau di Latihan (urutan setelah karakter biasa)
 const BOSSES := [
-	{"name": "MADARA (BOS)", "json": "res://characters/_madara/madara.json", "gd": "res://characters/_madara/madara.gd"},
+	{"name": "DEIDARA (BOS)", "json": "res://characters/_deidara/deidara.json", "gd": "res://characters/_deidara/deidara.gd"},
 ]
 
 var sel := 0
