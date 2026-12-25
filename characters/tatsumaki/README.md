@@ -12,4 +12,4 @@ Jurus (kode di `tatsumaki.gd`, angka di `stats`):
 - ULT meteor api: jatuh di posisi musuh (`ult_fx.gd`), ledakan AOE radius 380, damage 160.
 
 Frame yang belum dipakai: Intro, Scroll_Summon, Substitute, Idle_Fly dan Stage*_Fly (salinan alias), Dragon_Juan_Hu_Dun_Guan/Kai/Zha (varian bola), Fx_SubSkill_*, SubSkill_Yi/Er, Fx_Combo_Background (persegi buram penuh, tidak cocok sebagai efek), Skill1_Stage2_010-014 (percikan putih), Skill1_Hit_2.
-- Serangan dasar: lingkaran angin Fx_SubSkill_Yan (14 frame) di depan kaki tiap pukulan, lebih besar di pukulan ke-3 (`on_attack_hit`).
+- Serangan dasar: lingkaran angin Fx_SubSkill_Yan (14 frame) sekitar 290 px di depan tiap pukulan, lebih besar di pukulan ke-3 (`on_attack_hit`).
