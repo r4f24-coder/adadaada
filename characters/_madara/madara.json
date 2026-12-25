@@ -80,27 +80,27 @@
       90.0
     ],
     "Madara_Walk_01.png": [
-      37.5,
+      38.4,
       80.0
     ],
     "Madara_Walk_02.png": [
-      37.5,
+      37.7,
       80.0
     ],
     "Madara_Walk_03.png": [
-      37.5,
+      35.0,
       80.0
     ],
     "Madara_Walk_04.png": [
-      37.5,
+      39.2,
       80.0
     ],
     "Madara_Walk_05.png": [
-      37.5,
+      38.9,
       80.0
     ],
     "Madara_Walk_06.png": [
-      37.5,
+      35.8,
       80.0
     ],
     "Madara_Float_01.png": [
@@ -370,7 +370,7 @@
         "Madara_Walk_05.png",
         "Madara_Walk_06.png"
       ],
-      "fps": 8,
+      "fps": 10,
       "loop": true
     },
     "jump": {

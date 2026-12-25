@@ -62,7 +62,7 @@ def seq(prefix, a, b):
 
 ANIMS = {
     "idle": {"frames": seq("Madara_Idle_", 1, 6), "fps": 6, "loop": True},
-    "walk": {"frames": seq("Madara_Walk_", 1, 6), "fps": 8, "loop": True},
+    "walk": {"frames": seq("Madara_Walk_", 1, 6), "fps": 10, "loop": True},
     "jump": {"frames": seq("Madara_Float_", 1, 3), "fps": 8, "loop": False},
     "attack1": {"frames": seq("Madara_NAttack_", 1, 3)},
     "attack2": {"frames": seq("Madara_NAttack_", 4, 7)},
@@ -89,6 +89,17 @@ anchors = {}
 for key in ("idle", "walk"):
     fr = ANIMS[key]["frames"]
     gy = max(base_row(frames[n]) for n in fr)
+    if key == "walk":
+        # badan atas dibuat stabil: titik pijak x mengikuti pusat badan atas tiap frame (ayunan kaki tetap terlihat)
+        cxs = {}
+        for n in fr:
+            al = np.array(frames[n])[..., 3] > 40
+            ys, xs = np.where(al[: int(al.shape[0] * 0.6)])
+            cxs[n] = float(xs.mean())
+        mean = sum(cxs.values()) / len(cxs)
+        for n in fr:
+            anchors[n] = [round(frames[n].width / 2.0 + cxs[n] - mean, 1), float(gy)]
+        continue
     for n in fr:
         anchors[n] = [frames[n].width / 2.0, float(gy)]
 for a in ANIMS.values():
