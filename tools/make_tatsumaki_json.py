@@ -33,7 +33,7 @@ ANIMS = {
     # S1: sinar psikis (ring hijau di tangan, lalu melesat, sinar meluncur)
     "skill1": {"frames": seq("Skill1_Stage1_", 1, 10) + seq("Skill1_Stage2_", 1, 5)},
     # S2: serbuan kombo (melesat ke musuh, pukulan beruntun)
-    "skill2": {"frames": seq("Combo_", 1, 9)},
+    "skill2": {"frames": seq("Combo_", 1, 8)},
     # S3: lengan terentang, pusaran angin dan perisai bola
     "skill3": {"frames": seq("Skill2_Stage1_", 1, 4) + seq("Skill2_Stage2_", 1, 6)},
     # ULT: bersedekap lalu mengangkat tangan memanggil meteor
