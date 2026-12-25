@@ -57,10 +57,12 @@ Bukan anti-curang (kode bisa diedit); ini hanya cadangan.
   saat gacha dibuat: set `Game.gacha_on = true` dan panggil `Game.add_owned(id)` tiap karakter hasil gacha (tersimpan di profil dan kode save).
 - Penjaga menghadapi musuh terdekat dari tower (radius 520), kalau aman berdiri di pos sisi tower. Gugur: muncul lagi setelah 15 detik.
 
-## Tab TRADE (KageCoin)
-Di menu tower ada tab TRADE. Harga 1 KageCoin = harga 1 BTC dalam rupiah, dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
-Harga diambil real-time lewat internet (CoinGecko, cadangan Indodax) saat tab dibuka, tiap 30 detik, dan lewat tombol REFRESH.
-Beli/jual hanya bisa bila harga diambil kurang dari 3 menit lalu (`Game.BTC_FRESH_SEC`). Logika: `Game.buy_kage()` / `Game.sell_kage()`.
+## Tab TRADE (KageCoin dan JouninCoin)
+Di menu tower ada tab TRADE dengan dua tombol berikon di atas: KAGECOIN dan JOUNINCOIN. Dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
+- 1 KageCoin = harga 1 BTC dalam rupiah. 1 JouninCoin = harga 1 ETH dalam rupiah.
+- Harga diambil real-time lewat internet (CoinGecko, cadangan Indodax; ethereum / `ethidr` untuk Jounin) saat tab dibuka, saat ganti koin, tiap 30 detik, dan lewat REFRESH.
+- Beli/jual 1 koin hanya bisa bila harga koin itu diambil kurang dari 3 menit lalu (`Game.PRICE_FRESH_SEC`). Logika: `Game.buy_coin(kind)` / `Game.sell_coin(kind)`, harga di `Game.prices`.
+- Server memeriksa harga lewat batas `KAGE_PRICE_MIN/MAX` dan `JOUNIN_PRICE_MIN/MAX` di `worker.mjs`; sesuaikan bila harga ETH atau BTC keluar dari batas itu.
 
 ## Potion & SHOP
 Pemain tidak lagi pulih HP di dekat tower dan chakra tidak pulih sendiri (chakra tetap naik saat memukul / terkena). Pemulihan lewat potion:

@@ -282,12 +282,24 @@ func _refresh() -> void:
 		note.text = "Sementara semua karakter dianggap dimiliki, sampai fitur gacha aktif."
 
 
-# ---------------------------------------------------------------- tab TRADE (harga BTC real-time)
+# ---------------------------------------------------------------- tab TRADE (harga real-time: Kage = BTC, Jounin = ETH)
 
-const PRICE_URLS := [
-	"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr",
-	"https://indodax.com/api/ticker/btcidr",
-]
+const PRICE_URLS := {
+	"kage": [
+		"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=idr",
+		"https://indodax.com/api/ticker/btcidr",
+	],
+	"jounin": [
+		"https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=idr",
+		"https://indodax.com/api/ticker/ethidr",
+	],
+}
+const PRICE_KEYS := {"kage": "bitcoin", "jounin": "ethereum"}
+var tr_coin := "kage"          # koin yang sedang dipilih di tab TRADE
+var fetch_kind := "kage"       # koin yang harganya sedang diambil
+var tr_sel: Dictionary = {}    # tombol pilih koin
+var tr_big: Dictionary = {}    # ikon besar per koin
+var tr_small: Dictionary = {}  # ikon kecil jumlah koin per koin
 
 
 func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
@@ -296,7 +308,8 @@ func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
 	return l
 
 
-func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> void:
+## Ikon koin; mengembalikan node-nya (kage beranimasi, lainnya gambar biasa). Null bila gambar tidak ada.
+func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> Control:
 	if kind == "kage":
 		# ikon kilau beranimasi: bingkai berisi aura, jadi digambar lebih besar dari koinnya
 		var a = AnimIcon.new()
@@ -305,11 +318,11 @@ func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> void:
 			a.size = sz * 1.6
 			add_child(a)
 			tr_nodes.append(a)
-			return
+			return a
 		a.free()
 	var path := "res://modes/tower/images/%scoin.png" % kind
 	if not ResourceLoader.exists(path):
-		return
+		return null
 	var t := TextureRect.new()
 	t.texture = load(path)
 	t.position = pos
@@ -319,6 +332,7 @@ func _tr_icon(kind: String, pos: Vector2, sz: Vector2) -> void:
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(t)
 	tr_nodes.append(t)
+	return t
 
 
 func _tr_button(text: String, pos: Vector2, sz: Vector2, cb: Callable) -> Button:
@@ -340,30 +354,50 @@ func _build_trade() -> void:
 	bg.size = Vector2(608, 270)
 	add_child(bg)
 	tr_nodes.append(bg)
-	_tr_icon("kage", Vector2(372, 160), Vector2(56, 56))
-	_tr_label("=", Vector2(432, 168), 34, Color(1, 1, 1, 0.8), 40)
-	_tr_icon("shadow", Vector2(478, 162), Vector2(52, 52))
-	tr_price = _tr_label("...", Vector2(540, 166), 36, Color("ffe27a"), 400)
+	# pilih koin: KAGECOIN / JOUNINCOIN, masing-masing dengan ikon
+	for i in 2:
+		var kind: String = ["kage", "jounin"][i]
+		var x: float = 346.0 + 300.0 * i
+		var b := _tr_button("%sCOIN" % str(Game.COIN_TITLE[kind]), Vector2(x, 136), Vector2(288, 44), _tr_pick.bind(kind))
+		b.add_theme_font_size_override("font_size", 20)
+		tr_sel[kind] = b
+		var small := _tr_icon(kind, Vector2(x + 12.0, 142.0), Vector2(30, 32))
+		if small != null:
+			small.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for kind in ["kage", "jounin"]:
+		tr_big[kind] = _tr_icon(kind, Vector2(372, 196), Vector2(52, 52))
+	_tr_label("=", Vector2(432, 200), 34, Color(1, 1, 1, 0.8), 40)
+	_tr_icon("shadow", Vector2(478, 196), Vector2(48, 48))
+	tr_price = _tr_label("...", Vector2(540, 198), 34, Color("ffe27a"), 400)
 	tr_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	tr_info = _tr_label("", Vector2(336, 222), 16, Color(1, 1, 1, 0.65), 608)
-	_tr_icon("shadow", Vector2(372, 248), Vector2(34, 34))
-	tr_hold = _tr_label("", Vector2(412, 250), 22, Color("ffe27a"), 260)
+	tr_info = _tr_label("", Vector2(336, 250), 16, Color(1, 1, 1, 0.65), 608)
+	_tr_icon("shadow", Vector2(372, 280), Vector2(32, 32))
+	tr_hold = _tr_label("", Vector2(412, 282), 22, Color("ffe27a"), 260)
 	tr_hold.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_tr_icon("kage", Vector2(690, 246), Vector2(34, 40))
-	tr_hold2 = _tr_label("", Vector2(730, 250), 22, Color("ffe27a"), 200)
+	for kind in ["kage", "jounin"]:
+		tr_small[kind] = _tr_icon(kind, Vector2(690, 278), Vector2(32, 38))
+	tr_hold2 = _tr_label("", Vector2(730, 282), 22, Color("ffe27a"), 200)
 	tr_hold2.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	tr_buy = _tr_button("BELI 1 KAGE", Vector2(356, 292), Vector2(190, 64), _tr_buy)
-	tr_sell = _tr_button("JUAL 1 KAGE", Vector2(560, 292), Vector2(190, 64), _tr_sell)
-	_tr_button("REFRESH", Vector2(764, 292), Vector2(160, 64), _fetch_price)
+	tr_buy = _tr_button("BELI 1 KAGE", Vector2(356, 324), Vector2(190, 60), _tr_buy)
+	tr_sell = _tr_button("JUAL 1 KAGE", Vector2(560, 324), Vector2(190, 60), _tr_sell)
+	_tr_button("REFRESH", Vector2(764, 324), Vector2(160, 60), _fetch_price)
+
+
+func _tr_pick(kind: String) -> void:
+	tr_coin = kind
+	note.text = ""
+	if not Game.price_fresh(kind) and not fetching:
+		_fetch_price()
+	_refresh()
 
 
 func _tr_buy() -> void:
-	note.text = Game.buy_kage()
+	note.text = Game.buy_coin(tr_coin)
 	_refresh()
 
 
 func _tr_sell() -> void:
-	note.text = Game.sell_kage()
+	note.text = Game.sell_coin(tr_coin)
 	_refresh()
 
 
@@ -371,19 +405,21 @@ func _fetch_price() -> void:
 	if fetching:
 		return
 	fetching = true
+	fetch_kind = tr_coin
 	fetch_step = 0
 	_request_price()
 
 
 func _request_price() -> void:
 	tr_info.text = "Mengambil harga..."
-	if http.request(PRICE_URLS[fetch_step]) != OK:
+	var urls: Array = PRICE_URLS[fetch_kind]
+	if http.request(str(urls[fetch_step])) != OK:
 		_price_fail()
 
 
 func _price_fail() -> void:
 	fetch_step += 1
-	if fetch_step < PRICE_URLS.size():
+	if fetch_step < PRICE_URLS[fetch_kind].size():
 		_request_price()
 		return
 	fetching = false
@@ -398,9 +434,10 @@ func _price_done(result: int, code: int, _h: PackedStringArray, body: PackedByte
 	var d = JSON.parse_string(body.get_string_from_utf8())
 	var price := 0.0
 	var src := ""
+	var key: String = str(PRICE_KEYS[fetch_kind])
 	if typeof(d) == TYPE_DICTIONARY:
-		if d.has("bitcoin") and typeof(d["bitcoin"]) == TYPE_DICTIONARY:
-			price = float(d["bitcoin"].get("idr", 0.0))
+		if d.has(key) and typeof(d[key]) == TYPE_DICTIONARY:
+			price = float(d[key].get("idr", 0.0))
 			src = "CoinGecko"
 		elif d.has("ticker") and typeof(d["ticker"]) == TYPE_DICTIONARY:
 			price = float(str(d["ticker"].get("last", "0")))
@@ -409,7 +446,7 @@ func _price_done(result: int, code: int, _h: PackedStringArray, body: PackedByte
 		_price_fail()
 		return
 	fetching = false
-	Game.set_btc_price(price, src)
+	Game.set_price(fetch_kind, price, src)
 	_refresh()
 
 
@@ -420,29 +457,42 @@ func _process(delta: float) -> void:
 	if refresh_t >= 30.0:
 		refresh_t = 0.0
 		_fetch_price()
-	elif Game.btc_time == 0 and not fetching:
+	elif int(Game.prices[tr_coin]["time"]) == 0 and not fetching:
 		_fetch_price()
 	_refresh_trade()
 
 
 func _refresh_trade() -> void:
-	var price: int = Game.kage_price()
+	var title: String = str(Game.COIN_TITLE[tr_coin])
+	for kind in tr_sel:
+		tr_sel[kind].modulate = Color(1.0, 0.9, 0.45) if kind == tr_coin else Color(0.7, 0.7, 0.7)
+	if tab == 2:
+		for kind in tr_big:
+			if tr_big[kind] != null:
+				tr_big[kind].visible = kind == tr_coin
+			if tr_small[kind] != null:
+				tr_small[kind].visible = kind == tr_coin
+	tr_buy.text = "BELI 1 %s" % title
+	tr_sell.text = "JUAL 1 %s" % title
+	var pd: Dictionary = Game.prices[tr_coin]
+	var price: int = Game.coin_price(tr_coin)
 	if price > 0:
 		tr_price.text = _fmt(price)
-		var age: int = int(Time.get_unix_time_from_system()) - Game.btc_time
+		var age: int = int(Time.get_unix_time_from_system()) - int(pd["time"])
 		var arrow := ""
-		if Game.btc_prev > 0.0 and Game.btc_price > Game.btc_prev:
+		if float(pd["prev"]) > 0.0 and float(pd["price"]) > float(pd["prev"]):
 			arrow = "  \u25B2"
-		elif Game.btc_prev > 0.0 and Game.btc_price < Game.btc_prev:
+		elif float(pd["prev"]) > 0.0 and float(pd["price"]) < float(pd["prev"]):
 			arrow = "  \u25BC"
 		if not fetching:
 			tr_info.text = "diperbarui %d detik lalu%s" % [age, arrow]
 	elif not fetching:
 		tr_price.text = "-"
+		tr_info.text = ""
 	tr_hold.text = _fmt(int(Game.coins["shadow"]))
-	tr_hold2.text = _fmt(int(Game.coins["kage"]))
-	tr_buy.disabled = not Game.price_fresh() or int(Game.coins["shadow"]) < price
-	tr_sell.disabled = not Game.price_fresh() or int(Game.coins["kage"]) < 1
+	tr_hold2.text = _fmt(int(Game.coins[tr_coin]))
+	tr_buy.disabled = not Game.price_fresh(tr_coin) or int(Game.coins["shadow"]) < price
+	tr_sell.disabled = not Game.price_fresh(tr_coin) or int(Game.coins[tr_coin]) < 1
 
 
 # ---------------------------------------------------------------- tab PROFIL (pilih bingkai)

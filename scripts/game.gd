@@ -864,55 +864,58 @@ static func guard_unlocked(slot: int) -> bool:
 	return level() >= int(GUARD_UNLOCK[slot])
 
 
-# ---------------------------------------------------------------- trade KageCoin (harga BTC real-time)
-# 1 KageCoin = harga 1 BTC dalam rupiah, dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
+# ---------------------------------------------------------------- trade KageCoin dan JouninCoin (harga real-time)
+# 1 KageCoin = harga 1 BTC dalam rupiah, 1 JouninCoin = harga 1 ETH dalam rupiah; dibayar dengan ShadowCoin (1 ShadowCoin = Rp 1).
 
-static var btc_price := 0.0        # harga 1 BTC (rupiah) dari pengambilan terakhir sesi ini
-static var btc_prev := 0.0         # harga sebelumnya (untuk panah naik/turun)
-static var btc_time := 0           # waktu unix pengambilan terakhir
-static var btc_source := ""
-const BTC_FRESH_SEC := 180         # trade hanya boleh bila harga diambil < 3 menit lalu
+static var prices := {
+	"kage": {"price": 0.0, "prev": 0.0, "time": 0, "src": ""},
+	"jounin": {"price": 0.0, "prev": 0.0, "time": 0, "src": ""},
+}
+const PRICE_FRESH_SEC := 180       # trade hanya boleh bila harga diambil < 3 menit lalu
+const COIN_TITLE := {"kage": "KAGE", "jounin": "JOUNIN"}
 
 
-static func set_btc_price(price: float, src: String) -> void:
-	if price <= 0.0:
+static func set_price(kind: String, price: float, src: String) -> void:
+	if price <= 0.0 or not prices.has(kind):
 		return
-	btc_prev = btc_price
-	btc_price = price
-	btc_source = src
-	btc_time = int(Time.get_unix_time_from_system())
+	var d: Dictionary = prices[kind]
+	d["prev"] = d["price"]
+	d["price"] = price
+	d["src"] = src
+	d["time"] = int(Time.get_unix_time_from_system())
 
 
-static func price_fresh() -> bool:
-	return btc_price > 0.0 and int(Time.get_unix_time_from_system()) - btc_time <= BTC_FRESH_SEC
+static func price_fresh(kind: String = "kage") -> bool:
+	var d: Dictionary = prices[kind]
+	return float(d["price"]) > 0.0 and int(Time.get_unix_time_from_system()) - int(d["time"]) <= PRICE_FRESH_SEC
 
 
-## Harga 1 KageCoin dalam ShadowCoin (dibulatkan); 0 bila harga belum ada.
-static func kage_price() -> int:
-	return int(round(btc_price))
+## Harga 1 koin dalam ShadowCoin (dibulatkan); 0 bila harga belum ada.
+static func coin_price(kind: String) -> int:
+	return int(round(float(prices[kind]["price"])))
 
 
-## Beli 1 KageCoin dengan ShadowCoin. Mengembalikan "" bila berhasil, selain itu pesan galat.
-static func buy_kage() -> String:
-	if not price_fresh():
+## Beli 1 koin (kind: "kage" atau "jounin") dengan ShadowCoin. Mengembalikan "" bila berhasil, selain itu pesan galat.
+static func buy_coin(kind: String) -> String:
+	if not price_fresh(kind):
 		return "Harga belum terbaru. Tekan REFRESH."
-	var c: int = kage_price()
+	var c: int = coin_price(kind)
 	if int(coins["shadow"]) < c:
 		return "ShadowCoin tidak cukup"
 	coins["shadow"] = int(coins["shadow"]) - c
-	coins["kage"] = int(coins["kage"]) + 1
+	coins[kind] = int(coins[kind]) + 1
 	save_profile()
 	return ""
 
 
-## Jual 1 KageCoin, dapat ShadowCoin sebesar harganya.
-static func sell_kage() -> String:
-	if not price_fresh():
+## Jual 1 koin, dapat ShadowCoin sebesar harganya.
+static func sell_coin(kind: String) -> String:
+	if not price_fresh(kind):
 		return "Harga belum terbaru. Tekan REFRESH."
-	if int(coins["kage"]) < 1:
-		return "Kamu tidak punya KageCoin"
-	coins["kage"] = int(coins["kage"]) - 1
-	coins["shadow"] = int(coins["shadow"]) + kage_price()
+	if int(coins[kind]) < 1:
+		return "Kamu tidak punya %sCoin" % str(COIN_TITLE[kind]).capitalize()
+	coins[kind] = int(coins[kind]) - 1
+	coins["shadow"] = int(coins["shadow"]) + coin_price(kind)
 	save_profile()
 	return ""
 

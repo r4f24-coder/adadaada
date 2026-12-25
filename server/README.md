@@ -10,7 +10,7 @@ Tes logika: `node server/test.mjs` (20 tes: validasi koin/XP/kartu/level, gacha,
 - Game wajib online setelah `Game.SERVER_URL` diisi.
 
 ## Batasan jujur
-Server tidak melihat pertarungan, jadi tidak bisa membuktikan koin dari kill itu asli. Ia hanya membatasi laju (angka di `CFG` dalam `worker.mjs`). Pelaku yang sabar dan pelan-pelan masih bisa menggelembungkan data sedikit demi sedikit. Konfigurasi harga KageCoin (`KAGE_PRICE_MIN/MAX`) harus disesuaikan bila harga BTC berubah jauh. Angka banner gacha di `BANNERS` harus sama dengan `Game.BANNERS`.
+Server tidak melihat pertarungan, jadi tidak bisa membuktikan koin dari kill itu asli. Ia hanya membatasi laju (angka di `CFG` dalam `worker.mjs`). Pelaku yang sabar dan pelan-pelan masih bisa menggelembungkan data sedikit demi sedikit. Konfigurasi harga KageCoin (`KAGE_PRICE_MIN/MAX`) harus disesuaikan bila harga BTC berubah jauh; begitu juga `JOUNIN_PRICE_MIN/MAX` untuk harga ETH. Angka banner gacha di `BANNERS` harus sama dengan `Game.BANNERS`.
 
 ## Pasang (lewat dashboard, tanpa alat apa pun)
 1. Daftar gratis di https://dash.cloudflare.com
@@ -35,5 +35,6 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 - Belum ditutup: kartu rekaan dengan stat wajar masih bisa masuk pelan-pelan (dibatasi `CARD_RATE`/`CARD_SLACK`); menutupnya butuh endpoint drop di server.
 - Cadangan (`*_SLACK`) kini berupa jatah yang terisi pelan (`BANK_REFILL_SEC`, disimpan server di `profile.bank`), bukan hadiah tiap sinkron: sebelumnya sinkron berulang cepat bisa mengambil cadangan berkali-kali.
 - Kage yang jatuh lalu langsung dijual sebelum sinkron berikutnya diterima (jumlah Kage tidak berubah tapi ShadowCoin naik sebesar harga Kage). Syaratnya: lonjakan minimal `KAGE_PRICE_MIN`, tidak lebih dari `KAGE_PRICE_MAX` per Kage, dan jumlahnya dalam jatah drop Kage (`KAGE_DROP_SLACK` 2, isi ulang 2 per jam). Konsekuensinya: pemalsu bisa mengklaim penjualan Kage palsu sebanyak jatah itu; tidak bisa dibedakan dari penjualan asli tanpa bukti drop dari server.
+- JouninCoin juga bisa dibeli/dijual (harga ETH rupiah): kenaikan Jounin di luar jatah drop dihitung dibeli (ShadowCoin keluar minimal `JOUNIN_PRICE_MIN` per koin), penurunan dihitung dijual (maksimal `JOUNIN_PRICE_MAX` per koin). Jounin hasil drop yang dijual sebelum tersinkron dibatasi `JOUNIN_HID_SLACK` (10, isi ulang tiap `JOUNIN_HID_SEC` 30 menit). Sesuaikan batas harga bila ETH keluar dari rentang Rp15 juta sampai Rp100 juta.
 - Tes: `node --experimental-sqlite server/kage_test.mjs`.
 
