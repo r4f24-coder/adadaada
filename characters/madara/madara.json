@@ -59,30 +59,6 @@
   "display_height": 190,
   "use_plist_offset": false,
   "frame_anchors": {
-    "Madara_Idle_01.png": [
-      22.5,
-      90.0
-    ],
-    "Madara_Idle_02.png": [
-      22.5,
-      90.0
-    ],
-    "Madara_Idle_03.png": [
-      22.5,
-      90.0
-    ],
-    "Madara_Idle_04.png": [
-      22.5,
-      90.0
-    ],
-    "Madara_Idle_05.png": [
-      22.5,
-      90.0
-    ],
-    "Madara_Idle_06.png": [
-      22.5,
-      90.0
-    ],
     "Madara_Walk_01.png": [
       38.4,
       80.0
@@ -106,6 +82,30 @@
     "Madara_Walk_06.png": [
       35.8,
       80.0
+    ],
+    "Madara_Idle_01.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_02.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_03.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_04.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_05.png": [
+      22.5,
+      89.0
+    ],
+    "Madara_Idle_06.png": [
+      22.5,
+      90.0
     ],
     "Madara_Float_01.png": [
       43.5,
