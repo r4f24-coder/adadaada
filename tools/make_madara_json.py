@@ -108,7 +108,7 @@ cfg = {
         "skill2_cost": 45, "skill2_damage": 90, "skill2_radius": 450, "skill2_pull": 380, "skill2_duration": 2.2,
         "skill3_cost": 40, "skill3_damage": 80, "skill3_range": 340, "skill3_root": 2.0,
         "ultimate_cost": 100, "ultimate_duration": 1.6, "ultimate_range": 600,
-        "susanoo_time": 120, "susanoo_mult": 1.4, "susanoo_slash_damage": 35, "susanoo_slash_reach": 320,
+        "susanoo_time": 120, "susanoo_mult": 1.4, "susanoo_slash_damage": 35, "susanoo_slash_reach": 450, "susanoo_scale": 1.8,
         "fx_plist": "res://characters/_madara/Madara_Skill.plist",
         "fx_plists": ["res://characters/_madara/Madara.plist"],
     },
