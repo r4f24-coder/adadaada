@@ -43,6 +43,7 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Kartu equip: 2 slot per ninja (kartu berbentuk tegak), satu kartu hanya di satu ninja, drop dari monster/bos, 2 kelangkaan: Biasa biru 1 stat dan Legenda emas 3 stat (Epik DIHAPUS; kartu Epik lama otomatis jadi Biasa; indeks r=1 tidak dipakai). Info "dapat kartu" hanya muncul untuk Legenda. Bos selalu menjatuhkan 5-10 JouninCoin (detail di README tower). Crit dasar 5% x1,5 hanya untuk pahlawan/penjaga.
 - Tidak ada layar game over: pahlawan bangkit setelah 8 detik, tower hancur dibangun ulang setelah 15 detik.
 - Madara: karakter pemain (banner LIMITED MADARA, `characters/madara/`, dibuat lewat `tools/make_madara_json.py`) sekaligus bos acak. Bos survival acak Deidara atau Madara (`BOSS_TYPES`), dua bos bersamaan peluang 4% (`BOSS_DUO_CHANCE`); drop sama untuk semua bos. HP bos: Deidara 1500, Madara 2400, tetap.
+- Tatsumaki: karakter pemain (banner LIMITED TATSUMAKI, `characters/tatsumaki/`, atlas `LongJuan_*`, dibuat lewat `tools/make_tatsumaki_json.py`; alat bantu lihat atlas: `tools/atlas_sheet.py`, `tools/atlas_groups.py`). Bukan bos.
 - Peta 2 sedang dimatikan (`Game.MAP2_ENABLED := false`) karena berat di HP; jangan dinyalakan tanpa diminta.
 
 ## Keamanan update (OTA)

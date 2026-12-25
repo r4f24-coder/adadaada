@@ -33,6 +33,7 @@ export const BANNERS = [
   { id: "hashirama", coin: "jounin", cost: 1, rates: { hashirama: 0.002 }, frag_chars: ["hashirama"], frag_min: 1, frag_max: 5, dupe: 50, pity: 80 },
   { id: "hiruzen", coin: "jounin", cost: 1, rates: { hiruzen: 0.002 }, frag_chars: ["hiruzen"], frag_min: 1, frag_max: 5, dupe: 50, pity: 80 },
   { id: "madara", coin: "jounin", cost: 1, rates: { madara: 0.002 }, frag_chars: ["madara"], frag_min: 1, frag_max: 5, dupe: 50, pity: 80 },
+  { id: "tatsumaki", coin: "jounin", cost: 1, rates: { tatsumaki: 0.002 }, frag_chars: ["tatsumaki"], frag_min: 1, frag_max: 5, dupe: 50, pity: 80 },
 ];
 
 // ---------------------------------------------------------------- utilitas murni (diuji di server/test.mjs)

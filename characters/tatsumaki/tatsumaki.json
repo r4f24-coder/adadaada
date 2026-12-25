@@ -1,0 +1,248 @@
+{
+  "name": "TATSUMAKI",
+  "desc": "Psikokinesis: sinar, kombo, angin, meteor",
+  "color": "#2ecc71",
+  "accent": "#145a32",
+  "sheets": [
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Basic.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_NormalAttack.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Damage.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Skill1.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Skill2.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_SubSkill.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Combo.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Ultimate_0.plist"
+    },
+    {
+      "plist": "res://characters/tatsumaki/LongJuan_Ultimate_1.plist"
+    }
+  ],
+  "stats": {
+    "hp": 410,
+    "speed": 235,
+    "nattack_damage": 20,
+    "attack_step": 30,
+    "skill1_cost": 25,
+    "skill1_damage": 60,
+    "skill1_duration": 1.4,
+    "skill1_speed": 900,
+    "skill2_cost": 35,
+    "skill2_hit_damage": 14,
+    "skill2_finisher_damage": 40,
+    "skill2_duration": 1.6,
+    "skill2_dash": 950,
+    "skill2_target_range": 750,
+    "skill3_cost": 45,
+    "skill3_damage": 42,
+    "skill3_count": 3,
+    "skill3_gap": 150,
+    "skill3_duration": 1.3,
+    "ultimate_cost": 100,
+    "ultimate_duration": 2.8,
+    "ultimate_range": 900,
+    "ultimate_damage": 160,
+    "ultimate_radius": 380,
+    "ultimate_fall_time": 0.8,
+    "fx_plist": "res://characters/tatsumaki/LongJuan_Fx.plist",
+    "fx_plists": [
+      "res://characters/tatsumaki/LongJuan_Basic.plist",
+      "res://characters/tatsumaki/LongJuan_NormalAttack.plist",
+      "res://characters/tatsumaki/LongJuan_Damage.plist",
+      "res://characters/tatsumaki/LongJuan_Skill1.plist",
+      "res://characters/tatsumaki/LongJuan_Skill2.plist",
+      "res://characters/tatsumaki/LongJuan_SubSkill.plist",
+      "res://characters/tatsumaki/LongJuan_Combo.plist",
+      "res://characters/tatsumaki/LongJuan_Ultimate_0.plist",
+      "res://characters/tatsumaki/LongJuan_Ultimate_1.plist"
+    ]
+  },
+  "scale": 3.4,
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "display_height": 190,
+  "use_plist_offset": false,
+  "animations": {
+    "idle": {
+      "frames": [
+        "LongJuan_Idle_001.png",
+        "LongJuan_Idle_002.png",
+        "LongJuan_Idle_003.png",
+        "LongJuan_Idle_004.png",
+        "LongJuan_Idle_005.png",
+        "LongJuan_Idle_006.png",
+        "LongJuan_Idle_007.png"
+      ],
+      "fps": 8,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        "LongJuan_Walk_001.png",
+        "LongJuan_Walk_002.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "jump": {
+      "frames": [
+        "LongJuan_Walk_Fly_001.png",
+        "LongJuan_Walk_Fly_002.png"
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "attack1": {
+      "frames": [
+        "LongJuan_NAttack_Stage1_001.png",
+        "LongJuan_NAttack_Stage1_002.png",
+        "LongJuan_NAttack_Stage1_003.png",
+        "LongJuan_NAttack_Stage1_004.png"
+      ]
+    },
+    "attack2": {
+      "frames": [
+        "LongJuan_NAttack_Stage2_001.png",
+        "LongJuan_NAttack_Stage2_002.png",
+        "LongJuan_NAttack_Stage2_003.png",
+        "LongJuan_NAttack_Stage2_004.png",
+        "LongJuan_NAttack_Stage2_005.png",
+        "LongJuan_NAttack_Stage2_006.png"
+      ]
+    },
+    "attack3": {
+      "frames": [
+        "LongJuan_NAttack_Stage4_001.png",
+        "LongJuan_NAttack_Stage4_002.png",
+        "LongJuan_NAttack_Stage4_003.png",
+        "LongJuan_NAttack_Stage4_004.png",
+        "LongJuan_NAttack_Stage4_005.png",
+        "LongJuan_NAttack_Stage4_006.png",
+        "LongJuan_NAttack_Stage4_007.png",
+        "LongJuan_NAttack_Stage4_008.png",
+        "LongJuan_NAttack_Stage4_009.png",
+        "LongJuan_NAttack_Stage4_010.png",
+        "LongJuan_NAttack_Stage4_011.png",
+        "LongJuan_NAttack_Stage4_012.png",
+        "LongJuan_NAttack_Stage4_013.png",
+        "LongJuan_NAttack_Stage4_014.png",
+        "LongJuan_NAttack_Stage4_015.png"
+      ]
+    },
+    "skill1": {
+      "frames": [
+        "LongJuan_Skill1_Stage1_001.png",
+        "LongJuan_Skill1_Stage1_002.png",
+        "LongJuan_Skill1_Stage1_003.png",
+        "LongJuan_Skill1_Stage1_004.png",
+        "LongJuan_Skill1_Stage1_005.png",
+        "LongJuan_Skill1_Stage1_006.png",
+        "LongJuan_Skill1_Stage1_007.png",
+        "LongJuan_Skill1_Stage1_008.png",
+        "LongJuan_Skill1_Stage1_009.png",
+        "LongJuan_Skill1_Stage1_010.png",
+        "LongJuan_Skill1_Stage2_001.png",
+        "LongJuan_Skill1_Stage2_002.png",
+        "LongJuan_Skill1_Stage2_003.png",
+        "LongJuan_Skill1_Stage2_004.png",
+        "LongJuan_Skill1_Stage2_005.png"
+      ]
+    },
+    "skill2": {
+      "frames": [
+        "LongJuan_Combo_001.png",
+        "LongJuan_Combo_002.png",
+        "LongJuan_Combo_003.png",
+        "LongJuan_Combo_004.png",
+        "LongJuan_Combo_005.png",
+        "LongJuan_Combo_006.png",
+        "LongJuan_Combo_007.png",
+        "LongJuan_Combo_008.png",
+        "LongJuan_Combo_009.png"
+      ]
+    },
+    "skill3": {
+      "frames": [
+        "LongJuan_Skill2_Stage1_001.png",
+        "LongJuan_Skill2_Stage1_002.png",
+        "LongJuan_Skill2_Stage1_003.png",
+        "LongJuan_Skill2_Stage1_004.png",
+        "LongJuan_Skill2_Stage2_001.png",
+        "LongJuan_Skill2_Stage2_002.png",
+        "LongJuan_Skill2_Stage2_003.png",
+        "LongJuan_Skill2_Stage2_004.png",
+        "LongJuan_Skill2_Stage2_005.png",
+        "LongJuan_Skill2_Stage2_006.png"
+      ]
+    },
+    "ultimate": {
+      "frames": [
+        "LongJuan_Fx_Ultimate_Fx_031.png",
+        "LongJuan_Fx_Ultimate_Fx_032.png",
+        "LongJuan_Fx_Ultimate_Fx_033.png",
+        "LongJuan_Fx_Ultimate_Fx_034.png",
+        "LongJuan_Ultimate_001.png",
+        "LongJuan_Ultimate_002.png",
+        "LongJuan_Ultimate_003.png",
+        "LongJuan_Ultimate_004.png",
+        "LongJuan_Ultimate_005.png",
+        "LongJuan_Ultimate_006.png",
+        "LongJuan_Ultimate_007.png",
+        "LongJuan_Ultimate_008.png",
+        "LongJuan_Ultimate_009.png",
+        "LongJuan_Ultimate_010.png",
+        "LongJuan_Ultimate_011.png"
+      ]
+    },
+    "hurt": {
+      "frames": [
+        "LongJuan_Hurt_001.png",
+        "LongJuan_Hurt_002.png"
+      ]
+    },
+    "down": {
+      "frames": [
+        "LongJuan_KnockDown_001.png",
+        "LongJuan_KnockDown_002.png",
+        "LongJuan_KnockDown_003.png",
+        "LongJuan_KnockDown_005.png",
+        "LongJuan_KnockDown_006.png",
+        "LongJuan_KnockDown_007.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "LongJuan_Dead_001.png",
+        "LongJuan_Dead_002.png"
+      ]
+    },
+    "grabbed": {
+      "frames": [
+        "LongJuan_GrabHurt_001.png",
+        "LongJuan_GrabHurt_002.png"
+      ]
+    }
+  }
+}
