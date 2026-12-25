@@ -162,7 +162,7 @@ func _susanoo_on() -> void:
 		_aura_node.queue_free()
 	_aura_node = load("res://characters/madara/susanoo_aura.gd").new()
 	_aura_node.owner_f = f
-	_aura_node.textures = _seq2("Madara_Skill05_", 2, 3)
+	_aura_node.textures = _seq2("Madara_Skill05_", 2, 2)
 	_aura_node.scale_f = _sus_scale()
 	f.add_child(_aura_node)
 	_mult_added = float(f.stat("susanoo_mult", 1.4))
