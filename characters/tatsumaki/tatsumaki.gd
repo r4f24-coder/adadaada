@@ -62,7 +62,7 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 
 # ---- S1: sinar psikis --------------------------------------------------------------
 func _beam(k: float) -> void:
-	var hand := f.position + Vector2(f.facing * 60.0, -95.0)
+	var hand: Vector2 = f.position + Vector2(f.facing * 60.0, -95.0)
 	if _stage == 0 and k >= 0.12:
 		_stage = 1
 		fx_play_tex(hand, _seq("Fx_Skill1_Stage1_Fx_", 1, 3), {"fps": 8.0, "scale": 1.3, "flip": float(f.facing)})
@@ -98,7 +98,7 @@ func _rush(k: float) -> void:
 		f.facing = 1 if dx >= 0.0 else -1
 		if k >= 0.1 and k < 0.45 and absf(dx) > 80.0:
 			f.velocity.x = f.facing * float(f.stat("skill2_dash", 950.0))
-	var front := f.position + Vector2(f.facing * 70.0, -90.0)
+	var front: Vector2 = f.position + Vector2(f.facing * 70.0, -90.0)
 	var hit := float(f.stat("skill2_hit_damage", 14.0))
 	if _stage == 0 and k >= 0.45:
 		_stage = 1
