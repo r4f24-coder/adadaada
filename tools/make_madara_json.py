@@ -68,8 +68,8 @@ ANIMS = {
     "attack2": {"frames": seq("Madara_NAttack_", 4, 7)},
     "attack3": {"frames": seq("Madara_NAttack_", 8, 13)},
     "skill1": {"frames": seq("Madara_Skill01_", 1, 10)},                                  # Katon: bola api besar
-    "skill2": {"frames": seq("Madara_Skill06_", 1, 12)},                                  # menyedot musuh + meteor
-    "skill3": {"frames": seq("Madara_Skill04_", 1, 3) + seq("Madara_Skill02_", 1, 3)},    # Mokuton: segel tangan
+    "skill2": {"frames": seq("Madara_Skill06_", 1, 12)},                                  # tendang + Mokuton
+    "skill3": {"frames": seq("Madara_Skill04_", 1, 3) + seq("Madara_Skill02_", 1, 3)},    # segel tangan (S3 meteor)
     "ultimate": {"frames": seq("Madara_Skill03_", 1, 11)},                                # kubah chakra biru, lalu mode Susanoo
     "hurt": {"frames": seq("Madara_Hurt_", 1, 2)},
     "down": {"frames": ["Madara_KnockDown_01.png", "Madara_KnockDown_02.png", "Madara_KnockDown_03.png", "Madara_KnockDown_05.png"]},
@@ -123,10 +123,11 @@ cfg = {
     "stats": {
         "hp": 1500, "speed": 250, "nattack_damage": 24, "attack_step": 40,
         "skill1_cost": 25, "skill1_damage": 70, "skill1_range": 330,
-        "skill2_cost": 45, "skill2_damage": 90, "skill2_radius": 450, "skill2_pull": 380, "skill2_duration": 2.2,
-        "skill3_cost": 40, "skill3_damage": 80, "skill3_range": 340, "skill3_root": 2.0,
+        "skill2_cost": 40, "skill2_damage": 80, "skill2_kick_damage": 50, "skill2_range": 340, "skill2_root": 2.0,
+        "skill2_dash": 760, "skill2_target_range": 750, "skill2_duration": 1.6,
+        "skill3_cost": 45, "skill3_damage": 90, "skill3_radius": 450, "skill3_pull": 380, "skill3_duration": 2.2,
         "ultimate_cost": 100, "ultimate_duration": 1.6, "ultimate_range": 600,
-        "susanoo_time": 120, "susanoo_mult": 1.4, "susanoo_slash_damage": 35, "susanoo_slash_reach": 450, "susanoo_scale": 1.8,
+        "susanoo_time": 60, "susanoo_mult": 1.4, "susanoo_slash_damage": 35, "susanoo_slash_reach": 450, "susanoo_scale": 1.8,
         "fx_plist": "res://characters/_madara/Madara_Skill.plist",
         "fx_plists": ["res://characters/_madara/Madara.plist"],
     },
