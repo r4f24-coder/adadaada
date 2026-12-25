@@ -177,7 +177,8 @@ func on_attack_hit(_idx: int) -> void:
 	if tex.is_empty():
 		push_warning("Madara: frame Susanoo (Madara_Skill05_04..13) tidak ditemukan")
 		return
-	fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), tex,
+	# titik kaki Madara di dalam gambar = (496, 343) dari kanvas 1000x600 (pusat 500,300)
+	fx_play_tex(f.position + Vector2(f.facing * 4.0 * sc, -43.0 * sc), tex,
 			{"fps": SLASH_FPS, "scale": sc, "flip": float(f.facing)})
 	f.get_tree().create_timer(SLASH_HIT_DELAY).timeout.connect(_slash_hit.bind(f.facing))
 

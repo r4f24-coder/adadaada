@@ -38,7 +38,7 @@
     "susanoo_time": 60,
     "susanoo_mult": 1.3,
     "susanoo_slash_damage": 30,
-    "susanoo_slash_reach": 450,
+    "susanoo_slash_reach": 720,
     "susanoo_scale": 1.8,
     "fx_plist": "res://characters/madara/Madara_Skill.plist",
     "fx_plists": [
