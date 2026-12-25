@@ -1,17 +1,18 @@
 extends "res://scripts/moveset.gd"
 ## Jurus Tatsumaki (angka di stats pada tatsumaki.json).
 ##  S1 : sinar psikis, ring hijau di tangan lalu sinar mengejar musuh
-##  S2 : serbuan kombo, melesat ke musuh terdekat, pukulan beruntun, ditutup gelombang yang menjatuhkan
-##  S3 : perisai bola hijau dan tiga pusaran angin berurutan di depan
+##  S2 : serbuan kombo, melesat ke musuh terdekat, pukulan beruntun, ditutup pusaran angin yang memutar musuh
+##  S3 : bola hijau muncul di badan musuh, musuh berputar, lalu meledak beruntun
 ##  ULT: bersedekap, mengangkat tangan, meteor api jatuh di posisi musuh lalu meledak besar
 
 const Homing = preload("res://scripts/homing_projectile.gd")
-const PillarScript = preload("res://scripts/pillar.gd")
+const VortexScript = preload("res://characters/tatsumaki/vortex.gd")
 const UltFx = preload("res://characters/tatsumaki/ult_fx.gd")
 
 var _stage := 0
 var _target = null
 var _spot := Vector2.ZERO
+var _victims: Array = []
 
 
 ## Daftar tekstur: prefix tanpa "LongJuan_", nomor 3 digit a..b.
@@ -114,37 +115,55 @@ func _rush(k: float) -> void:
 		fx_play_tex(front, _seq("Fx_Hit_", 1, 9), {"fps": 22.0, "scale": 1.0})
 	elif _stage == 3 and k >= 0.82:
 		_stage = 4
-		# penutup: gelombang ke depan yang menjatuhkan
-		fx_play_tex(f.position + Vector2(f.facing * 170.0, -95.0), _seq("Combo_", 18, 22), {"fps": 14.0, "scale": 1.4, "flip": float(f.facing)})
-		fx_play_tex(front, _seq("Combo_", 13, 17), {"fps": 18.0, "scale": 1.6, "flip": float(f.facing)})
-		f.do_hit(float(f.stat("skill2_finisher_damage", 40.0)), 300.0, true)
+		# penutup: korban terkena pusaran angin, berputar-putar, lalu terjatuh
+		var vs: Array = f.do_hit(float(f.stat("skill2_finisher_damage", 40.0)), 300.0, true)
+		for v in vs:
+			if not v.is_dead():
+				_vortex(v, _seq("Fx_Kong_Zhong_3a_Fx_", 1, 13), 2.4, false, 0.9, 1.5)
 
 
-# ---- S3: perisai bola dan pusaran angin -------------------------------------------------
+## Pasang pusaran (badan berputar + efek mengikuti) pada korban.
+func _vortex(v, tex: Array, sc: float, center: bool, dur: float, turns: float) -> void:
+	var w = VortexScript.new()
+	w.victim = v
+	w.textures = tex
+	w.fx_scale = sc
+	w.fx_center = center
+	w.duration = dur
+	w.turns = turns
+	f.get_parent().add_child(w)
+
+
+# ---- S3: bola hijau di badan musuh, berputar, lalu meledak berkali-kali -------------------
 func _wind(k: float) -> void:
-	if _stage == 0 and k >= 0.2:
+	if _stage == 0 and k >= 0.15:
 		_stage = 1
-		fx_play_tex(f.position + Vector2(0.0, -95.0), _seq("Dragon_Juan_Hu_Dun_", 1, 10), {"fps": 14.0, "scale": 1.1})
-	elif _stage == 1 and k >= 0.5:
-		_stage = 2
-		var tex := _seq("Fx_Kong_Zhong_3a_Fx_", 1, 13)
-		var n := int(f.stat("skill3_count", 3))
-		var gap := float(f.stat("skill3_gap", 150.0))
-		for i in n:
-			var p := PillarScript.new()
-			p.team = f.team
-			p.owner_f = f
-			p.facing = f.facing
-			p.damage = float(f.stat("skill3_damage", 42.0)) * f.dmg_mult
-			p.textures = tex
-			p.sprite_scale = 2.4
-			p.fps = 14.0
-			p.hit_frame = 3
-			p.hold_last = 0.1
-			p.delay = i * 0.14
-			p.hit_width = gap
-			p.position = Vector2(clampf(f.position.x + f.facing * (150.0 + i * gap), 40.0, 1240.0), f.position.y)
-			f.get_parent().add_child(p)
+		_victims.clear()
+		var e = nearest_enemy(float(f.stat("skill3_range", 500.0)))
+		if e != null:
+			_victims = f.enemies_around(e.position.x, f.ground_y, 220.0)
+		if _victims.is_empty():
+			# tidak ada musuh: bola muncul kosong di depan
+			fx_play_tex(f.position + Vector2(f.facing * 300.0, -95.0), _seq("Dragon_Juan_Hu_Dun_", 1, 10), {"fps": 14.0, "scale": 1.1})
+		for v in _victims:
+			v.root(1.2)
+			_vortex(v, _seq("Dragon_Juan_Hu_Dun_", 1, 10), 1.1, true, 0.85, 3.0)
+	elif _stage >= 1 and _stage <= 3 and k >= 0.4 + (_stage - 1) * 0.12:
+		_stage += 1
+		_burst(float(f.stat("skill3_damage", 42.0)) * 0.6, 1.2, false)
+	elif _stage == 4 and k >= 0.78:
+		_stage = 5
+		_burst(float(f.stat("skill3_damage", 42.0)), 1.9, true)
+
+
+## Ledakan (LongJuan_Fx_Hit) di badan tiap korban, sekaligus damage.
+func _burst(dmg: float, sc: float, down: bool) -> void:
+	for v in _victims:
+		if v == null or not is_instance_valid(v) or v.is_dead():
+			continue
+		fx_play_tex(v.position + Vector2(0.0, -90.0), _seq("Fx_Hit_", 1, 9), {"fps": 22.0, "scale": sc})
+		var d: int = 1 if v.position.x >= f.position.x else -1
+		v.take_hit(dmg * f.dmg_mult, d, down, f)
 
 
 # ---- ULTIMATE: meteor --------------------------------------------------------------------

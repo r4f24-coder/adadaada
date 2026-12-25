@@ -7,8 +7,8 @@ Banner gacha: LIMITED TATSUMAKI (1 JouninCoin, 0,2%, jaminan 80, sama seperti li
 Jurus (kode di `tatsumaki.gd`, angka di `stats`):
 - Serangan biasa: Stage1, Stage2, Stage4 (penutup mendorong).
 - S1 sinar psikis: ring hijau di tangan, sinar pengejar (`homing_projectile.gd`), damage 60.
-- S2 serbuan kombo: melesat ke musuh terdekat (jarak 750), tiga pukulan 14, penutup gelombang 40 yang menjatuhkan.
-- S3 perisai bola dan tiga pusaran angin berurutan (`pillar.gd`), damage 42 tiap pusaran.
+- S2 serbuan kombo: melesat ke musuh terdekat (jarak 750), tiga pukulan 14, penutup 40 yang menjatuhkan; korban terkena pusaran angin (Fx_Kong_Zhong_3a) dan badannya berputar (`vortex.gd`).
+- S3 bola hijau (Dragon_Juan_Hu_Dun) muncul otomatis di badan musuh terdekat (dan yang dekat dengannya), musuh terangkat dan berputar (`vortex.gd`), lalu tiga ledakan LongJuan_Fx_Hit (damage 0,6 x `skill3_damage`) dan ledakan besar penutup (`skill3_damage`, menjatuhkan). Jangkauan `skill3_range` 500.
 - ULT meteor api: jatuh di posisi musuh (`ult_fx.gd`), ledakan AOE radius 380, damage 160.
 
 Frame yang belum dipakai: Intro, Scroll_Summon, Substitute, Idle_Fly dan Stage*_Fly (salinan alias), Dragon_Juan_Hu_Dun_Guan/Kai/Zha (varian bola), Fx_SubSkill_*, SubSkill_Yi/Er, Fx_Combo_Background (persegi buram penuh, tidak cocok sebagai efek), Skill1_Stage2_010-014 (percikan putih), Skill1_Hit_2.
