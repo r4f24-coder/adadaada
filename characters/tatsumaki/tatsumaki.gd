@@ -65,7 +65,12 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 func on_attack_hit(idx: int) -> void:
 	var big := idx >= 2
 	var sc := 1.7 if big else 1.2
-	fx_play_tex(f.position + Vector2(f.facing * (340.0 if big else 290.0), -22.0 * sc), _seq("Fx_SubSkill_Yan_", 1, 14), {"fps": 26.0, "scale": sc, "flip": float(f.facing)})
+	var cx: float = f.position.x + f.facing * (340.0 if big else 290.0)
+	fx_play_tex(Vector2(cx, f.position.y - 22.0 * sc), _seq("Fx_SubSkill_Yan_", 1, 14), {"fps": 26.0, "scale": sc, "flip": float(f.facing)})
+	# angin ikut melukai musuh yang berada di lingkaran
+	var dmg := float(f.stat("wind_damage", 10.0)) * (1.6 if big else 1.0)
+	for v in f.enemies_around(cx, f.ground_y, 150.0 * sc):
+		v.take_hit(dmg * f.dmg_mult, f.facing, big, f)
 
 
 # ---- S1: sinar psikis --------------------------------------------------------------
