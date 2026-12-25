@@ -214,6 +214,11 @@ func ult_end() -> void:
 	pass
 
 
+## Dipanggil tepat setelah serangan biasa ke-`idx` (0..2) mengenai (untuk efek tambahan, mis. mode transformasi).
+func on_attack_hit(_idx: int) -> void:
+	pass
+
+
 ## Dipanggil saat petarung ini berhasil membunuh `victim` (serangan apa pun).
 func on_kill(_victim) -> void:
 	pass

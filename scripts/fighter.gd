@@ -529,6 +529,7 @@ func _update_state(delta: float) -> void:
 			if not hit_done and state_t >= ATK_HIT[atk_idx]:
 				hit_done = true
 				do_hit(_atk_damage(), ATK_REACH[atk_idx], atk_idx == 2)
+				moveset.on_attack_hit(atk_idx)
 			if state_t >= ATK_DUR[atk_idx]:
 				combo_window = 0.45
 				if queued:

@@ -1,13 +1,16 @@
 extends "res://scripts/moveset.gd"
 ## Jurus Madara (bos). Angka di stats pada madara.json.
 ##  S1 : Katon, bola api besar di depan (efeknya sudah ada di animasi badan)
-##  S2 : tendangan beruntun maju (dua pukulan, yang kedua menjatuhkan)
+##  S2 : segel penyedot: musuh di sekitar ditarik ke satu titik, lalu meteor jatuh menghantam
 ##  S3 : Mokuton, kayu tumbuh di depan, melukai dan mengikat musuh
-##  ULT: kubah chakra, lalu berganti-ganti: gelombang Susanoo / meteor jatuh
+##  ULT: berubah ke mode Susanoo selama susanoo_time detik: aura menyala, damage naik,
+##       tiap serangan biasa menyertakan gelombang api biru Susanoo. Tidak bisa dipakai lagi selama aktif.
 
 var _stage := 0
 var _spot := Vector2.ZERO
-var _alt := false   # ultimate berganti-ganti Susanoo / meteor
+var _susanoo_until := 0   # waktu (ms) mode Susanoo berakhir; 0 = tidak aktif
+var _aura_before := false
+var _mult_added := 1.0
 
 
 ## Daftar nama frame prefix + nomor 2 digit (a..b). fx_tex menambahkan ".png".
@@ -19,26 +22,26 @@ func _seq2(prefix: String, a: int, b: int) -> Array:
 
 
 func skill_cost(kind: int) -> float:
-	return float(f.stat("skill%d_cost" % kind, [0, 25.0, 30.0, 40.0][kind]))
+	return float(f.stat("skill%d_cost" % kind, [0, 25.0, 45.0, 40.0][kind]))
 
 
 func skill_cooldown(kind: int) -> float:
-	return [0.0, 3.0, 4.0, 7.0][kind]
+	return [0.0, 3.0, 8.0, 7.0][kind]
 
 
 func skill_duration(kind: int) -> float:
-	return float(f.stat("skill%d_duration" % kind, [0.0, 1.0, 1.2, 1.4][kind]))
+	return float(f.stat("skill%d_duration" % kind, [0.0, 1.0, 2.2, 1.4][kind]))
 
 
 func skill_ai_range(kind: int) -> Vector2:
-	return [Vector2.ZERO, Vector2(80.0, 320.0), Vector2(120.0, 420.0), Vector2(60.0, 340.0)][kind]
+	return [Vector2.ZERO, Vector2(80.0, 320.0), Vector2(60.0, 450.0), Vector2(60.0, 340.0)][kind]
 
 
 func skill_start(_kind: int) -> void:
 	_stage = 0
 
 
-func skill_update(kind: int, t: float, _delta: float) -> bool:
+func skill_update(kind: int, t: float, delta: float) -> bool:
 	var dur := skill_duration(kind)
 	var k := t / dur
 	match kind:
@@ -48,17 +51,8 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 				_stage = 1
 				f.do_hit(float(f.stat("skill1_damage", 70.0)), float(f.stat("skill1_range", 330.0)), true)
 		2:
-			# maju sambil menendang: dorong cepat di tengah jurus
-			if k >= 0.15 and k < 0.7:
-				f.velocity.x = f.facing * float(f.stat("skill2_dash", 380.0))
-			else:
-				f.velocity.x = 0.0
-			if _stage == 0 and k >= 0.35:
-				_stage = 1
-				f.do_hit(float(f.stat("skill2_damage", 60.0)) * 0.6, 150.0, false)
-			elif _stage == 1 and k >= 0.65:
-				_stage = 2
-				f.do_hit(float(f.stat("skill2_damage", 60.0)), 170.0, true)
+			f.velocity.x = 0.0
+			_meteor(t, delta)
 		3:
 			f.velocity.x = 0.0
 			if _stage == 0 and k >= 0.5:
@@ -77,54 +71,92 @@ func _wood() -> void:
 			e.root(float(f.stat("skill3_root", 2.0)))
 
 
-# ---- ULTIMATE ----------------------------------------------------------------
+# ---- S2: penyedot + meteor ---------------------------------------------------
+func _meteor(t: float, delta: float) -> void:
+	if _stage == 0:
+		_stage = 1
+		_spot = Vector2(clampf(f.position.x + f.facing * 260.0, 100.0, 1180.0), f.position.y)
+		# cincin tanda di langit
+		fx_play_tex(_spot + Vector2(0.0, -300.0), _seq2("Jibaku_0", 1, 3), {"fps": 6.0, "scale": 3.0})
+	# tarik musuh ke titik jatuh
+	if t >= 0.2 and t < 1.5:
+		var radius := float(f.stat("skill2_radius", 450.0))
+		var pull := float(f.stat("skill2_pull", 380.0))
+		for e in ArenaUtil.fighters(f):
+			if e.team == f.team or e.is_dead() or e.is_grabbed():
+				continue
+			if absf(e.position.x - _spot.x) <= radius:
+				e.position.x = move_toward(e.position.x, _spot.x, pull * delta)
+				e.root(0.2)
+	if _stage == 1 and t >= 0.6:
+		_stage = 2
+		var sc := 3.0
+		fx_play_tex(_spot + Vector2(0.0, -90.0 * sc), _seq2("Jibaku_", 1, 15), {"fps": 14.0, "scale": sc})
+	elif _stage == 2 and t >= 1.4:
+		_stage = 3
+		f.do_hit_radius(float(f.stat("skill2_damage", 90.0)), 230.0, true, 200.0, -340.0, _spot.x)
+
+
+# ---- ULTIMATE: mode Susanoo -------------------------------------------------------
+func susanoo_active() -> bool:
+	return _susanoo_until > 0 and Time.get_ticks_msec() < _susanoo_until and not f.is_dead()
+
+
 func ult_cost() -> float:
+	if susanoo_active():
+		return INF   # sudah aktif
 	return float(f.stat("ultimate_cost", 100.0))
 
 
 func ult_duration() -> float:
-	return float(f.stat("ultimate_duration", 3.0))
+	return float(f.stat("ultimate_duration", 1.6))
 
 
 func ult_ai_range() -> Vector2:
-	return Vector2(0.0, float(f.stat("ultimate_range", 700.0)))
+	return Vector2(0.0, float(f.stat("ultimate_range", 600.0)))
 
 
 func ult_start() -> void:
 	_stage = 0
-	_alt = not _alt
-	var e = nearest_enemy(float(f.stat("ultimate_range", 700.0)))
-	if e != null:
-		_spot = e.position
-	else:
-		_spot = Vector2(clampf(f.position.x + f.facing * 350.0, 80.0, 1200.0), f.position.y)
 
 
 func ult_update(t: float, _delta: float) -> bool:
 	f.velocity.x = 0.0
 	var k := t / ult_duration()
-	var dmg := float(f.stat("ultimate_damage", 160.0))
-	var radius := float(f.stat("ultimate_radius", 320.0))
-	if _alt:
-		# gelombang Susanoo dari depan Madara
-		if _stage == 0 and k >= 0.35:
-			_stage = 1
-			var sc := 1.2
-			fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), _seq2("Madara_Skill05_", 1, 13),
-					{"fps": 14.0, "scale": sc, "flip": float(f.facing)})
-		elif _stage == 1 and k >= 0.65:
-			_stage = 2
-			f.do_hit_radius(dmg, radius + 120.0, true, 220.0, -320.0, f.position.x + f.facing * 300.0)
-	else:
-		# meteor: cincin tanda di langit, lalu batu jatuh di tempat musuh berdiri
-		if _stage == 0 and k >= 0.3:
-			_stage = 1
-			fx_play_tex(_spot + Vector2(0.0, -300.0), _seq2("Jibaku_0", 1, 3), {"fps": 8.0, "scale": 3.0})
-		elif _stage == 1 and k >= 0.5:
-			_stage = 2
-			var sc2 := 3.0
-			fx_play_tex(_spot + Vector2(0.0, -90.0 * sc2), _seq2("Jibaku_", 1, 15), {"fps": 14.0, "scale": sc2})
-		elif _stage == 2 and k >= 0.75:
-			_stage = 3
-			f.do_hit_radius(dmg, radius, true, 200.0, -340.0, _spot.x)
+	if _stage == 0 and k >= 0.4:
+		_stage = 1
+		# Susanoo menyala di sekeliling Madara
+		var sc := 1.0
+		fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), _seq2("Madara_Skill05_", 1, 5),
+				{"fps": 10.0, "scale": sc, "flip": float(f.facing)})
+		_susanoo_on()
 	return k >= 1.0
+
+
+func _susanoo_on() -> void:
+	var sec := float(f.stat("susanoo_time", 120.0))
+	_susanoo_until = Time.get_ticks_msec() + int(sec * 1000.0)
+	_aura_before = f.aura_on
+	f.aura_on = true
+	_mult_added = float(f.stat("susanoo_mult", 1.4))
+	f.dmg_mult *= _mult_added
+	f.get_tree().create_timer(sec).timeout.connect(_susanoo_off)
+
+
+func _susanoo_off() -> void:
+	if _mult_added == 1.0 or f == null or not is_instance_valid(f):
+		return
+	f.dmg_mult /= _mult_added
+	_mult_added = 1.0
+	_susanoo_until = 0
+	f.aura_on = _aura_before
+
+
+## Mode Susanoo: tiap serangan biasa menyertakan gelombang api biru di depan.
+func on_attack_hit(_idx: int) -> void:
+	if not susanoo_active():
+		return
+	var sc := 1.0
+	fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), _seq2("Madara_Skill05_", 6, 13),
+			{"fps": 20.0, "scale": sc, "flip": float(f.facing)})
+	f.do_hit(float(f.stat("susanoo_slash_damage", 35.0)), float(f.stat("susanoo_slash_reach", 320.0)), false)
