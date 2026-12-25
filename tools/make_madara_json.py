@@ -84,6 +84,13 @@ for i in range(5, 10):
     LIFT["Madara_Skill06_%02d.png" % i] = 12
 
 anchors = {}
+# idle dan walk: titik pijak SAMA untuk semua frame (garis tanah tetap), supaya naik-turun badan
+# dan ayunan kaki dari animasi aslinya tidak hilang (kalau tiap frame dipaku ke kaki terendahnya, jalannya jadi pincang)
+for key in ("idle", "walk"):
+    fr = ANIMS[key]["frames"]
+    gy = max(base_row(frames[n]) for n in fr)
+    for n in fr:
+        anchors[n] = [frames[n].width / 2.0, float(gy)]
 for a in ANIMS.values():
     for n in a["frames"]:
         if n in anchors:
