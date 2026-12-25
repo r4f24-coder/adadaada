@@ -61,6 +61,13 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 	return t >= dur
 
 
+# ---- serangan dasar: lingkaran angin di kaki depan ----------------------------------------
+func on_attack_hit(idx: int) -> void:
+	var big := idx >= 2
+	var sc := 1.7 if big else 1.2
+	fx_play_tex(f.position + Vector2(f.facing * (90.0 if big else 70.0), -22.0 * sc), _seq("Fx_SubSkill_Yan_", 1, 14), {"fps": 26.0, "scale": sc, "flip": float(f.facing)})
+
+
 # ---- S1: sinar psikis --------------------------------------------------------------
 func _beam(k: float) -> void:
 	var hand: Vector2 = f.position + Vector2(f.facing * 60.0, -95.0)
