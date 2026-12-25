@@ -10,6 +10,7 @@ var _stage := 0
 var _target = null   # musuh yang dikejar S2
 var _spot := Vector2.ZERO
 var _susanoo_until := 0   # waktu (ms) mode Susanoo berakhir; 0 = tidak aktif
+var _aura_node = null   # aura Susanoo (2 frame) saat idle/lari selama mode aktif
 var _mult_added := 1.0
 
 
@@ -124,7 +125,7 @@ func ult_cost() -> float:
 
 
 func ult_duration() -> float:
-	return float(f.stat("ultimate_duration", 1.6))
+	return float(f.stat("ultimate_duration", 2.0))
 
 
 func ult_ai_range() -> Vector2:
@@ -138,8 +139,14 @@ func ult_start() -> void:
 func ult_update(t: float, _delta: float) -> bool:
 	f.velocity.x = 0.0
 	var k := t / ult_duration()
-	if _stage == 0 and k >= 0.4:
+	if _stage == 0 and k >= 0.1:
 		_stage = 1
+		# kabut biru lalu Susanoo terbentuk di sekeliling Madara (frame 01-03), mulai dari kaki Madara
+		var sc := _sus_scale()
+		fx_play_tex(f.position + Vector2(f.facing * 4.0 * sc, -43.0 * sc), _seq2("Madara_Skill05_", 1, 3),
+				{"fps": 3.0, "scale": sc, "flip": float(f.facing)})
+	elif _stage == 1 and k >= 0.7:
+		_stage = 2
 		_susanoo_on()
 	return k >= 1.0
 
@@ -151,6 +158,13 @@ func _sus_scale() -> float:
 func _susanoo_on() -> void:
 	var sec := float(f.stat("susanoo_time", 60.0))
 	_susanoo_until = Time.get_ticks_msec() + int(sec * 1000.0)
+	if _aura_node != null and is_instance_valid(_aura_node):
+		_aura_node.queue_free()
+	_aura_node = load("res://characters/madara/susanoo_aura.gd").new()
+	_aura_node.owner_f = f
+	_aura_node.textures = _seq2("Madara_Skill05_", 2, 3)
+	_aura_node.scale_f = _sus_scale()
+	f.add_child(_aura_node)
 	_mult_added = float(f.stat("susanoo_mult", 1.4))
 	f.dmg_mult *= _mult_added
 	f.get_tree().create_timer(sec).timeout.connect(_susanoo_off)
@@ -162,6 +176,9 @@ func _susanoo_off() -> void:
 	f.dmg_mult /= _mult_added
 	_mult_added = 1.0
 	_susanoo_until = 0
+	if _aura_node != null and is_instance_valid(_aura_node):
+		_aura_node.queue_free()
+	_aura_node = null
 
 
 ## Mode Susanoo: tiap serangan biasa memanggil tebasan Susanoo penuh (frame 04-13: lengan terangkat,
