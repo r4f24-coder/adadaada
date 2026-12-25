@@ -164,11 +164,26 @@ func _susanoo_off() -> void:
 	_susanoo_until = 0
 
 
-## Mode Susanoo: tiap serangan biasa menyertakan gelombang api biru di depan.
+## Mode Susanoo: tiap serangan biasa memanggil tebasan Susanoo penuh (frame 04-13: lengan terangkat,
+## menghantam, gelombang menyebar) = "jedam". Hantaman kena di frame ke-3 (sekitar 0,17 detik setelah pukulan).
+const SLASH_FPS := 12.0
+const SLASH_HIT_DELAY := 0.17
+
 func on_attack_hit(_idx: int) -> void:
 	if not susanoo_active():
 		return
 	var sc := _sus_scale()
-	fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), _seq2("Madara_Skill05_", 6, 13),
-			{"fps": 20.0, "scale": sc, "flip": float(f.facing)})
-	f.do_hit(float(f.stat("susanoo_slash_damage", 35.0)), float(f.stat("susanoo_slash_reach", 320.0)), false)
+	var tex: Array = _seq2("Madara_Skill05_", 4, 13)
+	if tex.is_empty():
+		push_warning("Madara: frame Susanoo (Madara_Skill05_04..13) tidak ditemukan")
+		return
+	fx_play_tex(f.position + Vector2(0.0, -59.0 * sc), tex,
+			{"fps": SLASH_FPS, "scale": sc, "flip": float(f.facing)})
+	f.get_tree().create_timer(SLASH_HIT_DELAY).timeout.connect(_slash_hit.bind(f.facing))
+
+
+func _slash_hit(dir: int) -> void:
+	if f == null or not is_instance_valid(f) or f.is_dead():
+		return
+	var reach := float(f.stat("susanoo_slash_reach", 450.0))
+	f.do_hit_radius(float(f.stat("susanoo_slash_damage", 30.0)), reach * 0.5, false, 0.0, 0.0, f.position.x + dir * reach * 0.5)
