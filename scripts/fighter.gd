@@ -78,6 +78,7 @@ var moveset = null    # jurus karakter (characters/<id>/<id>.gd)
 var stats := {}       # blok "stats" dari JSON karakter
 var atk_base := -1.0  # damage serangan dasar dari stats (< 0 = pakai bawaan)
 var char_idx := 0     # indeks karakter aktif (urutan Game.chars())
+var label_name := ""   # nama tampilan khusus (mis. bos di Latihan); kosong = nama karakter
 var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
 var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
 var holding := false      # sedang menahan korban lewat jurus (selain ultimate)

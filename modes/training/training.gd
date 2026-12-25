@@ -17,6 +17,11 @@ var state := "fight"
 var message := ""
 var sub_message := ""
 
+# bos yang bisa dipratinjau di Latihan (urutan setelah karakter biasa)
+const BOSSES := [
+	{"name": "MADARA (BOS)", "json": "res://characters/_madara/madara.json", "gd": "res://characters/_madara/madara.gd"},
+]
+
 var sel := 0
 var anim_keys: Array = []
 var anim_i := 0
@@ -64,8 +69,16 @@ func _spawn_all() -> void:
 		if f != null and is_instance_valid(f):
 			f.remove_from_group("fighters")
 			f.queue_free()
-	p1_team = [sel]
-	p1 = _spawn(0, Vector2(380, 600), true, p1_team)
+	if sel >= Game.chars().size():
+		# bos: dipasang langsung tanpa tim
+		p1_team = [0]
+		var b: Dictionary = BOSSES[sel - Game.chars().size()]
+		p1 = _spawn(0, Vector2(380, 600), true, [])
+		Game.apply_entry(p1, Game.load_entry("boss", str(b.json), str(b.gd)))
+		p1.label_name = str(b.name)
+	else:
+		p1_team = [sel]
+		p1 = _spawn(0, Vector2(380, 600), true, p1_team)
 	p2 = _spawn(1, Vector2(900, 600), false, p2_team)
 	p2.is_dummy = true
 	p1.aura_on = aura_prev
@@ -97,7 +110,7 @@ func _refresh_lists() -> void:
 
 
 func _update_labels() -> void:
-	name_label.text = str(Game.chars()[sel].name)
+	name_label.text = _sel_name()
 	anim_label.text = anim_keys[anim_i] if not anim_keys.is_empty() else "(tidak ada)"
 	fx_label.text = fx_keys[fx_i] if not fx_keys.is_empty() else "(tidak ada)"
 
@@ -181,13 +194,23 @@ func _toggle_aura() -> void:
 		p1.aura_on = aura_prev
 
 
+func _total() -> int:
+	return Game.chars().size() + BOSSES.size()
+
+
+func _sel_name() -> String:
+	if sel >= Game.chars().size():
+		return str(BOSSES[sel - Game.chars().size()].name)
+	return str(Game.chars()[sel].name)
+
+
 func _prev_char() -> void:
-	sel = (sel - 1 + Game.chars().size()) % Game.chars().size()
+	sel = (sel - 1 + _total()) % _total()
 	_spawn_all()
 
 
 func _next_char() -> void:
-	sel = (sel + 1) % Game.chars().size()
+	sel = (sel + 1) % _total()
 	_spawn_all()
 
 

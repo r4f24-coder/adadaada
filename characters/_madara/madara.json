@@ -1,0 +1,482 @@
+{
+  "name": "MADARA",
+  "desc": "Bos: api, kayu, Susanoo, meteor",
+  "color": "#7b2d8e",
+  "accent": "#3fa7ff",
+  "sheets": [
+    {
+      "plist": "res://characters/_madara/Madara.plist"
+    },
+    {
+      "plist": "res://characters/_madara/MadaraSkl.plist"
+    }
+  ],
+  "stats": {
+    "hp": 1500,
+    "speed": 170,
+    "nattack_damage": 24,
+    "attack_step": 40,
+    "skill1_cost": 25,
+    "skill1_damage": 70,
+    "skill1_range": 330,
+    "skill2_cost": 30,
+    "skill2_damage": 60,
+    "skill2_dash": 380,
+    "skill3_cost": 40,
+    "skill3_damage": 80,
+    "skill3_range": 340,
+    "skill3_root": 2.0,
+    "ultimate_cost": 100,
+    "ultimate_duration": 3.0,
+    "ultimate_range": 700,
+    "ultimate_damage": 160,
+    "ultimate_radius": 320,
+    "fx_plist": "res://characters/_madara/Madara_Skill.plist",
+    "fx_plists": [
+      "res://characters/_madara/Madara.plist"
+    ]
+  },
+  "scale": 2.0,
+  "anchor": [
+    0.5,
+    1.0
+  ],
+  "offset": [
+    0,
+    0
+  ],
+  "faces_right": true,
+  "rotate_back": "ccw",
+  "display_height": 190,
+  "use_plist_offset": false,
+  "frame_anchors": {
+    "Madara_Idle_01.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_02.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_03.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_04.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Idle_05.png": [
+      22.5,
+      89.0
+    ],
+    "Madara_Idle_06.png": [
+      22.5,
+      90.0
+    ],
+    "Madara_Walk_01.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Walk_02.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Walk_03.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Walk_04.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Walk_05.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Walk_06.png": [
+      37.5,
+      80.0
+    ],
+    "Madara_Float_01.png": [
+      43.5,
+      101.0
+    ],
+    "Madara_Float_02.png": [
+      43.5,
+      108.0
+    ],
+    "Madara_Float_03.png": [
+      43.5,
+      101.0
+    ],
+    "Madara_NAttack_01.png": [
+      48.5,
+      99.0
+    ],
+    "Madara_NAttack_02.png": [
+      48.5,
+      99.0
+    ],
+    "Madara_NAttack_03.png": [
+      48.5,
+      99.0
+    ],
+    "Madara_NAttack_04.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_05.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_06.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_07.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_08.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_09.png": [
+      48.5,
+      98.0
+    ],
+    "Madara_NAttack_10.png": [
+      84,
+      146.0
+    ],
+    "Madara_NAttack_11.png": [
+      84,
+      146.0
+    ],
+    "Madara_NAttack_12.png": [
+      84,
+      147.0
+    ],
+    "Madara_NAttack_13.png": [
+      84,
+      146.0
+    ],
+    "Madara_Skill01_01.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_02.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_03.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_04.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_05.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_06.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_07.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_08.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_09.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill01_10.png": [
+      165.0,
+      112.0
+    ],
+    "Madara_Skill06_01.png": [
+      28.0,
+      87.0
+    ],
+    "Madara_Skill06_02.png": [
+      38.0,
+      86.0
+    ],
+    "Madara_Skill06_03.png": [
+      42.0,
+      90.0
+    ],
+    "Madara_Skill06_04.png": [
+      43.0,
+      90.0
+    ],
+    "Madara_Skill06_05.png": [
+      35.0,
+      86.0
+    ],
+    "Madara_Skill06_06.png": [
+      45.0,
+      82.0
+    ],
+    "Madara_Skill06_07.png": [
+      44.0,
+      72.0
+    ],
+    "Madara_Skill06_08.png": [
+      34.5,
+      95.0
+    ],
+    "Madara_Skill06_09.png": [
+      34.5,
+      73.0
+    ],
+    "Madara_Skill06_10.png": [
+      20.5,
+      88.0
+    ],
+    "Madara_Skill06_11.png": [
+      18.5,
+      88.0
+    ],
+    "Madara_Skill06_12.png": [
+      40.5,
+      92.0
+    ],
+    "Madara_Skill04_01.png": [
+      27.5,
+      92.0
+    ],
+    "Madara_Skill04_02.png": [
+      27.5,
+      92.0
+    ],
+    "Madara_Skill04_03.png": [
+      27.5,
+      92.0
+    ],
+    "Madara_Skill02_01.png": [
+      32.5,
+      88.0
+    ],
+    "Madara_Skill02_02.png": [
+      32.5,
+      88.0
+    ],
+    "Madara_Skill02_03.png": [
+      32.5,
+      88.0
+    ],
+    "Madara_Skill03_01.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_02.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_03.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_04.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_05.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_06.png": [
+      65.0,
+      120.0
+    ],
+    "Madara_Skill03_07.png": [
+      65.0,
+      119.0
+    ],
+    "Madara_Skill03_08.png": [
+      65.0,
+      119.0
+    ],
+    "Madara_Skill03_09.png": [
+      65.0,
+      119.0
+    ],
+    "Madara_Skill03_10.png": [
+      65.0,
+      119.0
+    ],
+    "Madara_Skill03_11.png": [
+      65.0,
+      119.0
+    ],
+    "Madara_Hurt_01.png": [
+      29.5,
+      85.0
+    ],
+    "Madara_Hurt_02.png": [
+      29.5,
+      85.0
+    ],
+    "Madara_KnockDown_01.png": [
+      46.5,
+      72.0
+    ],
+    "Madara_KnockDown_02.png": [
+      46.5,
+      74.0
+    ],
+    "Madara_KnockDown_03.png": [
+      46.5,
+      81.0
+    ],
+    "Madara_KnockDown_05.png": [
+      46.5,
+      72.0
+    ]
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "Madara_Idle_01.png",
+        "Madara_Idle_02.png",
+        "Madara_Idle_03.png",
+        "Madara_Idle_04.png",
+        "Madara_Idle_05.png",
+        "Madara_Idle_06.png"
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        "Madara_Walk_01.png",
+        "Madara_Walk_02.png",
+        "Madara_Walk_03.png",
+        "Madara_Walk_04.png",
+        "Madara_Walk_05.png",
+        "Madara_Walk_06.png"
+      ],
+      "fps": 12,
+      "loop": true
+    },
+    "jump": {
+      "frames": [
+        "Madara_Float_01.png",
+        "Madara_Float_02.png",
+        "Madara_Float_03.png"
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "attack1": {
+      "frames": [
+        "Madara_NAttack_01.png",
+        "Madara_NAttack_02.png",
+        "Madara_NAttack_03.png"
+      ]
+    },
+    "attack2": {
+      "frames": [
+        "Madara_NAttack_04.png",
+        "Madara_NAttack_05.png",
+        "Madara_NAttack_06.png",
+        "Madara_NAttack_07.png"
+      ]
+    },
+    "attack3": {
+      "frames": [
+        "Madara_NAttack_08.png",
+        "Madara_NAttack_09.png",
+        "Madara_NAttack_10.png",
+        "Madara_NAttack_11.png",
+        "Madara_NAttack_12.png",
+        "Madara_NAttack_13.png"
+      ]
+    },
+    "skill1": {
+      "frames": [
+        "Madara_Skill01_01.png",
+        "Madara_Skill01_02.png",
+        "Madara_Skill01_03.png",
+        "Madara_Skill01_04.png",
+        "Madara_Skill01_05.png",
+        "Madara_Skill01_06.png",
+        "Madara_Skill01_07.png",
+        "Madara_Skill01_08.png",
+        "Madara_Skill01_09.png",
+        "Madara_Skill01_10.png"
+      ]
+    },
+    "skill2": {
+      "frames": [
+        "Madara_Skill06_01.png",
+        "Madara_Skill06_02.png",
+        "Madara_Skill06_03.png",
+        "Madara_Skill06_04.png",
+        "Madara_Skill06_05.png",
+        "Madara_Skill06_06.png",
+        "Madara_Skill06_07.png",
+        "Madara_Skill06_08.png",
+        "Madara_Skill06_09.png",
+        "Madara_Skill06_10.png",
+        "Madara_Skill06_11.png",
+        "Madara_Skill06_12.png"
+      ]
+    },
+    "skill3": {
+      "frames": [
+        "Madara_Skill04_01.png",
+        "Madara_Skill04_02.png",
+        "Madara_Skill04_03.png",
+        "Madara_Skill02_01.png",
+        "Madara_Skill02_02.png",
+        "Madara_Skill02_03.png"
+      ]
+    },
+    "ultimate": {
+      "frames": [
+        "Madara_Skill03_01.png",
+        "Madara_Skill03_02.png",
+        "Madara_Skill03_03.png",
+        "Madara_Skill03_04.png",
+        "Madara_Skill03_05.png",
+        "Madara_Skill03_06.png",
+        "Madara_Skill03_07.png",
+        "Madara_Skill03_08.png",
+        "Madara_Skill03_09.png",
+        "Madara_Skill03_10.png",
+        "Madara_Skill03_11.png"
+      ]
+    },
+    "hurt": {
+      "frames": [
+        "Madara_Hurt_01.png",
+        "Madara_Hurt_02.png"
+      ]
+    },
+    "down": {
+      "frames": [
+        "Madara_KnockDown_01.png",
+        "Madara_KnockDown_02.png",
+        "Madara_KnockDown_03.png",
+        "Madara_KnockDown_05.png"
+      ]
+    },
+    "dead": {
+      "frames": [
+        "Madara_KnockDown_01.png",
+        "Madara_KnockDown_02.png",
+        "Madara_KnockDown_03.png"
+      ]
+    }
+  }
+}

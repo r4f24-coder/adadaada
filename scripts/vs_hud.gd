@@ -33,8 +33,8 @@ func _draw() -> void:
 		_bar(720, 520, b.hp / b.max_hp, Color("e63946"), true, 24, 28)
 		_bar(860, 380, b.energy / b.max_energy, Color("3fa7ff"), true, 60, 12)
 
-	draw_string(font, Vector2(40, 100), Game.chars()[a.char_idx if is_instance_valid(a) else main.p1_team[0]].name + "  (KAMU)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
-	draw_string(font, Vector2(840, 100), Game.chars()[b.char_idx if is_instance_valid(b) else main.p2_team[0]].name + "  (CPU)", HORIZONTAL_ALIGNMENT_RIGHT, 400, 22)
+	draw_string(font, Vector2(40, 100), _nm(a, main.p1_team[0]) + "  (KAMU)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22)
+	draw_string(font, Vector2(840, 100), _nm(b, main.p2_team[0]) + "  (CPU)", HORIZONTAL_ALIGNMENT_RIGHT, 400, 22)
 
 	if is_instance_valid(a):
 		_draw_team(a, 40.0, 108.0, false)
@@ -60,11 +60,20 @@ func _draw() -> void:
 		draw_string(font, Vector2(0, 400), main.sub_message, HORIZONTAL_ALIGNMENT_CENTER, 1280, 24)
 
 
+## Nama petarung untuk HUD (label_name bila ada, kalau tidak nama karakter).
+func _nm(f, fallback_idx: int) -> String:
+	if is_instance_valid(f):
+		if f.label_name != "":
+			return f.label_name
+		return str(Game.chars()[f.char_idx].name)
+	return str(Game.chars()[fallback_idx].name)
+
+
 ## Baris diagnosis: karakter, sprite terpasang atau tidak, dan peringatan pemuatan.
 func _dbg(f, tag: String) -> String:
 	if f == null or not is_instance_valid(f):
 		return tag + ": -"
-	var nm: String = str(Game.chars()[f.char_idx].id)
+	var nm: String = f.label_name if f.label_name != "" else str(Game.chars()[f.char_idx].id)
 	var ok: String = "sprite ok" if f.skin != null else "TANPA SPRITE"
 	var msg: String = str(f.skin_msg)
 	return "%s: %s (%s)%s" % [tag, nm, ok, (" [" + msg + "]") if msg != "" else ""]
