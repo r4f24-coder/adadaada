@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Satu build pada satu waktu: dua push berdekatan membuat dua build menulis cabang updates bersamaan (salah satu gagal "cannot lock ref").
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
 env:
   GODOT_VERSION: 4.2.2
 
