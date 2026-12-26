@@ -31,8 +31,9 @@ r = await sell(7, 2); assert.equal(r.ok, true); assert.ok(!r.profile.cards.some(
 console.log("ok - jual kartu Legenda seharga 2 KageCoin; kartu keluar dari tas penjual");
 
 const list = await call("/market_list", { token: B.token });
-assert.equal(list.list.length, 1); assert.equal(list.list[0].price, 2); assert.equal(list.list[0].mine, false);
-assert.equal((await call("/market_list", { token: A.token })).list[0].mine, true);
+assert.equal(list.list.length, 1); assert.equal(list.list[0].price, 2); assert.equal(list.mine.length, 0);
+const la = await call("/market_list", { token: A.token });
+assert.equal(la.list.length, 0); assert.equal(la.mine.length, 1);
 console.log("ok - daftar pasar terlihat pemain lain");
 
 const buy = async (tok, nick, id) => { age(30); return call("/market_buy", { token: tok, profile: prof(nick), id }); };
@@ -60,13 +61,16 @@ r = await sell(9 === 9 ? 7 : 7, 3);   // kartu 7 sudah dijual: tidak ada lagi di
 assert.equal(r.ok, false);
 setProf("penjual", (p) => { p.equip = {}; });
 r = await sell(9, 3); assert.equal(r.ok, true);
-const mine = (await call("/market_list", { token: A.token })).list.find((x) => x.mine);
+const mine = (await call("/market_list", { token: A.token })).mine[0];
 age(30);
 r = await call("/market_cancel", { token: B.token, profile: prof("pembeli"), id: mine.id }); assert.equal(r.ok, false);
 console.log("ok - menarik kartu orang lain ditolak:", r.reason);
 age(30);
 r = await call("/market_cancel", { token: A.token, profile: prof("penjual"), id: mine.id });
 assert.equal(r.ok, true); assert.ok(r.profile.cards.some((c) => c.r === 2));
-assert.equal((await call("/market_list", { token: A.token })).list.length, 0);
+assert.equal((await call("/market_list", { token: A.token })).mine.length, 0);
+const hist = (await call("/market_list", { token: B.token })).sold;
+assert.equal(hist.length, 1); assert.equal(hist[0].seller, "Penjual"); assert.equal(hist[0].buyer, "Pembeli"); assert.equal(hist[0].price, 2);
+console.log("ok - riwayat penjualan kartu:", JSON.stringify(hist[0]));
 console.log("ok - tarik kartu sendiri: kartu kembali ke tas, daftar kosong");
 console.log("tes pasar kartu lulus");

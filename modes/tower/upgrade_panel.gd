@@ -143,8 +143,8 @@ func _show_tab(idx: int) -> void:
 	for k in tab_btn_map:
 		tab_btn_map[k].disabled = int(k) == idx
 	note.text = ""
-	box.size.y = 540.0 if idx == 2 else 390.0
-	note.position.y = 568.0 if idx == 2 else 414.0
+	box.size.y = 560.0 if idx == 2 else 390.0
+	note.position.y = 588.0 if idx == 2 else 414.0
 	_refresh()
 
 

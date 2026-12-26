@@ -68,7 +68,10 @@ Di menu tower ada tab TRADE dengan dua tombol berikon di atas: KAGECOIN dan JOUN
 - Server memeriksa harga lewat batas `KAGE_PRICE_MIN/MAX` dan `JOUNIN_PRICE_MIN/MAX` di `worker.mjs`; sesuaikan bila harga ETH atau BTC keluar dari batas itu.
 
 ### Pasar kartu Legenda (tombol KARTU di tab TRADE)
-Pemain menjual kartu **Legenda** (yang tidak sedang dipakai ninja) ke pemain lain dengan harga dalam **KageCoin**: minimal 1, penjual boleh pasang lebih tinggi (maks 99.999), tanpa pajak, maksimal 10 kartu dijual sekaligus. Hanya saat online; semuanya diproses server (`/market_list`, `/market_sell`, `/market_buy`, `/market_cancel`). Kartu yang dijual keluar dari tas penjual, bisa ditarik kembali (TARIK) selama belum terjual. Pembeli membayar KageCoin dan kartunya masuk ke tasnya (id kartu baru). KageCoin hasil penjualan masuk ke penjual pada permintaan server berikutnya (kolom `credit`, dikembalikan lewat field `credit` dan ditambahkan oleh `ServerApi.post`). UI: `card_market.gd`.
+Pemain menjual kartu **Legenda** (yang tidak sedang dipakai ninja) ke pemain lain dengan harga dalam **KageCoin**: minimal 1, penjual boleh pasang lebih tinggi (maks 99.999), tanpa pajak. Hanya saat online; semuanya diproses server (`/market_list`, `/market_sell`, `/market_buy`, `/market_cancel`). UI: `card_market.gd`.
+- Atas: kartu yang dijual pemain lain berjajar (`card_view.gd`, gambar kartu bergerak seperti di tas), bisa digeser; di bawah tiap kartu nama penjual kecil, harga, dan tombol BELI.
+- Bawah kiri: riwayat penjualan kartu semua pemain (waktu, penjual, pembeli, harga). Bawah kanan: tombol JUAL KARTU membuka jendela: pilih kartu Legenda dari tas, isi harga, PASANG JUAL; di bawahnya kartu yang kamu jual (maks 10) dengan tombol TARIK.
+- Kartu yang dijual keluar dari tas penjual dan bisa ditarik selama belum terjual. Pembeli membayar KageCoin dan kartunya masuk ke tasnya (id kartu baru). KageCoin hasil penjualan masuk ke penjual pada permintaan server berikutnya (kolom `credit`, dikembalikan lewat field `credit` dan ditambahkan oleh `ServerApi.post`).
 
 ## Potion & SHOP
 Pemain tidak lagi pulih HP di dekat tower dan chakra tidak pulih sendiri (chakra tetap naik saat memukul / terkena). Pemulihan lewat potion:

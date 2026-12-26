@@ -415,6 +415,7 @@ async function init(env) {
   await env.DB.exec("CREATE TABLE IF NOT EXISTS prices (coin TEXT NOT NULL, t INTEGER NOT NULL, p REAL NOT NULL, PRIMARY KEY (coin, t))");
   await env.DB.exec("CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, nick TEXT NOT NULL, coin TEXT NOT NULL, side TEXT NOT NULL, price INTEGER NOT NULL)");
   await env.DB.exec("CREATE TABLE IF NOT EXISTS market (id INTEGER PRIMARY KEY AUTOINCREMENT, seller TEXT NOT NULL, seller_name TEXT NOT NULL, card TEXT NOT NULL, price INTEGER NOT NULL, t INTEGER NOT NULL, status TEXT NOT NULL, buyer TEXT, sold_t INTEGER)");
+  try { await env.DB.exec("ALTER TABLE market ADD COLUMN buyer_name TEXT"); } catch { /* sudah ada */ }
   // kolom tambahan (aman dijalankan berulang: kolom yang sudah ada diabaikan)
   for (const col of ["ver INTEGER NOT NULL DEFAULT 0", "bad INTEGER NOT NULL DEFAULT 0", "lock_until INTEGER NOT NULL DEFAULT 0", "token_exp INTEGER NOT NULL DEFAULT 0", "credit INTEGER NOT NULL DEFAULT 0"]) {
     try { await env.DB.exec("ALTER TABLE accounts ADD COLUMN " + col); } catch { /* sudah ada */ }
@@ -547,9 +548,11 @@ export default {
     }
 
     if (path === "/market_list") {
-      const rs = await env.DB.prepare("SELECT id, seller, seller_name, card, price, t FROM market WHERE status = 'open' ORDER BY id DESC LIMIT 60").all();
-      const list = (rs.results ?? []).map((r) => ({ id: r.id, seller: r.seller_name, mine: r.seller === row.nick, price: r.price, t: r.t, card: JSON.parse(r.card) }));
-      return json({ ok: true, list });
+      const fmt = (r) => ({ id: r.id, seller: r.seller_name, price: r.price, t: r.t, card: JSON.parse(r.card) });
+      const rs = await env.DB.prepare("SELECT id, seller_name, card, price, t FROM market WHERE status = 'open' AND seller <> ? ORDER BY id DESC LIMIT 60").bind(row.nick).all();
+      const ms = await env.DB.prepare("SELECT id, seller_name, card, price, t FROM market WHERE status = 'open' AND seller = ? ORDER BY id DESC").bind(row.nick).all();
+      const ss = await env.DB.prepare("SELECT seller_name, buyer_name, price, sold_t FROM market WHERE status = 'sold' ORDER BY sold_t DESC, id DESC LIMIT 30").all();
+      return json({ ok: true, list: (rs.results ?? []).map(fmt), mine: (ms.results ?? []).map(fmt), sold: (ss.results ?? []).map((r) => ({ seller: r.seller_name, buyer: r.buyer_name ?? "?", price: r.price, t: r.sold_t })) });
     }
 
     if (path === "/market_sell" || path === "/market_buy" || path === "/market_cancel") {
@@ -594,7 +597,7 @@ export default {
       if (path === "/market_buy") {
         if (L.seller === row.nick) return fail("tidak bisa membeli kartu sendiri");
         if (p.kage < L.price) return fail("KageCoin tidak cukup");
-        const got = await env.DB.prepare("UPDATE market SET status = 'sold', buyer = ?, sold_t = ? WHERE id = ? AND status = 'open'").bind(row.nick, now, lid).run();
+        const got = await env.DB.prepare("UPDATE market SET status = 'sold', buyer = ?, buyer_name = ?, sold_t = ? WHERE id = ? AND status = 'open'").bind(row.nick, String(stored.nickname || row.nick), now, lid).run();
         if (got.meta.changes !== 1) return fail("kartu sudah terjual atau ditarik");
         p.kage -= L.price;
         p.cards.push(newCard());
