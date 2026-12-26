@@ -1,6 +1,6 @@
 // Tes logika server: node server/test.mjs
 import assert from "node:assert/strict";
-import { validate, pullGacha, freshProfile, sanitize, CFG, BANNERS } from "./worker.mjs";
+import { validate, pullGacha, freshProfile, sanitize, CFG, BANNERS, applyTrade, parsePrice, parseChart } from "./worker.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
@@ -114,6 +114,26 @@ t("Jounin hasil drop dijual dalam satu jendela sinkron diterima, jatahnya terbat
   assert.ok(v.profile.bank.jhid < 10);
   const big = clone(o); big.shadow += 1e10;   // jauh melebihi jatah Kage dan Jounin
   assert.equal(validate(o, big, 20).ok, false);
+});
+t("trade di server: beli, jual, saldo kurang", () => {
+  const p = base(); p.shadow = 1e8; p.jounin = 1;
+  const b = applyTrade(p, "jounin", "buy", 2.7e7);
+  assert.equal(b.ok, true); assert.equal(b.profile.jounin, 2); assert.equal(b.profile.shadow, 1e8 - 2.7e7);
+  const s2 = applyTrade(p, "kage", "sell", 9e8);
+  assert.equal(s2.ok, false);   // tidak punya kage
+  const s3 = applyTrade(p, "jounin", "sell", 2.7e7);
+  assert.equal(s3.ok, true); assert.equal(s3.profile.jounin, 0); assert.equal(s3.profile.shadow, 1e8 + 2.7e7);
+  assert.equal(applyTrade(p, "kage", "buy", 9e8).ok, false);   // ShadowCoin kurang
+  assert.equal(applyTrade(p, "emas", "buy", 1).ok, false);
+  assert.equal(applyTrade(p, "jounin", "buy", 0).ok, false);
+});
+t("membaca harga Indodax / CoinGecko dan riwayat", () => {
+  assert.equal(parsePrice("kage", { ticker: { last: "907719986" } }), 907719986);
+  assert.equal(parsePrice("jounin", { ethereum: { idr: 27400000 } }), 27400000);
+  assert.equal(parsePrice("jounin", { bitcoin: { idr: 1 } }), 0);
+  assert.equal(parsePrice("kage", null), 0);
+  const c = parseChart({ prices: [[1000000000000, 5], [1000000000500, 6], [1000000900000, 7], ["x", 1]] });
+  assert.deepEqual(c.map((r) => r[1]), [6, 7]);
 });
 t("kage palsu ditolak", () => {
   const o = base(), x = clone(o); x.kage = 50;

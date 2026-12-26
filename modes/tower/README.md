@@ -62,6 +62,8 @@ Di menu tower ada tab TRADE dengan dua tombol berikon di atas: KAGECOIN dan JOUN
 - 1 KageCoin = harga 1 BTC dalam rupiah. 1 JouninCoin = harga 1 ETH dalam rupiah.
 - Harga diambil real-time lewat internet (CoinGecko, cadangan Indodax; ethereum / `ethidr` untuk Jounin) saat tab dibuka, saat ganti koin, tiap 30 detik, dan lewat REFRESH.
 - Beli/jual 1 koin hanya bisa bila harga koin itu diambil kurang dari 3 menit lalu (`Game.PRICE_FRESH_SEC`). Logika: `Game.buy_coin(kind)` / `Game.sell_coin(kind)`, harga di `Game.prices`.
+- Saat online (server aktif), harga, grafik, dan trade ditangani server: `/market` memberi harga (diambil server dari Indodax, cadangan CoinGecko), grafik 24 jam (satu titik per 15 menit, dicatat cron tiap 5 menit dan diisi awal dari riwayat CoinGecko), dan 60 trade terakhir SEMUA pemain; `/trade` memproses beli/jual 1 koin di harga server dan mencatatnya. Bila server gagal mengambil harga, klien memakai harga internetnya sebagai cadangan (dalam batas harga). Mode offline memakai harga internet klien dan grafik sesi ini.
+- Panel tab TRADE dipanjangkan ke bawah untuk tabel riwayat yang bisa digulir (`price_chart.gd` menggambar grafik).
 - Server memeriksa harga lewat batas `KAGE_PRICE_MIN/MAX` dan `JOUNIN_PRICE_MIN/MAX` di `worker.mjs`; sesuaikan bila harga ETH atau BTC keluar dari batas itu.
 
 ## Potion & SHOP

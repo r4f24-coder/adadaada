@@ -275,6 +275,107 @@ export function pullGacha(profile, bannerId, count, rng) {
   return { ok: true, profile: p, results };
 }
 
+// ---------------------------------------------------------------- trade koin (harga pasar dipegang server)
+export const COINS = {
+  kage: { ind: "btcidr", gecko: "bitcoin", min: "KAGE_PRICE_MIN", max: "KAGE_PRICE_MAX" },
+  jounin: { ind: "ethidr", gecko: "ethereum", min: "JOUNIN_PRICE_MIN", max: "JOUNIN_PRICE_MAX" },
+};
+const PRICE_TTL = 30;        // harga server dianggap segar selama ini (detik)
+const PRICE_STALE = 900;     // bila pengambilan baru gagal, harga setua ini masih boleh dipakai
+const BUCKET = 900;          // grafik: satu titik per 15 menit
+const CHART_SEC = 86400;     // grafik 24 jam terakhir
+
+/** Ambil harga (rupiah) dari balasan Indodax {"ticker":{"last":"..."}} atau CoinGecko {"bitcoin":{"idr":...}}. 0 bila tidak terbaca. */
+export function parsePrice(coin, data) {
+  const c = COINS[coin];
+  if (!c || !isObj(data)) return 0;
+  const a = isObj(data.ticker) ? Number(data.ticker.last) : NaN;
+  if (Number.isFinite(a) && a > 0) return a;
+  const g = isObj(data[c.gecko]) ? Number(data[c.gecko].idr) : NaN;
+  return Number.isFinite(g) && g > 0 ? g : 0;
+}
+
+/** Riwayat CoinGecko market_chart: {"prices":[[ms, harga], ...]} -> [[detik, harga], ...] satu titik per BUCKET. */
+export function parseChart(data) {
+  if (!isObj(data) || !Array.isArray(data.prices)) return [];
+  const out = new Map();
+  for (const r of data.prices) {
+    if (!Array.isArray(r)) continue;
+    const t = Math.floor(Number(r[0]) / 1000), p = Number(r[1]);
+    if (Number.isFinite(t) && Number.isFinite(p) && p > 0) out.set(Math.floor(t / BUCKET) * BUCKET, p);
+  }
+  return [...out.entries()];
+}
+
+/** Beli/jual 1 koin pada harga `price` (rupiah = ShadowCoin). */
+export function applyTrade(profile, coin, side, price) {
+  if (!COINS[coin] || !["buy", "sell"].includes(side)) return { ok: false, reason: "trade tidak sah" };
+  const pr = Math.round(price);
+  if (!(pr > 0)) return { ok: false, reason: "harga tidak tersedia" };
+  const q = JSON.parse(JSON.stringify(profile));
+  if (side === "buy") {
+    if (q.shadow < pr) return { ok: false, reason: "ShadowCoin tidak cukup" };
+    q.shadow -= pr; q[coin] += 1;
+  } else {
+    if (q[coin] < 1) return { ok: false, reason: "koin tidak cukup" };
+    q[coin] -= 1; q.shadow += pr;
+  }
+  return { ok: true, profile: q, price: pr };
+}
+
+async function fetchJson(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { "user-agent": "shadowbrawl-server" } });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function fetchPrice(coin) {
+  const c = COINS[coin];
+  let p = parsePrice(coin, await fetchJson(`https://indodax.com/api/ticker/${c.ind}`));
+  if (!p) p = parsePrice(coin, await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${c.gecko}&vs_currencies=idr`));
+  return p;
+}
+
+/** Harga koin dari server: pakai yang segar, ambil baru bila perlu. `hint` (harga dari klien) hanya cadangan bila server tidak bisa mengambil, dan harus dalam batas harga. */
+async function marketPrice(env, coin, now, hint = 0) {
+  const last = await env.DB.prepare("SELECT t, p FROM prices WHERE coin = ? ORDER BY t DESC LIMIT 1").bind(coin).first();
+  if (last && now - last.t <= PRICE_TTL) return { price: last.p, src: "server" };
+  const p = await fetchPrice(coin);
+  if (p > 0) {
+    await env.DB.prepare("INSERT OR IGNORE INTO prices (coin, t, p) VALUES (?,?,?)").bind(coin, now, p).run();
+    return { price: p, src: "server" };
+  }
+  if (last && now - last.t <= PRICE_STALE) return { price: last.p, src: "server" };
+  const h = Number(hint);
+  if (h >= CFG[COINS[coin].min] && h <= CFG[COINS[coin].max]) return { price: h, src: "klien" };
+  return { price: 0, src: "" };
+}
+
+const lastBackfill = {};
+/** Grafik masih kosong (server baru dipasang): isi dari riwayat 24 jam CoinGecko, sekali per 10 menit per koin. */
+async function ensureHistory(env, coin, now) {
+  if (lastBackfill[coin] && now - lastBackfill[coin] < 600) return;
+  const have = await env.DB.prepare("SELECT COUNT(*) AS c FROM prices WHERE coin = ? AND t >= ?").bind(coin, now - CHART_SEC).first();
+  if (have && have.c >= 12) return;
+  lastBackfill[coin] = now;
+  const pts = parseChart(await fetchJson(`https://api.coingecko.com/api/v3/coins/${COINS[coin].gecko}/market_chart?vs_currency=idr&days=1`));
+  const stmts = pts.filter(([t]) => t >= now - CHART_SEC && t < now).map(([t, p]) => env.DB.prepare("INSERT OR IGNORE INTO prices (coin, t, p) VALUES (?,?,?)").bind(coin, t, p));
+  if (typeof env.DB.batch === "function") { if (stmts.length) await env.DB.batch(stmts); }
+  else for (const st of stmts) await st.run();
+}
+
+/** Dipanggil cron tiap 5 menit: catat harga walau tidak ada yang main, dan buang data lama. */
+async function recordPrices(env) {
+  await init(env);
+  const now = Math.floor(Date.now() / 1000);
+  for (const coin of Object.keys(COINS)) {
+    const p = await fetchPrice(coin);
+    if (p > 0) await env.DB.prepare("INSERT OR IGNORE INTO prices (coin, t, p) VALUES (?,?,?)").bind(coin, now, p).run();
+  }
+  await env.DB.prepare("DELETE FROM prices WHERE t < ?").bind(now - 3 * 86400).run();
+  await env.DB.prepare("DELETE FROM trades WHERE t < ?").bind(now - 30 * 86400).run();
+}
+
 // ---------------------------------------------------------------- akun dan HTTP (hanya jalan di Cloudflare)
 const enc = new TextEncoder();
 const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -293,6 +394,8 @@ let ready = false;
 async function init(env) {
   if (ready) return;
   await env.DB.exec("CREATE TABLE IF NOT EXISTS accounts (nick TEXT PRIMARY KEY, salt TEXT NOT NULL, pass TEXT NOT NULL, token TEXT, profile TEXT NOT NULL, updated INTEGER NOT NULL, strikes INTEGER NOT NULL DEFAULT 0)");
+  await env.DB.exec("CREATE TABLE IF NOT EXISTS prices (coin TEXT NOT NULL, t INTEGER NOT NULL, p REAL NOT NULL, PRIMARY KEY (coin, t))");
+  await env.DB.exec("CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, nick TEXT NOT NULL, coin TEXT NOT NULL, side TEXT NOT NULL, price INTEGER NOT NULL)");
   // kolom tambahan (aman dijalankan berulang: kolom yang sudah ada diabaikan)
   for (const col of ["ver INTEGER NOT NULL DEFAULT 0", "bad INTEGER NOT NULL DEFAULT 0", "lock_until INTEGER NOT NULL DEFAULT 0", "token_exp INTEGER NOT NULL DEFAULT 0"]) {
     try { await env.DB.exec("ALTER TABLE accounts ADD COLUMN " + col); } catch { /* sudah ada */ }
@@ -388,6 +491,34 @@ export default {
       return json({ ok: true, results: g.results, profile: g.profile });
     }
 
+    if (path === "/market") {
+      // harga, grafik 24 jam, dan riwayat trade SEMUA pemain
+      const coin = b.coin === "jounin" ? "jounin" : "kage";
+      const cur = await marketPrice(env, coin, now, b.hint);
+      await ensureHistory(env, coin, now);
+      const pts = await env.DB.prepare("SELECT (t / ?) * ? AS tb, AVG(p) AS p FROM prices WHERE coin = ? AND t >= ? GROUP BY tb ORDER BY tb").bind(BUCKET, BUCKET, coin, now - CHART_SEC).all();
+      const tr = await env.DB.prepare("SELECT t, nick, coin, side, price FROM trades ORDER BY id DESC LIMIT 60").all();
+      const points = (pts.results ?? []).map((r) => [r.tb, Math.round(r.p)]);
+      if (cur.src === "server" && cur.price > 0) points.push([now, Math.round(cur.price)]);
+      return json({ ok: true, coin, price: cur.price, src: cur.src, points, trades: tr.results ?? [] });
+    }
+
+    if (path === "/trade") {
+      const v = validate(stored, b.profile, now - row.updated);
+      if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
+      const coin = String(b.coin), side = String(b.side);
+      if (!COINS[coin]) return json({ ok: false, reason: "koin tidak dikenal" });
+      const cur = await marketPrice(env, coin, now, b.hint);
+      const r = applyTrade(v.profile, coin, side, cur.price);
+      if (!r.ok) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: r.reason }); }
+      if (!(await save(env, row, r.profile, row.strikes))) return json(RETRY);
+      await env.DB.prepare("INSERT INTO trades (t, nick, coin, side, price) VALUES (?,?,?,?,?)").bind(now, String(stored.nickname ?? row.nick), coin, side, r.price).run();
+      return json({ ok: true, price: r.price, profile: r.profile });
+    }
+
     return json({ ok: false, reason: "alamat tidak dikenal" }, 404);
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(recordPrices(env));
   },
 };

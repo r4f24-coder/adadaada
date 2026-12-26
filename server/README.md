@@ -38,3 +38,9 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 - JouninCoin juga bisa dibeli/dijual (harga ETH rupiah): kenaikan Jounin di luar jatah drop dihitung dibeli (ShadowCoin keluar minimal `JOUNIN_PRICE_MIN` per koin), penurunan dihitung dijual (maksimal `JOUNIN_PRICE_MAX` per koin). Jounin hasil drop yang dijual sebelum tersinkron dibatasi `JOUNIN_HID_SLACK` (10, isi ulang tiap `JOUNIN_HID_SEC` 30 menit). Sesuaikan batas harga bila ETH keluar dari rentang Rp15 juta sampai Rp100 juta.
 - Tes: `node --experimental-sqlite server/kage_test.mjs`.
 
+
+## Trade, harga, dan riwayat (`/market`, `/trade`)
+- Tabel `prices` (harga per koin, dicatat cron `*/5 * * * *` di `wrangler.toml` bentukan workflow dan saat ada yang membuka tab TRADE) dan `trades` (riwayat semua pemain, disimpan 30 hari). `prices` disimpan 3 hari.
+- `/trade` memvalidasi data klien seperti `/sync`, lalu beli/jual 1 koin di harga server (Kage = BTC/IDR, Jounin = ETH/IDR). Harga dari klien hanya dipakai bila server gagal mengambil harga dan harganya dalam `*_PRICE_MIN/MAX`.
+- Jalur lama (klien mengubah jumlah koin lalu sinkron) masih diterima dengan batas harga di atas supaya klien lama tidak rusak; trade lewat `/trade` tercatat di riwayat, jalur lama tidak.
+- Tes: `node --experimental-sqlite server/market_test.mjs`.

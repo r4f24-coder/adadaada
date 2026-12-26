@@ -46,6 +46,9 @@ jobs:
           binding = "DB"
           database_name = "shadowbrawl"
           database_id = "$DBID"
+
+          [triggers]
+          crons = ["*/5 * * * *"]
           EOF
           sed -i 's/^          //' wrangler.toml
           # daftarkan subdomain workers.dev lewat API bila akun belum punya

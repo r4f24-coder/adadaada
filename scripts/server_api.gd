@@ -143,6 +143,34 @@ func gacha(banner: String, count: int) -> Dictionary:
 	return {"ok": false, "reason": str(d.get("reason", "gagal"))}
 
 
+## Harga koin, grafik 24 jam, dan riwayat trade semua pemain (tab TRADE). `hint` = harga dari internet klien, hanya cadangan.
+func market(coin: String, hint: float = 0.0) -> Dictionary:
+	if token == "":
+		return {"ok": false, "reason": "belum masuk"}
+	return await post("/market", {"token": token, "coin": coin, "hint": hint})
+
+
+## Beli/jual 1 koin di server (coin: "kage"/"jounin", side: "buy"/"sell"); harga ditentukan server. Saldo diperbarui dari server.
+func trade(coin: String, side: String, hint: float = 0.0) -> Dictionary:
+	if token == "" or busy:
+		return {"ok": false, "reason": "server sibuk, coba lagi"}
+	busy = true
+	var d: Dictionary = await post("/trade", {"token": token, "profile": Game._profile_dict(), "coin": coin, "side": side, "hint": hint})
+	busy = _hold
+	if bool(d.get("ok", false)):
+		var p: Dictionary = d["profile"]
+		Game.coins["shadow"] = int(p.get("shadow", 0))
+		Game.coins["jounin"] = int(p.get("jounin", 0))
+		Game.coins["kage"] = int(p.get("kage", 0))
+		Game.save_profile()
+		return {"ok": true, "price": int(d.get("price", 0))}
+	if bool(d.get("relogin", false)):
+		return {"ok": false, "reason": "sesi berakhir, masuk lagi"}
+	if d.has("profile") and not bool(d.get("net", false)):
+		_rollback(d)
+	return {"ok": false, "reason": str(d.get("reason", "gagal"))}
+
+
 # ---------------------------------------------------------------- layar penahan saat offline
 
 func _block(text: String) -> void:

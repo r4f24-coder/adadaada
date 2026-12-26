@@ -36,6 +36,7 @@ const TAB_NAMES := {0: "UPGRADE", 1: "PENJAGA", 2: "TRADE", 3: "BINGKAI", 4: "PO
 var gc_nodes: Array = []      # kontrol tab GACHA (sementara: segera hadir)
 var tab_btn_map := {}
 var tab := 0
+var box: ColorRect
 var tr_nodes: Array = []      # kontrol tab TRADE
 var tr_price: Label
 var tr_info: Label
@@ -61,7 +62,7 @@ var note: Label
 func _ready() -> void:
 	size = Vector2(1280, 720)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var box := ColorRect.new()
+	box = ColorRect.new()
 	box.color = Color(0.1, 0.12, 0.22, 0.94)
 	box.position = Vector2(320, 60)
 	box.size = Vector2(640, 390)
@@ -142,6 +143,8 @@ func _show_tab(idx: int) -> void:
 	for k in tab_btn_map:
 		tab_btn_map[k].disabled = int(k) == idx
 	note.text = ""
+	box.size.y = 540.0 if idx == 2 else 390.0
+	note.position.y = 568.0 if idx == 2 else 414.0
 	_refresh()
 
 
@@ -300,6 +303,11 @@ var fetch_kind := "kage"       # koin yang harganya sedang diambil
 var tr_sel: Dictionary = {}    # tombol pilih koin
 var tr_big: Dictionary = {}    # ikon besar per koin
 var tr_small: Dictionary = {}  # ikon kecil jumlah koin per koin
+var tr_chart: Control          # grafik harga
+var tr_rows: VBoxContainer     # isi tabel riwayat trade
+var mk_points := {"kage": [], "jounin": []}   # titik grafik dari server per koin
+var mk_trades: Array = []      # riwayat trade semua pemain dari server
+var trading := false
 
 
 func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
@@ -368,7 +376,7 @@ func _build_trade() -> void:
 		tr_big[kind] = _tr_icon(kind, Vector2(372, 196), Vector2(52, 52))
 	_tr_label("=", Vector2(432, 200), 34, Color(1, 1, 1, 0.8), 40)
 	_tr_icon("shadow", Vector2(478, 196), Vector2(48, 48))
-	tr_price = _tr_label("...", Vector2(540, 198), 34, Color("ffe27a"), 400)
+	tr_price = _tr_label("...", Vector2(540, 200), 30, Color("ffe27a"), 210)
 	tr_price.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	tr_info = _tr_label("", Vector2(336, 250), 16, Color(1, 1, 1, 0.65), 608)
 	_tr_icon("shadow", Vector2(372, 280), Vector2(32, 32))
@@ -381,6 +389,68 @@ func _build_trade() -> void:
 	tr_buy = _tr_button("BELI 1 KAGE", Vector2(356, 324), Vector2(190, 60), _tr_buy)
 	tr_sell = _tr_button("JUAL 1 KAGE", Vector2(560, 324), Vector2(190, 60), _tr_sell)
 	_tr_button("REFRESH", Vector2(764, 324), Vector2(160, 60), _fetch_price)
+	# grafik harga (kotak hijau di kanan harga)
+	tr_chart = load("res://modes/tower/price_chart.gd").new()
+	tr_chart.position = Vector2(756, 186)
+	tr_chart.size = Vector2(182, 84)
+	add_child(tr_chart)
+	tr_nodes.append(tr_chart)
+	# tabel riwayat trade semua pemain (bisa digulir)
+	_tr_label("RIWAYAT TRADE SEMUA PEMAIN", Vector2(336, 406), 17, Color(1, 1, 1, 0.85), 608)
+	var head := HBoxContainer.new()
+	head.position = Vector2(344, 432)
+	head.add_theme_constant_override("separation", 0)
+	add_child(head)
+	tr_nodes.append(head)
+	for c in [["WAKTU", 120], ["PEMAIN", 190], ["KOIN", 90], ["AKSI", 80], ["HARGA", 120]]:
+		head.add_child(_row_label(str(c[0]), int(c[1]), Color(1, 1, 1, 0.5)))
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(344, 456)
+	sc.size = Vector2(592, 104)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(sc)
+	tr_nodes.append(sc)
+	tr_rows = VBoxContainer.new()
+	tr_rows.add_theme_constant_override("separation", 2)
+	sc.add_child(tr_rows)
+	_fill_history()
+
+
+func _row_label(t: String, w: int, col: Color) -> Label:
+	var l := Label.new()
+	l.text = t
+	l.custom_minimum_size = Vector2(w, 22)
+	l.add_theme_font_size_override("font_size", 16)
+	l.add_theme_color_override("font_color", col)
+	l.clip_text = true
+	return l
+
+
+func _when(t: int) -> String:
+	var off: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var d: Dictionary = Time.get_datetime_dict_from_unix_time(t + off)
+	return "%02d/%02d %02d:%02d" % [int(d["day"]), int(d["month"]), int(d["hour"]), int(d["minute"])]
+
+
+func _fill_history() -> void:
+	for c in tr_rows.get_children():
+		c.queue_free()
+	if mk_trades.is_empty():
+		var e := _row_label("Belum ada trade." if Game.server_on() else "Riwayat hanya tersedia saat online.", 592, Color(1, 1, 1, 0.5))
+		tr_rows.add_child(e)
+		return
+	for t in mk_trades:
+		var buy: bool = str(t.get("side", "")) == "buy"
+		var kind: String = str(t.get("coin", ""))
+		var col: Color = Color("7bd88f") if buy else Color("ff9f9f")
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 0)
+		row.add_child(_row_label(_when(int(t.get("t", 0))), 120, Color(1, 1, 1, 0.75)))
+		row.add_child(_row_label(str(t.get("nick", "?")), 190, Color.WHITE))
+		row.add_child(_row_label(str(Game.COIN_TITLE.get(kind, kind)), 90, Color("ffe27a")))
+		row.add_child(_row_label("BELI" if buy else "JUAL", 80, col))
+		row.add_child(_row_label(_fmt(int(t.get("price", 0))), 120, Color(1, 1, 1, 0.85)))
+		tr_rows.add_child(row)
 
 
 func _tr_pick(kind: String) -> void:
@@ -392,12 +462,30 @@ func _tr_pick(kind: String) -> void:
 
 
 func _tr_buy() -> void:
-	note.text = Game.buy_coin(tr_coin)
-	_refresh()
+	_tr_do("buy")
 
 
 func _tr_sell() -> void:
-	note.text = Game.sell_coin(tr_coin)
+	_tr_do("sell")
+
+
+func _tr_do(side: String) -> void:
+	if not Game.server_on():
+		note.text = Game.buy_coin(tr_coin) if side == "buy" else Game.sell_coin(tr_coin)
+		_refresh()
+		return
+	if trading:
+		return
+	trading = true
+	note.text = "Menghubungi server..."
+	var d: Dictionary = await Game.api().trade(tr_coin, side, float(Game.prices[tr_coin]["price"]))
+	trading = false
+	if bool(d.get("ok", false)):
+		note.text = ""
+		_fetch_price()
+	else:
+		var r: String = str(d.get("reason", "gagal"))
+		note.text = r.substr(0, 1).to_upper() + r.substr(1)
 	_refresh()
 
 
@@ -406,6 +494,33 @@ func _fetch_price() -> void:
 		return
 	fetching = true
 	fetch_kind = tr_coin
+	fetch_step = 0
+	if Game.server_on():
+		_fetch_server()
+		return
+	_request_price()
+
+
+## Harga + grafik + riwayat dari server. Bila server tidak punya harga, pakai harga internet klien (cadangan).
+func _fetch_server() -> void:
+	tr_info.text = "Mengambil harga..."
+	var kind := fetch_kind
+	var d: Dictionary = await Game.api().market(kind, float(Game.prices[kind]["price"]))
+	if not is_instance_valid(self):
+		return
+	if not bool(d.get("ok", false)):
+		fetching = false
+		tr_info.text = "Server: %s. Tekan REFRESH." % str(d.get("reason", "gagal"))
+		_refresh()
+		return
+	mk_points[kind] = Array(d.get("points", []))
+	mk_trades = Array(d.get("trades", []))
+	_fill_history()
+	if float(d.get("price", 0.0)) > 0.0:
+		fetching = false
+		Game.set_price(kind, float(d["price"]), "Server" if str(d.get("src", "")) == "server" else "Klien")
+		_refresh()
+		return
 	fetch_step = 0
 	_request_price()
 
@@ -472,6 +587,7 @@ func _refresh_trade() -> void:
 				tr_big[kind].visible = kind == tr_coin
 			if tr_small[kind] != null:
 				tr_small[kind].visible = kind == tr_coin
+	tr_chart.set_points(mk_points[tr_coin] if Game.server_on() else Game.price_hist[tr_coin])
 	tr_buy.text = "BELI 1 %s" % title
 	tr_sell.text = "JUAL 1 %s" % title
 	var pd: Dictionary = Game.prices[tr_coin]

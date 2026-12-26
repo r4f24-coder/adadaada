@@ -871,6 +871,7 @@ static var prices := {
 	"kage": {"price": 0.0, "prev": 0.0, "time": 0, "src": ""},
 	"jounin": {"price": 0.0, "prev": 0.0, "time": 0, "src": ""},
 }
+static var price_hist := {"kage": [], "jounin": []}   # titik harga sesi ini [[waktu, harga], ...] (grafik mode offline)
 const PRICE_FRESH_SEC := 180       # trade hanya boleh bila harga diambil < 3 menit lalu
 const COIN_TITLE := {"kage": "KAGE", "jounin": "JOUNIN"}
 
@@ -883,6 +884,10 @@ static func set_price(kind: String, price: float, src: String) -> void:
 	d["price"] = price
 	d["src"] = src
 	d["time"] = int(Time.get_unix_time_from_system())
+	var h: Array = price_hist[kind]
+	h.append([int(d["time"]), int(round(price))])
+	if h.size() > 200:
+		h.pop_front()
 
 
 static func price_fresh(kind: String = "kage") -> bool:
