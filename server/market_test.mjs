@@ -39,15 +39,23 @@ assert.equal(r.ok, true); assert.equal(r.profile.jounin, 4); assert.equal(r.prof
 console.log("ok - beli 1 Jounin di harga server");
 age(40);
 r = await call("/trade", { token: a.token, profile: prof("pemain1"), coin: "jounin", side: "sell" });
-assert.equal(r.ok, true); assert.equal(r.profile.jounin, 3);
-console.log("ok - jual 1 Jounin");
+assert.equal(r.ok, false);
+console.log("ok - jual Jounin ditolak:", r.reason);
+age(40);
+r = await call("/trade", { token: a.token, profile: prof("pemain1"), coin: "kage", side: "buy" });
+assert.equal(r.ok, true);
+console.log("ok - beli 1 Kage");
+age(40);
+r = await call("/trade", { token: a.token, profile: prof("pemain1"), coin: "kage", side: "sell" });
+assert.equal(r.ok, true);
+console.log("ok - jual 1 Kage");
 age(40);
 r = await call("/trade", { token: a.token, profile: prof("pemain1"), coin: "kage", side: "sell" });
 assert.equal(r.ok, false); assert.equal(r.profile, undefined);
 console.log("ok - jual Kage tanpa punya: ditolak dengan alasan", r.reason);
 
 const mk = await call("/market", { token: b.token, coin: "jounin" });
-assert.equal(mk.trades.length, 2); assert.equal(mk.trades[0].side, "sell"); assert.equal(mk.trades[0].nick, "Pemain1");
+assert.equal(mk.trades.length, 3); assert.equal(mk.trades[0].side, "sell"); assert.equal(mk.trades[0].coin, "kage"); assert.equal(mk.trades[0].nick, "Pemain1");
 console.log("ok - pemain lain melihat riwayat semua pemain:", mk.trades.map((x) => `${x.nick} ${x.side} ${x.coin} ${x.price}`).join(" | "));
 
 // server tidak bisa ambil harga: pakai harga cadangan dari klien hanya bila dalam batas

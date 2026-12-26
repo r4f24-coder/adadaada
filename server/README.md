@@ -35,7 +35,7 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 - Belum ditutup: kartu rekaan dengan stat wajar masih bisa masuk pelan-pelan (dibatasi `CARD_RATE`/`CARD_SLACK`); menutupnya butuh endpoint drop di server.
 - Cadangan (`*_SLACK`) kini berupa jatah yang terisi pelan (`BANK_REFILL_SEC`, disimpan server di `profile.bank`), bukan hadiah tiap sinkron: sebelumnya sinkron berulang cepat bisa mengambil cadangan berkali-kali.
 - Kage yang jatuh lalu langsung dijual sebelum sinkron berikutnya diterima (jumlah Kage tidak berubah tapi ShadowCoin naik sebesar harga Kage). Syaratnya: lonjakan minimal `KAGE_PRICE_MIN`, tidak lebih dari `KAGE_PRICE_MAX` per Kage, dan jumlahnya dalam jatah drop Kage (`KAGE_DROP_SLACK` 2, isi ulang 2 per jam). Konsekuensinya: pemalsu bisa mengklaim penjualan Kage palsu sebanyak jatah itu; tidak bisa dibedakan dari penjualan asli tanpa bukti drop dari server.
-- JouninCoin juga bisa dibeli/dijual (harga ETH rupiah): kenaikan Jounin di luar jatah drop dihitung dibeli (ShadowCoin keluar minimal `JOUNIN_PRICE_MIN` per koin), penurunan dihitung dijual (maksimal `JOUNIN_PRICE_MAX` per koin). Jounin hasil drop yang dijual sebelum tersinkron dibatasi `JOUNIN_HID_SLACK` (10, isi ulang tiap `JOUNIN_HID_SEC` 30 menit). Sesuaikan batas harga bila ETH keluar dari rentang Rp15 juta sampai Rp100 juta.
+- JouninCoin juga bisa dibeli/dijual (harga ETH rupiah): kenaikan Jounin di luar jatah drop dihitung dibeli (ShadowCoin keluar minimal `JOUNIN_PRICE_MIN` per koin), penurunan dihitung dijual (maksimal `JOUNIN_PRICE_MAX` per koin). JouninCoin tidak bisa dijual (hanya dibeli). Sesuaikan batas harga bila ETH keluar dari rentang Rp15 juta sampai Rp100 juta.
 - Tes: `node --experimental-sqlite server/kage_test.mjs`.
 
 

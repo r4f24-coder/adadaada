@@ -93,27 +93,18 @@ t("jual kage memberi jatah, kage dibeli dihitung", () => {
   const buy = clone(o2); buy.kage = 1; buy.shadow = 3e9 - 1.6e9;
   assert.equal(validate(o2, buy, 5).ok, true);
 });
-t("jual dan beli Jounin (harga ETH) diterima, harga palsu ditolak", () => {
-  const o = base(); o.jounin = 5; o.shadow = 0;
-  const sell = clone(o); sell.jounin = 3; sell.shadow = 2 * 3e7;
-  assert.equal(validate(o, sell, 5).ok, true);
+t("beli Jounin diterima, tanpa bayar atau di bawah harga minimum ditolak, jual Jounin tidak memberi ShadowCoin", () => {
   const o2 = base(); o2.shadow = 1e8;
   const buy = clone(o2); buy.jounin = 2; buy.shadow = 1e8 - 2 * 3e7;
   assert.equal(validate(o2, buy, 5).ok, true);
-  const free = clone(o2); free.jounin = 10; free.shadow = 1e8;   // jounin naik 10 tanpa bayar dan melebihi jatah drop
-  assert.equal(validate(Object.assign(clone(o2), { bank: { jounin: 0, kage: 0, jhid: 0 } }), free, 1).ok, false);
-  const cheap = clone(o2); cheap.jounin = 20; cheap.shadow = 1e8 - 20 * 1e6;   // beli di bawah harga minimum
-  assert.equal(validate(Object.assign(clone(o2), { bank: { jounin: 0, kage: 0, jhid: 0 } }), cheap, 1).ok, false);
-  const dear = clone(o); dear.jounin = 4; dear.shadow = 5e8;   // jual 1 Jounin dengan harga jauh di atas batas
-  assert.equal(validate(Object.assign(clone(o), { bank: { kage: 0, jhid: 0 } }), dear, 5).ok, false);
-});
-t("Jounin hasil drop dijual dalam satu jendela sinkron diterima, jatahnya terbatas", () => {
-  const o = base(), x = clone(o); x.shadow += 3e7;   // 1 Jounin jatuh lalu dijual sebelum sinkron
-  const v = validate(o, x, 20);
-  assert.equal(v.ok, true);
-  assert.ok(v.profile.bank.jhid < 10);
-  const big = clone(o); big.shadow += 1e10;   // jauh melebihi jatah Kage dan Jounin
-  assert.equal(validate(o, big, 20).ok, false);
+  const nobank = () => Object.assign(clone(o2), { bank: { jounin: 0, kage: 0 } });
+  const free = clone(o2); free.jounin = 10;
+  assert.equal(validate(nobank(), free, 1).ok, false);
+  const cheap = clone(o2); cheap.jounin = 20; cheap.shadow = 1e8 - 20 * 1e6;
+  assert.equal(validate(nobank(), cheap, 1).ok, false);
+  const o = base(); o.jounin = 5; o.shadow = 0; o.bank = { kage: 0 };
+  const sell = clone(o); sell.jounin = 3; sell.shadow = 6e7;
+  assert.equal(validate(o, sell, 5).ok, false);
 });
 t("trade di server: beli, jual, saldo kurang", () => {
   const p = base(); p.shadow = 1e8; p.jounin = 1;
@@ -121,8 +112,7 @@ t("trade di server: beli, jual, saldo kurang", () => {
   assert.equal(b.ok, true); assert.equal(b.profile.jounin, 2); assert.equal(b.profile.shadow, 1e8 - 2.7e7);
   const s2 = applyTrade(p, "kage", "sell", 9e8);
   assert.equal(s2.ok, false);   // tidak punya kage
-  const s3 = applyTrade(p, "jounin", "sell", 2.7e7);
-  assert.equal(s3.ok, true); assert.equal(s3.profile.jounin, 0); assert.equal(s3.profile.shadow, 1e8 + 2.7e7);
+  assert.equal(applyTrade(p, "jounin", "sell", 2.7e7).ok, false);   // Jounin hanya bisa dibeli
   assert.equal(applyTrade(p, "kage", "buy", 9e8).ok, false);   // ShadowCoin kurang
   assert.equal(applyTrade(p, "emas", "buy", 1).ok, false);
   assert.equal(applyTrade(p, "jounin", "buy", 0).ok, false);

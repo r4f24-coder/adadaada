@@ -470,6 +470,9 @@ func _tr_sell() -> void:
 
 
 func _tr_do(side: String) -> void:
+	if side == "sell" and tr_coin == "jounin":
+		note.text = "JouninCoin tidak bisa dijual"
+		return
 	if not Game.server_on():
 		note.text = Game.buy_coin(tr_coin) if side == "buy" else Game.sell_coin(tr_coin)
 		_refresh()
@@ -590,6 +593,7 @@ func _refresh_trade() -> void:
 	tr_chart.set_points(mk_points[tr_coin] if Game.server_on() else Game.price_hist[tr_coin])
 	tr_buy.text = "BELI 1 %s" % title
 	tr_sell.text = "JUAL 1 %s" % title
+	tr_sell.visible = tab == 2 and tr_coin != "jounin"   # JouninCoin hanya bisa dibeli
 	var pd: Dictionary = Game.prices[tr_coin]
 	var price: int = Game.coin_price(tr_coin)
 	if price > 0:
