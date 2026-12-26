@@ -11,9 +11,10 @@ const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const CardView = preload("res://scripts/card_view.gd")
 const StarRow = preload("res://scripts/star_row.gd")
+const AnimIcon = preload("res://scripts/anim_icon.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
-const COIN_PATH := "res://modes/tower/images/kagecoin.png"
+const COIN_ANIM := "res://modes/tower/images/kagecoin_anim.png"
 
 var tower = null
 var status: Label
@@ -94,17 +95,16 @@ func _label(t: String, pos: Vector2, fs: int, col: Color, w: float, al: int, par
 	return l
 
 
+## Ikon KageCoin mengkilap (beranimasi); bingkainya berisi aura, jadi digambar lebih besar dari koinnya.
 func _coin_icon(pos: Vector2, sz: Vector2, parent: Node) -> void:
-	if not ResourceLoader.exists(COIN_PATH):
-		return
-	var t := TextureRect.new()
-	t.texture = load(COIN_PATH)
-	t.position = pos
-	t.size = sz
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(t)
+	var a = AnimIcon.new()
+	if a.setup(COIN_ANIM, 8.0 / 9.0):
+		a.position = pos - sz * 0.3
+		a.size = sz * 1.6
+		a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(a)
+	else:
+		a.free()
 
 
 func _fmt(v: int) -> String:
@@ -238,20 +238,8 @@ func _build_detail(d: Dictionary) -> void:
 
 	# merah: profil (lingkaran level + nama)
 	_box(detail, Vector2(124, 108), Vector2(616, 64))
-	var lv: int = Game.level_of(int(d.get("xp", 0)))
-	var ring := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.16, 0.2, 0.36, 1)
-	sb.set_corner_radius_all(26)
-	sb.border_color = Color("ffd166")
-	sb.set_border_width_all(3)
-	ring.add_theme_stylebox_override("panel", sb)
-	ring.position = Vector2(134, 114)
-	ring.size = Vector2(52, 52)
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	detail.add_child(ring)
-	_label("%d" % lv, Vector2(134, 124), 22, Color("ffd166"), 52, HORIZONTAL_ALIGNMENT_CENTER, detail)
-	_label(str(d.get("name", "?")), Vector2(200, 112), 32, Color.WHITE, 420, HORIZONTAL_ALIGNMENT_LEFT, detail)
+	var lv: int = Game.level_of(int(d.get("xp", 0)))   # hanya untuk teks "Level akun"
+	_label(str(d.get("name", "?")), Vector2(134, 112), 32, Color.WHITE, 420, HORIZONTAL_ALIGNMENT_LEFT, detail)
 	_label("Level akun %d" % lv, Vector2(560, 124), 17, Color(1, 1, 1, 0.6), 170, HORIZONTAL_ALIGNMENT_RIGHT, detail)
 
 	# biru: KageCoin besar di tengah + total ShadowCoin kecil
@@ -263,14 +251,11 @@ func _build_detail(d: Dictionary) -> void:
 	var x0: float = 124.0 + (616.0 - (tw + 76.0)) * 0.5
 	_coin_icon(Vector2(x0, 196), Vector2(64, 64), detail)
 	_label(big, Vector2(x0 + 76.0, 190), fs, Color("ffe27a"), tw + 20.0, HORIZONTAL_ALIGNMENT_LEFT, detail)
-	var price: int = int(d.get("price", 0))
-	var tot: String = "total jika ditukar: %s ShadowCoin  (1 KageCoin = %s)" % [_fmt(int(float(d.get("shadow_total", 0)))), _fmt(price)] if price > 0 else "total ShadowCoin: harga belum tersedia"
-	_label("KAGECOIN", Vector2(124, 258), 15, Color(1, 1, 1, 0.55), 616, HORIZONTAL_ALIGNMENT_CENTER, detail)
-	_label(tot, Vector2(124, 276), 14, Color(1, 1, 1, 0.6), 616, HORIZONTAL_ALIGNMENT_CENTER, detail)
+	_label("KAGECOIN", Vector2(124, 262), 15, Color(1, 1, 1, 0.55), 616, HORIZONTAL_ALIGNMENT_CENTER, detail)
 
 	# kartu
 	var cards: Array = Array(d.get("cards", []))
-	_label("KARTU LEGENDA  (%d)    kartu Biasa: %d" % [cards.size(), int(d.get("common", 0))], Vector2(124, 306), 17, Color("ffd166"), 616, HORIZONTAL_ALIGNMENT_LEFT, detail)
+	_label("KARTU LEGENDA  (%d)" % cards.size(), Vector2(124, 306), 17, Color("ffd166"), 616, HORIZONTAL_ALIGNMENT_LEFT, detail)
 	var cs := ScrollContainer.new()
 	cs.position = Vector2(124, 330)
 	cs.size = Vector2(616, 140)
@@ -328,7 +313,7 @@ func _build_detail(d: Dictionary) -> void:
 	# kuning: riwayat transaksi
 	_label("RIWAYAT TRANSAKSI", Vector2(124, 478), 17, Color("ffd166"), 400, HORIZONTAL_ALIGNMENT_LEFT, detail)
 	var hx := 124.0
-	for c in [["WAKTU", 130.0], ["JENIS", 150.0], ["AKSI", 120.0], ["HARGA", 330.0], ["DENGAN", 270.0]]:
+	for c in [["WAKTU", 130.0], ["JENIS", 150.0], ["AKSI", 120.0], ["HARGA", 330.0]]:
 		_label(str(c[0]), Vector2(hx, 500), 14, Color(1, 1, 1, 0.5), float(c[1]), HORIZONTAL_ALIGNMENT_LEFT, detail)
 		hx += float(c[1])
 	var hs := ScrollContainer.new()
@@ -359,7 +344,6 @@ func _build_detail(d: Dictionary) -> void:
 		row.add_child(_cell(kname, 150, kcol))
 		row.add_child(_cell("JUAL" if sell else "BELI", 120, Color("ff9fb0") if sell else Color("7bd88f")))
 		row.add_child(_cell(pr, 330, Color.WHITE))
-		row.add_child(_cell(str(h.get("who", "")), 270, Color(1, 1, 1, 0.7)))
 		hv.add_child(row)
 
 

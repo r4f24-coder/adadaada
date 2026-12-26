@@ -161,5 +161,5 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 
 ## Rank KageCoin (tombol piala RANK di samping GACHA)
 - `rank_menu.gd` (dibuka lewat `open_menu("rank")`, ikon `images/menu_rank.png` dibuat `tools/make_rank_icon.py`, posisi di `MENU_ICONS` pada `hud.gd`). Tabel sederhana: nomor, nickname, jumlah KageCoin + ikon. Hanya pemain dengan KageCoin >= 1 yang masuk (saldo jadi 0 = keluar otomatis; hasil jual kartu yang belum diambil ikut dihitung). Menampilkan posisi sendiri di bawah.
-- Ketuk satu baris = popup detail: profil (level akun + nama), ninja penjaga 1 (idle, bintang, level), KageCoin besar di tengah dengan total ShadowCoin kecil (KageCoin x harga server), kartu Legenda miliknya (tag "dipakai"/"dijual", jumlah kartu Biasa), dan riwayat transaksi (trade koin + jual/beli kartu).
+- Ketuk satu baris = popup detail: profil (level akun + nama), ninja penjaga 1 (idle, bintang, level), KageCoin besar di tengah dengan total ShadowCoin kecil (KageCoin x harga server), kartu Legenda miliknya (tag "dipakai"/"dijual"), dan riwayat transaksi (trade koin + jual/beli kartu).
 - Server: `/rank` (maks `CFG.RANK_LIMIT` = 100) dan `/rank_player` (id = kunci akun); tes `server/rank_test.mjs`. Semua pemain terlihat oleh semua pemain (belum ada opsi sembunyi).
