@@ -164,7 +164,10 @@ const LEVEL_MAX := 150                 # level akun maksimal (dari XP)
 const NINJA_MAX := 150                 # level ninja maksimal (dibeli dengan ShadowCoin)
 const NINJA_STEP := {"hp": 0.05, "atk": 0.04, "ch": 0.004}   # bonus stat per level ninja di atas level 1
 const STAR_MAX := 5
-const STAR_COST := [10, 20, 40, 80, 160]                           # fragmen untuk naik ke bintang berikutnya
+const STAR_COST := [50, 100, 150, 200, 250]                        # fragmen untuk naik ke bintang berikutnya
+const STAR_BONUS := [0, 10, 25, 45, 70, 100]                       # HP dan ATK +% TOTAL di bintang 0..5 (pengali di atas level + kartu)
+const STAR_CHAKRA := 5                                             # chakra +% tiap bintang
+const STAR_CRIT := 2                                               # peluang crit +% tiap bintang
 static var ninja_lv := {}     # id karakter -> level ninja (1..150), terpisah dari level akun
 static var stars := {}        # id karakter -> jumlah bintang
 static var fragments := {}    # id karakter -> fragmen (dari gacha)
@@ -768,7 +771,7 @@ static func card_bonus(nid: String, stat: String) -> float:
 
 ## [peluang crit, pengali damage crit] ninja.
 static func char_crit(nid: String) -> Vector2:
-	return Vector2(CRIT_BASE + card_bonus(nid, "crit") / 100.0, CRIT_DMG_BASE + card_bonus(nid, "cdmg") / 100.0)
+	return Vector2(CRIT_BASE + (card_bonus(nid, "crit") + float(star_of(nid) * STAR_CRIT)) / 100.0, CRIT_DMG_BASE + card_bonus(nid, "cdmg") / 100.0)
 
 
 static func card_text(c: Dictionary) -> String:
@@ -993,9 +996,18 @@ static func ninja_level(id: String) -> int:
 	return clampi(int(ninja_lv.get(id, 1)), 1, NINJA_MAX)
 
 
-## Pengali stat dari level ninja: 1 + bonus per level x (level - 1).
+## Pengali stat ninja: (1 + bonus level + kartu), lalu bintang: HP/ATK dikali (1 + STAR_BONUS), chakra ditambah.
 static func char_up_mult(id: String, kind: String) -> float:
-	return 1.0 + float(NINJA_STEP[kind]) * float(ninja_level(id) - 1) + card_bonus(id, kind) / 100.0
+	var m: float = 1.0 + float(NINJA_STEP[kind]) * float(ninja_level(id) - 1) + card_bonus(id, kind) / 100.0
+	var st: int = clampi(star_of(id), 0, STAR_MAX)
+	if kind == "ch":
+		return m + float(st * STAR_CHAKRA) / 100.0
+	return m * (1.0 + float(STAR_BONUS[st]) / 100.0)
+
+
+## Teks bonus total pada bintang `st` (untuk menu).
+static func star_text(st: int) -> String:
+	return "HP/ATK +%d%%  CHAKRA +%d%%  CRIT +%d%%" % [int(STAR_BONUS[st]), st * STAR_CHAKRA, st * STAR_CRIT]
 
 
 ## Biaya ShadowCoin untuk naik dari level L ke L+1: 800 + 120 x L^1,5 (L=1: 920, L=50: 43.000, L=100: 120.800).

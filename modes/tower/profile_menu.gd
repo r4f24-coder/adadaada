@@ -101,7 +101,7 @@ func _ready() -> void:
 	st_btn = Button.new()
 	st_btn.position = Vector2(130, 154)
 	st_btn.size = Vector2(280, 50)
-	st_btn.add_theme_font_size_override("font_size", 16)
+	st_btn.add_theme_font_size_override("font_size", 12)
 	st_btn.pressed.connect(_star)
 	add_child(st_btn)
 
@@ -116,7 +116,7 @@ func _ready() -> void:
 	# kanan: info semua stat ninja
 	_box(Vector2(742, 112), Vector2(418, 190))
 	in_name = _label("", Vector2(754, 114), 28, Color("ffe27a"), 396, HORIZONTAL_ALIGNMENT_LEFT)
-	lv_eff = _label("", Vector2(754, 150), 17, Color("ffd166"), 396, HORIZONTAL_ALIGNMENT_LEFT)
+	lv_eff = _label("", Vector2(754, 150), 16, Color("ffd166"), 396, HORIZONTAL_ALIGNMENT_LEFT)
 	lv_hint = _label("", Vector2(754, 224), 17, Color("9ee8ff"), 396, HORIZONTAL_ALIGNMENT_LEFT)
 	in_card = _label("", Vector2(754, 250), 15, Color("d9a8ff"), 396, HORIZONTAL_ALIGNMENT_LEFT)
 
@@ -379,10 +379,10 @@ func _refresh() -> void:
 	star_row.setup(st, Game.STAR_MAX)
 	st_name.text = "BINTANG %d/%d" % [st, Game.STAR_MAX]
 	if cost < 0:
-		st_btn.text = "BINTANG MAKS"
+		st_btn.text = "BINTANG MAKS\n%s" % Game.star_text(st)
 		st_btn.disabled = true
 	else:
-		st_btn.text = "NAIK BINTANG   FRAGMEN %d/%d" % [Game.fragments_of(sid), cost]
+		st_btn.text = "NAIK BINTANG   FRAGMEN %d/%d\nlalu %s" % [Game.fragments_of(sid), cost, Game.star_text(st + 1)]
 		st_btn.disabled = Game.fragments_of(sid) < cost
 	var lv: int = Game.ninja_level(sid)
 	lv_title.text = "LEVEL %d / %d" % [lv, Game.NINJA_MAX]
@@ -419,9 +419,9 @@ func _refresh() -> void:
 
 
 func _stat_line(sid: String, key: String, nm: String, lv: int) -> String:
-	var base: float = float(Game.NINJA_STEP[key]) * 100.0 * float(lv - 1)
+	var total: float = (Game.char_up_mult(sid, key) - 1.0) * 100.0   # level + kartu + bintang
 	var cb: float = Game.card_bonus(sid, key)
-	var s: String = "%s +%d%%" % [nm, int(round(base + cb))]
+	var s: String = "%s +%d%%" % [nm, int(round(total))]
 	if cb > 0.0:
 		s += "   (kartu +%d%%)" % int(round(cb))
 	return s

@@ -53,7 +53,7 @@ t("fragmen naik tanpa gacha ditolak", () => {
   assert.match(validate(o, x, 30).reason, /fragmen/);
 });
 t("naik bintang dengan fragmen diterima, tanpa fragmen ditolak", () => {
-  const o = base(); o.frags.naruto = 10;
+  const o = base(); o.frags.naruto = 50;
   const ok = clone(o); ok.frags.naruto = 0; ok.stars.naruto = 1;
   assert.equal(validate(o, ok, 30).ok, true);
   const cheat = clone(o); cheat.stars.naruto = 5;

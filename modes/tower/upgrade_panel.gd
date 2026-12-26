@@ -897,7 +897,7 @@ func _refresh_hero() -> void:
 		hr_star_btn.disabled = Game.fragments_of(id) < cost
 	var lv: int = Game.ninja_level(id)
 	hr_lv.text = "LEVEL NINJA  %d / %d" % [lv, Game.NINJA_MAX]
-	hr_eff.text = "HP +%d%%    ATK +%d%%    CHAKRA +%d%%" % [int(round(float(Game.NINJA_STEP["hp"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["atk"]) * 100.0 * (lv - 1))), int(round(float(Game.NINJA_STEP["ch"]) * 100.0 * (lv - 1)))]
+	hr_eff.text = "HP +%d%%    ATK +%d%%    CHAKRA +%d%%" % [int(round((Game.char_up_mult(id, "hp") - 1.0) * 100.0)), int(round((Game.char_up_mult(id, "atk") - 1.0) * 100.0)), int(round((Game.char_up_mult(id, "ch") - 1.0) * 100.0))]
 	hr_next.text = "Level akun (dari XP) terpisah dari level ninja. Tiap level ninja: HP +5%, ATK +4%, chakra +0,4%."
 	var c1: int = Game.ninja_cost(id)
 	if c1 < 0:
