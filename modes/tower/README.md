@@ -34,6 +34,7 @@ Taruh gambar baru mode ini di `images/`.
 ## Tampilan (HUD)
 - Kiri atas: bulatan ikon, bar HP (merah), chakra (biru muda), nama, lalu level + XP (hijau).
 - Ikon pemain: taruh gambar di `images/avatar_<id karakter>.png` (mis. `avatar_hiruzen.png`) atau `images/avatar.png` untuk semua. Tanpa gambar: warna karakter + huruf awal.
+- Aset dari GIF/PNG kiriman dibuat lewat `tools/make_profile_assets.py` (avatar strip 10 fps + gambar diam, banner 6x5 + thumb, fragmen). Sudah ada untuk naruto, minato, hashirama, madara, tatsumaki; Hiruzen belum punya avatar.
 - Kanan atas: jumlah koin dengan latar gelap. HP tower: bar kecil oranye di bawah tower.
 
 ## Tabel XP per level
