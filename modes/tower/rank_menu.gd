@@ -313,7 +313,7 @@ func _build_detail(d: Dictionary) -> void:
 	# kuning: riwayat transaksi
 	_label("RIWAYAT TRANSAKSI", Vector2(124, 478), 17, Color("ffd166"), 400, HORIZONTAL_ALIGNMENT_LEFT, detail)
 	var hx := 124.0
-	for c in [["WAKTU", 130.0], ["JENIS", 150.0], ["AKSI", 120.0], ["HARGA", 330.0]]:
+	for c in [["WAKTU", 130.0], ["JENIS", 150.0], ["AKSI", 120.0], ["HARGA", 600.0]]:
 		_label(str(c[0]), Vector2(hx, 500), 14, Color(1, 1, 1, 0.5), float(c[1]), HORIZONTAL_ALIGNMENT_LEFT, detail)
 		hx += float(c[1])
 	var hs := ScrollContainer.new()
@@ -343,7 +343,10 @@ func _build_detail(d: Dictionary) -> void:
 		row.add_child(_cell(_when(int(h.get("t", 0))), 130, Color(1, 1, 1, 0.75)))
 		row.add_child(_cell(kname, 150, kcol))
 		row.add_child(_cell("JUAL" if sell else "BELI", 120, Color("ff9fb0") if sell else Color("7bd88f")))
-		row.add_child(_cell(pr, 330, Color.WHITE))
+		var who: String = str(h.get("who", ""))
+		if kind == "card" and who != "":
+			pr += ("   ke %s" if sell else "   dari %s") % who   # lawan transaksi kartu
+		row.add_child(_cell(pr, 600, Color.WHITE))
 		hv.add_child(row)
 
 
