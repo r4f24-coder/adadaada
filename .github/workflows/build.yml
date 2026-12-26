@@ -111,15 +111,25 @@ jobs:
           # Cabang "updates" berisi 2 commit: (1) update.pck, (2) build_info_remote.json yang menunjuk ke commit (1).
           # Game mengunduh paket lewat alamat terkunci ke commit (1) sehingga tidak bisa tertukar saat penerbitan.
           rm -rf /tmp/upd && mkdir /tmp/upd
-          cp build/update.pck /tmp/upd/
+          # GitHub menolak berkas > 100 MB, jadi paket juga dipecah jadi potongan 40 MB (update.pck.part00, 01, ...) yang
+          # disambung kembali oleh boot.gd baru. Berkas utuh update.pck hanya disertakan selama < 95 MB, untuk APK lama.
+          SIZE=$(stat -c %s build/update.pck)
+          echo "Ukuran update.pck: $SIZE byte"
+          split -b 41943040 -d -a 2 build/update.pck /tmp/upd/update.pck.part
+          PARTS=$(ls /tmp/upd | grep -c '^update.pck.part')
+          if [ "$SIZE" -lt 99614720 ]; then
+            cp build/update.pck /tmp/upd/
+          else
+            echo "::warning::update.pck $SIZE byte (> 95 MB): hanya terbit berupa potongan; APK lama tanpa dukungan potongan tidak bisa memperbarui, pasang APK baru"
+          fi
           cd /tmp/upd
           git init -q -b updates
           git config user.name "build-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add update.pck
+          git add .
           git commit -qm "pck build ${{ github.run_number }}"
           PCK_COMMIT=$(git rev-parse HEAD)
-          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\", \"commit\": \"$PCK_COMMIT\", \"sig\": \"$SIG\"}" > build_info_remote.json
+          echo "{\"build\": ${{ github.run_number }}, \"sha256\": \"$SHA\", \"commit\": \"$PCK_COMMIT\", \"parts\": $PARTS, \"sig\": \"$SIG\"}" > build_info_remote.json
           cat build_info_remote.json
           git add build_info_remote.json
           git commit -qm "info build ${{ github.run_number }}"

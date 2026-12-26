@@ -6,6 +6,7 @@ extends Control
 const BASE_URL := "https://raw.githubusercontent.com/r4f24-coder/adadaada/updates/"
 const PCK_CACHE := "user://update.pck"
 const PCK_TMP := "user://update.pck.tmp"
+const PART_TMP := "user://update.part.tmp"     # satu potongan paket yang sedang diunduh
 const VER_CACHE := "user://update_build.txt"   # nomor build paket yang tersimpan
 const BAD_CACHE := "user://update_bad.txt"     # nomor build paket yang bikin game gagal buka
 const PENDING := "user://boot_pending"         # ada = boot terakhir belum sampai menu (mode aman)
@@ -32,6 +33,7 @@ var stage := ""
 var remote := {}
 var apk_build := 0
 var tries := 0      # percobaan unduh ulang bila sha256 tidak cocok
+var part_idx := 0   # potongan paket yang sedang diunduh (paket besar dipecah supaya tiap berkas < batas GitHub 100 MB)
 var status_text := ""
 var hold := 0.0     # tahan layar boot agar pesan sempat terbaca
 var lines: Array = []   # riwayat pesan boot ini (juga disimpan ke user://update.log)
@@ -82,6 +84,55 @@ func _pck_url() -> String:
 	if tries > 0:
 		u += ("&" if "?" in u else "?") + "r=%d" % tries
 	return u
+
+
+## Alamat satu potongan paket (update.pck.partNN), terkunci ke commit yang sama.
+func _part_url(i: int) -> String:
+	var c := str(remote.get("commit", ""))
+	var base: String = BASE_URL if c == "" else "https://raw.githubusercontent.com/r4f24-coder/adadaada/%s/" % c
+	var u := "%supdate.pck.part%02d" % [base, i]
+	if tries > 0:
+		u += "?r=%d" % tries
+	return u
+
+
+## Mulai (atau ulangi) unduhan paket. Paket besar dipecah jadi beberapa potongan (info "parts"), yang disambung di sini.
+func _start_download() -> bool:
+	http.timeout = 120.0
+	if int(remote.get("parts", 0)) > 1:
+		_remove(PCK_TMP)
+		part_idx = 0
+		stage = "part"
+		return _request_part()
+	stage = "download"
+	http.download_file = PCK_TMP
+	return http.request(_pck_url()) == OK
+
+
+func _request_part() -> bool:
+	_remove(PART_TMP)
+	http.download_file = PART_TMP
+	return http.request(_part_url(part_idx)) == OK
+
+
+## Sambung potongan yang baru diunduh ke PCK_TMP (dibaca per 4 MB agar hemat memori).
+func _append_part() -> bool:
+	var src := FileAccess.open(PART_TMP, FileAccess.READ)
+	if src == null:
+		return false
+	var dst := FileAccess.open(PCK_TMP, FileAccess.READ_WRITE if FileAccess.file_exists(PCK_TMP) else FileAccess.WRITE)
+	if dst == null:
+		return false
+	dst.seek_end()
+	var left: int = src.get_length()
+	while left > 0:
+		var n: int = mini(left, 4 * 1024 * 1024)
+		dst.store_buffer(src.get_buffer(n))
+		left -= n
+	dst.close()
+	src.close()
+	_remove(PART_TMP)
+	return true
 
 
 func _status(t: String, wait: float = 0.0) -> void:
@@ -173,6 +224,11 @@ func _load_cached_patch() -> void:
 
 func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		if stage == "part" and tries < 2:
+			tries += 1
+			_status("Potongan %d gagal diunduh, mengulang (%d)..." % [part_idx + 1, tries])
+			if _start_download():
+				return
 		_status("Cek pembaruan gagal (hasil %d, kode %d, tahap %s)" % [result, code, stage], 1.5)
 		_next()
 		return
@@ -186,16 +242,28 @@ func _on_done(result: int, code: int, _headers: PackedStringArray, body: PackedB
 		var current := _read_build("res://build_info.json")  # build yang sedang berjalan (APK atau paket)
 		var rb := int(d.get("build", 0))
 		if rb > current and rb > _read_int(BAD_CACHE):
-			stage = "download"
-			http.timeout = 120.0
-			http.download_file = PCK_TMP
-			if http.request(_pck_url()) != OK:
+			if not _start_download():
 				_status("Gagal memulai unduhan", 1.5)
 				_next()
 		else:
 			if not status_text.begins_with("Pembaruan aktif"):
 				_status("Sudah versi terbaru (build %d)" % current)
 			_next()
+	elif stage == "part":
+		if not _append_part():
+			_remove(PCK_TMP)
+			_status("Gagal menyambung potongan paket", 2.0)
+			_next()
+			return
+		part_idx += 1
+		if part_idx < int(remote.get("parts", 0)):
+			if not _request_part():
+				_remove(PCK_TMP)
+				_status("Gagal memulai unduhan potongan %d" % (part_idx + 1), 2.0)
+				_next()
+			return
+		stage = "download"
+		_install_download()
 	elif stage == "download":
 		_install_download()
 
@@ -209,9 +277,7 @@ func _install_download() -> void:
 			# bisa terjadi bila build baru sedang diterbitkan: coba unduh ulang
 			tries += 1
 			_status("Unduhan tidak cocok, mencoba lagi (%d)..." % tries)
-			stage = "download"
-			http.download_file = PCK_TMP
-			if http.request(_pck_url()) == OK:
+			if _start_download():
 				return
 		_status("Unduhan rusak (sha256 tidak cocok), dilewati", 2.0)
 		_next()
@@ -249,10 +315,12 @@ func _install_download() -> void:
 
 
 func _process(delta: float) -> void:
-	if stage == "download" and http != null:
+	if (stage == "download" or stage == "part") and http != null:
 		var total := http.get_body_size()
 		var got := http.get_downloaded_bytes()
-		label.text = "\n".join(lines) + "\nMengunduh pembaruan... %d%%" % (int(100.0 * got / total) if total > 0 else 0)
+		var parts := int(remote.get("parts", 0))
+		var tag := " (bagian %d/%d)" % [part_idx + 1, parts] if stage == "part" else ""
+		label.text = "\n".join(lines) + "\nMengunduh pembaruan%s... %d%%" % [tag, (int(100.0 * got / total) if total > 0 else 0)]
 	if waiting:
 		wait_left -= delta
 		if tapped or wait_left <= 0.0:
