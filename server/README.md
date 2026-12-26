@@ -41,6 +41,6 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 
 ## Trade, harga, dan riwayat (`/market`, `/trade`)
 - Tabel `prices` (harga per koin, dicatat cron `*/5 * * * *` di `wrangler.toml` bentukan workflow dan saat ada yang membuka tab TRADE) dan `trades` (riwayat semua pemain, disimpan 30 hari). `prices` disimpan 3 hari.
-- `/trade` memvalidasi data klien seperti `/sync`, lalu beli/jual 1 koin di harga server (Kage = BTC/IDR, Jounin = ETH/IDR). Harga dari klien hanya dipakai bila server gagal mengambil harga dan harganya dalam `*_PRICE_MIN/MAX`.
+- `/trade` memvalidasi data klien seperti `/sync`, lalu beli/jual 1 koin di harga server (Kage = BTC/IDR, Jounin = ETH/IDR). Sumber harga server berurutan: Coinbase (spot dan exchange-rates, IDR), Indodax, CoinGecko (Indodax sering 403 dan CoinGecko 429 dari Cloudflare). Trade HANYA memakai harga server; harga dari klien (`hint`) hanya untuk tampilan di `/market` bila server gagal, dalam `*_PRICE_MIN/MAX`.
 - Jalur lama (klien mengubah jumlah koin lalu sinkron) masih diterima dengan batas harga di atas supaya klien lama tidak rusak; trade lewat `/trade` tercatat di riwayat, jalur lama tidak.
 - Tes: `node --experimental-sqlite server/market_test.mjs`.

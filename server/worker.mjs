@@ -266,8 +266,8 @@ export function pullGacha(profile, bannerId, count, rng) {
 
 // ---------------------------------------------------------------- trade koin (harga pasar dipegang server)
 export const COINS = {
-  kage: { ind: "btcidr", gecko: "bitcoin", min: "KAGE_PRICE_MIN", max: "KAGE_PRICE_MAX" },
-  jounin: { ind: "ethidr", gecko: "ethereum", min: "JOUNIN_PRICE_MIN", max: "JOUNIN_PRICE_MAX" },
+  kage: { ind: "btcidr", gecko: "bitcoin", cb: "BTC", min: "KAGE_PRICE_MIN", max: "KAGE_PRICE_MAX" },
+  jounin: { ind: "ethidr", gecko: "ethereum", cb: "ETH", min: "JOUNIN_PRICE_MIN", max: "JOUNIN_PRICE_MAX" },
 };
 const PRICE_TTL = 30;        // harga server dianggap segar selama ini (detik)
 const PRICE_STALE = 900;     // bila pengambilan baru gagal, harga setua ini masih boleh dipakai
@@ -278,6 +278,10 @@ const CHART_SEC = 86400;     // grafik 24 jam terakhir
 export function parsePrice(coin, data) {
   const c = COINS[coin];
   if (!c || !isObj(data)) return 0;
+  if (isObj(data.data)) {   // Coinbase: spot {"data":{"amount":"..","currency":"IDR"}} atau exchange-rates {"data":{"rates":{"IDR":".."}}}
+    const cb = isObj(data.data.rates) ? Number(data.data.rates.IDR) : Number(data.data.amount);
+    return Number.isFinite(cb) && cb > 0 ? cb : 0;
+  }
   const a = isObj(data.ticker) ? Number(data.ticker.last) : NaN;
   if (Number.isFinite(a) && a > 0) return a;
   const g = isObj(data[c.gecko]) ? Number(data[c.gecko].idr) : NaN;
@@ -325,9 +329,18 @@ async function fetchJson(url) {
 async function fetchPrice(coin) {
   const c = COINS[coin];
   fetchErrs = [];
-  let p = parsePrice(coin, await fetchJson(`https://indodax.com/api/ticker/${c.ind}`));
-  if (!p) p = parsePrice(coin, await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${c.gecko}&vs_currencies=idr`));
-  return p;
+  // Indodax dan CoinGecko sering menolak server (403 / 429), jadi Coinbase dicoba lebih dulu
+  const urls = [
+    `https://api.coinbase.com/v2/prices/${c.cb}-IDR/spot`,
+    `https://api.coinbase.com/v2/exchange-rates?currency=${c.cb}`,
+    `https://indodax.com/api/ticker/${c.ind}`,
+    `https://api.coingecko.com/api/v3/simple/price?ids=${c.gecko}&vs_currencies=idr`,
+  ];
+  for (const u of urls) {
+    const p = parsePrice(coin, await fetchJson(u));
+    if (p > 0) return p;
+  }
+  return 0;
 }
 
 /** Harga koin dari server: pakai yang segar, ambil baru bila perlu. `hint` (harga dari klien) hanya cadangan bila server tidak bisa mengambil, dan harus dalam batas harga. */
@@ -502,7 +515,8 @@ export default {
       if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
       const coin = String(b.coin), side = String(b.side);
       if (!COINS[coin]) return json({ ok: false, reason: "koin tidak dikenal" });
-      const cur = await marketPrice(env, coin, now, b.hint);
+      const cur = await marketPrice(env, coin, now);   // trade HANYA memakai harga server (harga dari klien tidak dipercaya)
+      if (!(cur.price > 0)) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: "harga server belum tersedia, coba lagi sebentar" }); }
       const r = applyTrade(v.profile, coin, side, cur.price);
       if (!r.ok) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: r.reason }); }
       if (!(await save(env, row, r.profile, row.strikes))) return json(RETRY);

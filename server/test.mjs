@@ -122,6 +122,9 @@ t("membaca harga Indodax / CoinGecko dan riwayat", () => {
   assert.equal(parsePrice("jounin", { ethereum: { idr: 27400000 } }), 27400000);
   assert.equal(parsePrice("jounin", { bitcoin: { idr: 1 } }), 0);
   assert.equal(parsePrice("kage", null), 0);
+  assert.equal(parsePrice("kage", { data: { amount: "905000000.5", currency: "IDR" } }), 905000000.5);
+  assert.equal(parsePrice("jounin", { data: { currency: "ETH", rates: { IDR: "27400000" } } }), 27400000);
+  assert.equal(parsePrice("jounin", { data: { rates: {} } }), 0);
   const c = parseChart({ prices: [[1000000000000, 5], [1000000000500, 6], [1000000900000, 7], ["x", 1]] });
   assert.deepEqual(c.map((r) => r[1]), [6, 7]);
 });
