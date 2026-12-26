@@ -44,3 +44,9 @@ Workflow `.github/workflows/deploy-server.yml` membuat database D1 `shadowbrawl`
 - `/trade` memvalidasi data klien seperti `/sync`, lalu beli/jual 1 koin di harga server (Kage = BTC/IDR, Jounin = ETH/IDR). Sumber harga server berurutan: Coinbase (spot dan exchange-rates, IDR), Indodax, CoinGecko (Indodax sering 403 dan CoinGecko 429 dari Cloudflare). Trade HANYA memakai harga server; harga dari klien (`hint`) hanya untuk tampilan di `/market` bila server gagal, dalam `*_PRICE_MIN/MAX`.
 - Jalur lama (klien mengubah jumlah koin lalu sinkron) masih diterima dengan batas harga di atas supaya klien lama tidak rusak; trade lewat `/trade` tercatat di riwayat, jalur lama tidak.
 - Tes: `node --experimental-sqlite server/market_test.mjs`.
+
+## Pasar kartu Legenda (`/market_*`)
+- Tabel `market` (status new/open/sold/cancelled; kartu disimpan sebagai JSON). Hanya kartu Legenda sah dan tidak sedang dipakai (`sellCheck`), harga bulat `MARKET_PRICE_MIN`..`MARKET_PRICE_MAX` KageCoin, maksimal `MARKET_MAX_LISTINGS` per penjual.
+- Beli: listing dipesan atomik (`UPDATE ... WHERE status='open'`), KageCoin pembeli berkurang dan kartunya masuk dengan id baru; bila penyimpanan kalah balapan, pesanan dikembalikan. Hasil jual masuk ke kolom `accounts.credit` penjual dan ditambahkan ke profilnya pada permintaan `/sync`, `/gacha`, `/trade` atau `/market_*` berikutnya (dikembalikan di field `credit`).
+- Celah kecil yang diketahui: bila balasan yang membawa `credit` hilang di jaringan setelah server menyimpan, KageCoin itu bisa tidak tampil di klien (server tetap menyimpannya; sinkron berikutnya dengan jumlah lebih kecil menimpanya). Jarang terjadi.
+- Tes: `node --experimental-sqlite server/cards_test.mjs`.

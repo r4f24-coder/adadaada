@@ -308,6 +308,10 @@ var tr_rows: VBoxContainer     # isi tabel riwayat trade
 var mk_points := {"kage": [], "jounin": []}   # titik grafik dari server per koin
 var mk_trades: Array = []      # riwayat trade semua pemain dari server
 var trading := false
+var cards_mode := false        # tab TRADE sedang menampilkan pasar kartu
+var tr_coin_nodes: Array = []  # kontrol khusus tampilan koin (disembunyikan di mode kartu)
+var cm = null                 # pasar kartu (card_market.gd)
+var cm_t := 0.0
 var diag := ""               # alasan server gagal mengambil harga (bila ada)
 
 
@@ -363,16 +367,20 @@ func _build_trade() -> void:
 	bg.size = Vector2(608, 270)
 	add_child(bg)
 	tr_nodes.append(bg)
-	# pilih koin: KAGECOIN / JOUNINCOIN, masing-masing dengan ikon
-	for i in 2:
-		var kind: String = ["kage", "jounin"][i]
-		var x: float = 346.0 + 300.0 * i
-		var b := _tr_button("%sCOIN" % str(Game.COIN_TITLE[kind]), Vector2(x, 136), Vector2(288, 44), _tr_pick.bind(kind))
-		b.add_theme_font_size_override("font_size", 20)
+	# pilih: KAGECOIN / JOUNINCOIN (dengan ikon) / KARTU (pasar kartu Legenda)
+	for i in 3:
+		var kind: String = ["kage", "jounin", "cards"][i]
+		var x: float = 346.0 + 200.0 * i
+		var label: String = "KARTU" if kind == "cards" else "%sCOIN" % str(Game.COIN_TITLE[kind])
+		var cb: Callable = _tr_pick_cards if kind == "cards" else _tr_pick.bind(kind)
+		var b := _tr_button(label, Vector2(x, 136), Vector2(194, 44), cb)
+		b.add_theme_font_size_override("font_size", 17)
 		tr_sel[kind] = b
-		var small := _tr_icon(kind, Vector2(x + 12.0, 142.0), Vector2(30, 32))
-		if small != null:
-			small.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if kind != "cards":
+			var small := _tr_icon(kind, Vector2(x + 8.0, 142.0), Vector2(28, 32))
+			if small != null:
+				small.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var coin_start := tr_nodes.size()
 	for kind in ["kage", "jounin"]:
 		tr_big[kind] = _tr_icon(kind, Vector2(372, 196), Vector2(52, 52))
 	_tr_label("=", Vector2(432, 200), 34, Color(1, 1, 1, 0.8), 40)
@@ -415,6 +423,16 @@ func _build_trade() -> void:
 	tr_rows.add_theme_constant_override("separation", 2)
 	sc.add_child(tr_rows)
 	_fill_history()
+	tr_coin_nodes = tr_nodes.slice(coin_start)
+	# pasar kartu Legenda (dimuat dengan load() agar galat skrip ini tidak merusak tab koin)
+	var cm_script = load("res://modes/tower/card_market.gd")
+	if cm_script != null:
+		cm = cm_script.new()
+		cm.position = Vector2(336, 190)
+		cm.visible = false
+		add_child(cm)
+		cm.message.connect(_cm_msg)
+		cm.changed.connect(_refresh)
 
 
 func _row_label(t: String, w: int, col: Color) -> Label:
@@ -454,7 +472,21 @@ func _fill_history() -> void:
 		tr_rows.add_child(row)
 
 
+func _cm_msg(t: String) -> void:
+	note.text = t
+
+
+func _tr_pick_cards() -> void:
+	cards_mode = true
+	note.text = ""
+	cm_t = 0.0
+	if cm != null:
+		cm.refresh()
+	_refresh()
+
+
 func _tr_pick(kind: String) -> void:
+	cards_mode = false
 	tr_coin = kind
 	note.text = ""
 	if not Game.price_fresh(kind) and not fetching:
@@ -573,6 +605,13 @@ func _price_done(result: int, code: int, _h: PackedStringArray, body: PackedByte
 func _process(delta: float) -> void:
 	if tab != 2:
 		return
+	if cards_mode:
+		cm_t += delta
+		if cm_t >= 15.0 and cm != null:
+			cm_t = 0.0
+			cm.refresh()
+		_refresh_trade()
+		return
 	refresh_t += delta
 	if refresh_t >= 30.0:
 		refresh_t = 0.0
@@ -585,19 +624,24 @@ func _process(delta: float) -> void:
 func _refresh_trade() -> void:
 	var title: String = str(Game.COIN_TITLE[tr_coin])
 	for kind in tr_sel:
-		tr_sel[kind].modulate = Color(1.0, 0.9, 0.45) if kind == tr_coin else Color(0.7, 0.7, 0.7)
+		var on: bool = (kind == "cards") if cards_mode else (kind == tr_coin)
+		tr_sel[kind].modulate = Color(1.0, 0.9, 0.45) if on else Color(0.7, 0.7, 0.7)
+	if cm != null:
+		cm.visible = tab == 2 and cards_mode
 	if tab == 2:
+		for n in tr_coin_nodes:
+			n.visible = not cards_mode
 		for kind in tr_big:
 			if tr_big[kind] != null:
-				tr_big[kind].visible = kind == tr_coin
+				tr_big[kind].visible = kind == tr_coin and not cards_mode
 			if tr_small[kind] != null:
-				tr_small[kind].visible = kind == tr_coin
+				tr_small[kind].visible = kind == tr_coin and not cards_mode
 	# grafik server; bila server belum punya cukup titik, pakai titik harga sesi ini dari internet HP
 	var srv: Array = mk_points[tr_coin]
 	tr_chart.set_points(srv if Game.server_on() and srv.size() >= 2 else Game.price_hist[tr_coin])
 	tr_buy.text = "BELI 1 %s" % title
 	tr_sell.text = "JUAL 1 %s" % title
-	tr_sell.visible = tab == 2 and tr_coin != "jounin"   # JouninCoin hanya bisa dibeli
+	tr_sell.visible = tab == 2 and tr_coin != "jounin" and not cards_mode   # JouninCoin hanya bisa dibeli
 	var pd: Dictionary = Game.prices[tr_coin]
 	var price: int = Game.coin_price(tr_coin)
 	if price > 0:

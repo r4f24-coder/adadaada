@@ -26,6 +26,7 @@ export const CFG = {
   CARD_SELL: [500, 3000, 15000],
   CARD_STATS: ["hp", "atk", "ch", "crit", "cdmg"],
   CARD_VAL: { hp: [5, 10, 18], atk: [4, 8, 14], ch: [5, 10, 16], crit: [2, 4, 7], cdmg: [10, 20, 35] },
+  MARKET_PRICE_MIN: 1, MARKET_PRICE_MAX: 99999, MARKET_MAX_LISTINGS: 10,   // pasar kartu Legenda: harga dalam KageCoin
   PBKDF2_ITER: 10000,
 };
 
@@ -300,6 +301,15 @@ export function parseChart(data) {
   return [...out.entries()];
 }
 
+/** Boleh dijual di pasar? Mengembalikan pesan galat atau "" bila boleh: hanya kartu Legenda yang sah dan sedang tidak dipakai. */
+export function sellCheck(p, cid) {
+  const c = p.cards.find((x) => x.id === cid);
+  if (!c) return "kartu tidak ditemukan";
+  if (c.r !== 2 || !cardValid(c)) return "hanya kartu Legenda yang bisa dijual";
+  for (const k of Object.keys(p.equip ?? {})) if ((p.equip[k] ?? []).includes(cid)) return "kartu sedang dipakai ninja, lepas dulu";
+  return "";
+}
+
 /** Beli/jual 1 koin pada harga `price` (rupiah = ShadowCoin). */
 export function applyTrade(profile, coin, side, price) {
   if (!COINS[coin] || !["buy", "sell"].includes(side)) return { ok: false, reason: "trade tidak sah" };
@@ -381,6 +391,7 @@ async function recordPrices(env) {
   }
   await env.DB.prepare("DELETE FROM prices WHERE t < ?").bind(now - 3 * 86400).run();
   await env.DB.prepare("DELETE FROM trades WHERE t < ?").bind(now - 30 * 86400).run();
+  await env.DB.prepare("DELETE FROM market WHERE status IN ('sold','cancelled') AND t < ?").bind(now - 30 * 86400).run();
 }
 
 // ---------------------------------------------------------------- akun dan HTTP (hanya jalan di Cloudflare)
@@ -403,8 +414,9 @@ async function init(env) {
   await env.DB.exec("CREATE TABLE IF NOT EXISTS accounts (nick TEXT PRIMARY KEY, salt TEXT NOT NULL, pass TEXT NOT NULL, token TEXT, profile TEXT NOT NULL, updated INTEGER NOT NULL, strikes INTEGER NOT NULL DEFAULT 0)");
   await env.DB.exec("CREATE TABLE IF NOT EXISTS prices (coin TEXT NOT NULL, t INTEGER NOT NULL, p REAL NOT NULL, PRIMARY KEY (coin, t))");
   await env.DB.exec("CREATE TABLE IF NOT EXISTS trades (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, nick TEXT NOT NULL, coin TEXT NOT NULL, side TEXT NOT NULL, price INTEGER NOT NULL)");
+  await env.DB.exec("CREATE TABLE IF NOT EXISTS market (id INTEGER PRIMARY KEY AUTOINCREMENT, seller TEXT NOT NULL, seller_name TEXT NOT NULL, card TEXT NOT NULL, price INTEGER NOT NULL, t INTEGER NOT NULL, status TEXT NOT NULL, buyer TEXT, sold_t INTEGER)");
   // kolom tambahan (aman dijalankan berulang: kolom yang sudah ada diabaikan)
-  for (const col of ["ver INTEGER NOT NULL DEFAULT 0", "bad INTEGER NOT NULL DEFAULT 0", "lock_until INTEGER NOT NULL DEFAULT 0", "token_exp INTEGER NOT NULL DEFAULT 0"]) {
+  for (const col of ["ver INTEGER NOT NULL DEFAULT 0", "bad INTEGER NOT NULL DEFAULT 0", "lock_until INTEGER NOT NULL DEFAULT 0", "token_exp INTEGER NOT NULL DEFAULT 0", "credit INTEGER NOT NULL DEFAULT 0"]) {
     try { await env.DB.exec("ALTER TABLE accounts ADD COLUMN " + col); } catch { /* sudah ada */ }
   }
   ready = true;
@@ -431,12 +443,19 @@ async function byToken(env, token) {
 }
 
 // Simpan hanya bila data belum diubah permintaan lain sejak dibaca (kolom ver). false = kalah balapan, jangan dianggap berhasil.
-async function save(env, row, profile, strikes) {
-  const r = await env.DB.prepare("UPDATE accounts SET profile = ?, updated = ?, strikes = ?, ver = ver + 1 WHERE nick = ? AND ver = ?")
-    .bind(JSON.stringify(profile), Math.floor(Date.now() / 1000), strikes, row.nick, row.ver ?? 0).run();
+async function save(env, row, profile, strikes, credit = 0) {
+  const r = await env.DB.prepare("UPDATE accounts SET profile = ?, updated = ?, strikes = ?, ver = ver + 1, credit = credit - ? WHERE nick = ? AND ver = ?")
+    .bind(JSON.stringify(profile), Math.floor(Date.now() / 1000), strikes, credit, row.nick, row.ver ?? 0).run();
   return r.meta.changes === 1;
 }
 const RETRY = { ok: false, reason: "coba lagi" };
+// Hasil jual kartu di pasar disimpan di kolom `credit` (KageCoin) dan dimasukkan ke profil penjual pada permintaan berikutnya.
+function applyCredit(profile, row) {
+  const c = Math.max(0, Math.floor(row.credit ?? 0));
+  if (c > 0) profile.kage = Math.min(1e9, profile.kage + c);
+  return c;
+}
+const creditOf = (c) => (c > 0 ? { kage: c } : undefined);
 
 export default {
   async fetch(req, env) {
@@ -485,8 +504,9 @@ export default {
     if (path === "/sync") {
       const v = validate(stored, b.profile, now - row.updated);
       if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
-      if (!(await save(env, row, v.profile, row.strikes))) return json(RETRY);
-      return json({ ok: true, owned: v.profile.owned, pity: v.profile.pity });
+      const cr = applyCredit(v.profile, row);
+      if (!(await save(env, row, v.profile, row.strikes, cr))) return json(RETRY);
+      return json({ ok: true, owned: v.profile.owned, pity: v.profile.pity, credit: creditOf(cr) });
     }
 
     if (path === "/gacha") {
@@ -494,8 +514,9 @@ export default {
       if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
       const g = pullGacha(v.profile, String(b.banner), Number(b.count), rngReal);
       if (!g.ok) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: g.reason, profile: v.profile }); }
-      if (!(await save(env, row, g.profile, row.strikes))) return json(RETRY);
-      return json({ ok: true, results: g.results, profile: g.profile });
+      const cr = applyCredit(g.profile, row);
+      if (!(await save(env, row, g.profile, row.strikes, cr))) return json(RETRY);
+      return json({ ok: true, results: g.results, profile: g.profile, credit: creditOf(cr) });
     }
 
     if (path === "/market") {
@@ -519,9 +540,78 @@ export default {
       if (!(cur.price > 0)) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: "harga server belum tersedia, coba lagi sebentar" }); }
       const r = applyTrade(v.profile, coin, side, cur.price);
       if (!r.ok) { await save(env, row, v.profile, row.strikes); return json({ ok: false, reason: r.reason }); }
-      if (!(await save(env, row, r.profile, row.strikes))) return json(RETRY);
+      const cr = applyCredit(r.profile, row);
+      if (!(await save(env, row, r.profile, row.strikes, cr))) return json(RETRY);
       await env.DB.prepare("INSERT INTO trades (t, nick, coin, side, price) VALUES (?,?,?,?,?)").bind(now, String(stored.nickname ?? row.nick), coin, side, r.price).run();
-      return json({ ok: true, price: r.price, profile: r.profile });
+      return json({ ok: true, price: r.price, profile: r.profile, credit: creditOf(cr) });
+    }
+
+    if (path === "/market_list") {
+      const rs = await env.DB.prepare("SELECT id, seller, seller_name, card, price, t FROM market WHERE status = 'open' ORDER BY id DESC LIMIT 60").all();
+      const list = (rs.results ?? []).map((r) => ({ id: r.id, seller: r.seller_name, mine: r.seller === row.nick, price: r.price, t: r.t, card: JSON.parse(r.card) }));
+      return json({ ok: true, list });
+    }
+
+    if (path === "/market_sell" || path === "/market_buy" || path === "/market_cancel") {
+      const v = validate(stored, b.profile, now - row.updated);
+      if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
+      const p = v.profile;
+      const cr = applyCredit(p, row);
+      const fail = async (reason) => { await save(env, row, p, row.strikes, cr); return json({ ok: false, reason }); };
+      const done = async () => { if (!(await save(env, row, p, row.strikes, cr))) return null; return json({ ok: true, profile: p, credit: creditOf(cr) }); };
+
+      if (path === "/market_sell") {
+        const price = Math.floor(Number(b.price));
+        if (!(price >= CFG.MARKET_PRICE_MIN && price <= CFG.MARKET_PRICE_MAX)) return fail(`harga minimal ${CFG.MARKET_PRICE_MIN} KageCoin`);
+        const cid = Math.floor(Number(b.card));
+        const err = sellCheck(p, cid);
+        if (err) return fail(err);
+        const mine = await env.DB.prepare("SELECT COUNT(*) AS c FROM market WHERE seller = ? AND status IN ('open','new')").bind(row.nick).first();
+        if (mine && mine.c >= CFG.MARKET_MAX_LISTINGS) return fail(`maksimal ${CFG.MARKET_MAX_LISTINGS} kartu dijual sekaligus`);
+        const card = p.cards.find((c) => c.id === cid);
+        // 'new' = belum bisa dibeli sampai kartu benar-benar keluar dari profil penjual
+        const ins = await env.DB.prepare("INSERT INTO market (seller, seller_name, card, price, t, status) VALUES (?,?,?,?,?, 'new')")
+          .bind(row.nick, String(stored.nickname || row.nick), JSON.stringify(card), price, now).run();
+        const lid = ins.meta.last_row_id;
+        p.cards = p.cards.filter((c) => c.id !== cid);
+        const res = await done();
+        if (!res) { await env.DB.prepare("DELETE FROM market WHERE id = ?").bind(lid).run(); return json(RETRY); }
+        await env.DB.prepare("UPDATE market SET status = 'open' WHERE id = ?").bind(lid).run();
+        return res;
+      }
+
+      const lid = Math.floor(Number(b.id));
+      const L = await env.DB.prepare("SELECT * FROM market WHERE id = ? AND status = 'open'").bind(lid).first();
+      if (!L) return fail("kartu sudah terjual atau ditarik");
+      if (p.cards.length >= CFG.CARD_MAX) return fail("tas kartu penuh");
+      const card = JSON.parse(L.card);
+      const newCard = () => {
+        const nid = Math.max(p.cseq, ...p.cards.map((c) => c.id + 1), 1);
+        p.cseq = nid + 1;
+        return { ...card, id: nid };
+      };
+
+      if (path === "/market_buy") {
+        if (L.seller === row.nick) return fail("tidak bisa membeli kartu sendiri");
+        if (p.kage < L.price) return fail("KageCoin tidak cukup");
+        const got = await env.DB.prepare("UPDATE market SET status = 'sold', buyer = ?, sold_t = ? WHERE id = ? AND status = 'open'").bind(row.nick, now, lid).run();
+        if (got.meta.changes !== 1) return fail("kartu sudah terjual atau ditarik");
+        p.kage -= L.price;
+        p.cards.push(newCard());
+        const res = await done();
+        if (!res) { await env.DB.prepare("UPDATE market SET status = 'open', buyer = NULL, sold_t = NULL WHERE id = ? AND buyer = ?").bind(lid, row.nick).run(); return json(RETRY); }
+        await env.DB.prepare("UPDATE accounts SET credit = credit + ? WHERE nick = ?").bind(L.price, L.seller).run();
+        return res;
+      }
+
+      // /market_cancel: tarik kartu sendiri
+      if (L.seller !== row.nick) return fail("itu bukan kartumu");
+      const got = await env.DB.prepare("UPDATE market SET status = 'cancelled' WHERE id = ? AND status = 'open'").bind(lid).run();
+      if (got.meta.changes !== 1) return fail("kartu sudah terjual atau ditarik");
+      p.cards.push(newCard());
+      const res = await done();
+      if (!res) { await env.DB.prepare("UPDATE market SET status = 'open' WHERE id = ? AND status = 'cancelled'").bind(lid).run(); return json(RETRY); }
+      return res;
     }
 
     return json({ ok: false, reason: "alamat tidak dikenal" }, 404);

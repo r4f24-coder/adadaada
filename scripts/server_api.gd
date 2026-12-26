@@ -45,6 +45,11 @@ func post(path: String, body: Dictionary) -> Dictionary:
 	var d = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
 	if typeof(d) != TYPE_DICTIONARY:
 		return {"ok": false, "reason": "balasan server tidak terbaca", "net": true}
+	# hasil jual kartu di pasar (KageCoin) yang baru dimasukkan server ke akun kita
+	var cr = d.get("credit", null)
+	if typeof(cr) == TYPE_DICTIONARY and int(cr.get("kage", 0)) > 0:
+		Game.coins["kage"] = int(Game.coins["kage"]) + int(cr["kage"])
+		Game.save_profile()
 	return d
 
 
@@ -164,6 +169,38 @@ func trade(coin: String, side: String, hint: float = 0.0) -> Dictionary:
 		Game.coins["kage"] = int(p.get("kage", 0))
 		Game.save_profile()
 		return {"ok": true, "price": int(d.get("price", 0))}
+	if bool(d.get("relogin", false)):
+		return {"ok": false, "reason": "sesi berakhir, masuk lagi"}
+	if d.has("profile") and not bool(d.get("net", false)):
+		_rollback(d)
+	return {"ok": false, "reason": str(d.get("reason", "gagal"))}
+
+
+## Daftar kartu Legenda yang dijual di pasar (semua pemain).
+func market_list() -> Dictionary:
+	if token == "":
+		return {"ok": false, "reason": "belum masuk"}
+	return await post("/market_list", {"token": token})
+
+
+## Pasar kartu: path "/market_sell" (extra: card, price), "/market_buy" atau "/market_cancel" (extra: id).
+## Berhasil: kartu dan saldo diperbarui dari server.
+func market_action(path: String, extra: Dictionary) -> Dictionary:
+	if token == "" or busy:
+		return {"ok": false, "reason": "server sibuk, coba lagi"}
+	busy = true
+	var body := {"token": token, "profile": Game._profile_dict()}
+	body.merge(extra)
+	var d: Dictionary = await post(path, body)
+	busy = _hold
+	if bool(d.get("ok", false)):
+		var p: Dictionary = d["profile"]
+		Game.coins["shadow"] = int(p.get("shadow", 0))
+		Game.coins["jounin"] = int(p.get("jounin", 0))
+		Game.coins["kage"] = int(p.get("kage", 0))
+		Game._load_cards(p)
+		Game.save_profile()
+		return {"ok": true}
 	if bool(d.get("relogin", false)):
 		return {"ok": false, "reason": "sesi berakhir, masuk lagi"}
 	if d.has("profile") and not bool(d.get("net", false)):
