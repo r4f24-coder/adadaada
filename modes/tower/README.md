@@ -158,3 +158,8 @@ Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS`
 
 ## Kecepatan spawn monster kecil
 Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti dasar), LV 11-20 = 1, dst. Jeda dikali 0,88 per tingkat (batas bawah 0,4); batas monster di lapangan 5 + 1 tiap 3 tingkat (maks 8). Contoh jeda: LV 11-20 sekitar 2,6-4,8 dtk, LV 41-50 sekitar 1,8-3,3 dtk, LV 91+ sekitar 1,2-2,2 dtk.
+
+## Rank KageCoin (tombol piala RANK di samping GACHA)
+- `rank_menu.gd` (dibuka lewat `open_menu("rank")`, ikon `images/menu_rank.png` dibuat `tools/make_rank_icon.py`, posisi di `MENU_ICONS` pada `hud.gd`). Tabel sederhana: nomor, nickname, jumlah KageCoin + ikon. Hanya pemain dengan KageCoin >= 1 yang masuk (saldo jadi 0 = keluar otomatis; hasil jual kartu yang belum diambil ikut dihitung). Menampilkan posisi sendiri di bawah.
+- Ketuk satu baris = popup detail: profil (level akun + nama), ninja penjaga 1 (idle, bintang, level), KageCoin besar di tengah dengan total ShadowCoin kecil (KageCoin x harga server), kartu Legenda miliknya (tag "dipakai"/"dijual", jumlah kartu Biasa), dan riwayat transaksi (trade koin + jual/beli kartu).
+- Server: `/rank` (maks `CFG.RANK_LIMIT` = 100) dan `/rank_player` (id = kunci akun); tes `server/rank_test.mjs`. Semua pemain terlihat oleh semua pemain (belum ada opsi sembunyi).

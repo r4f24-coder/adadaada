@@ -246,8 +246,9 @@ func _release(idx: int) -> void:
 		Input.action_release(a)
 
 
-## Mode tower: ketuk ikon profil (bingkai) atau tombol GACHA / SHOP / PROFILE di bawah koin.
+## Mode tower: ketuk ikon profil (bingkai) atau tombol RANK / GACHA / SHOP / PROFILE di bawah koin.
 const MENU_ICONS := [
+	["rank", Rect2(738, 54, 100, 72), "rank"],
 	["gacha", Rect2(850, 54, 100, 72), "gacha"],
 	["shop", Rect2(962, 54, 100, 72), "shop"],
 	["profile", Rect2(1074, 54, 100, 72), "profile"],

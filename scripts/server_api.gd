@@ -176,6 +176,20 @@ func trade(coin: String, side: String, hint: float = 0.0) -> Dictionary:
 	return {"ok": false, "reason": str(d.get("reason", "gagal"))}
 
 
+## Peringkat KageCoin (hanya pemain yang punya KageCoin) dan posisi sendiri.
+func rank() -> Dictionary:
+	if token == "":
+		return {"ok": false, "reason": "belum masuk"}
+	return await post("/rank", {"token": token})
+
+
+## Detail satu pemain di rank: nama, ninja penjaga 1, KageCoin, total dalam ShadowCoin, riwayat transaksi, kartu.
+func rank_player(id: String) -> Dictionary:
+	if token == "":
+		return {"ok": false, "reason": "belum masuk"}
+	return await post("/rank_player", {"token": token, "id": id})
+
+
 ## Daftar kartu Legenda yang dijual di pasar (semua pemain).
 func market_list() -> Dictionary:
 	if token == "":

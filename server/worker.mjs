@@ -25,6 +25,7 @@ export const CFG = {
   STAR_COST: [10, 20, 40, 80, 160],
   CARD_SELL: [500, 3000, 15000],
   CARD_LEGEND_MAX_MULT: 1.5,
+  RANK_LIMIT: 100,
   CARD_STATS: ["hp", "atk", "ch", "crit", "cdmg"],
   CARD_VAL: { hp: [5, 10, 100], atk: [4, 8, 100], ch: [5, 10, 100], crit: [2, 4, 100], cdmg: [10, 20, 100] },
   MARKET_PRICE_MIN: 1, MARKET_PRICE_MAX: 99999, MARKET_MAX_LISTINGS: 10,   // pasar kartu Legenda: harga dalam KageCoin
@@ -558,6 +559,51 @@ export default {
       const ms = await env.DB.prepare("SELECT id, seller_name, card, price, t FROM market WHERE status = 'open' AND seller = ? ORDER BY id DESC").bind(row.nick).all();
       const ss = await env.DB.prepare("SELECT seller_name, buyer_name, price, sold_t FROM market WHERE status = 'sold' ORDER BY sold_t DESC, id DESC LIMIT 30").all();
       return json({ ok: true, list: (rs.results ?? []).map(fmt), mine: (ms.results ?? []).map(fmt), sold: (ss.results ?? []).map((r) => ({ seller: r.seller_name, buyer: r.buyer_name ?? "?", price: r.price, t: r.sold_t })) });
+    }
+
+    if (path === "/rank") {
+      // peringkat KageCoin: hanya pemain yang PUNYA KageCoin (>= 1, termasuk hasil jual kartu yang belum diambil); saldo 0 otomatis keluar
+      const KS = "(COALESCE(json_extract(profile, '$.kage'), 0) + COALESCE(credit, 0))";
+      const rs = await env.DB.prepare(`SELECT nick, json_extract(profile, '$.nickname') AS name, ${KS} AS k FROM accounts WHERE ${KS} >= 1 ORDER BY k DESC, nick LIMIT ?`).bind(CFG.RANK_LIMIT).all();
+      const list = (rs.results ?? []).map((r, i) => ({ rank: i + 1, id: r.nick, name: String(r.name || r.nick), kage: Math.floor(r.k) }));
+      const mine = Math.floor((stored.kage ?? 0) + (row.credit ?? 0));
+      let me = null;
+      if (mine >= 1) {
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS n FROM accounts WHERE ${KS} > ?`).bind(mine).first();
+        me = { rank: (c?.n ?? 0) + 1, kage: mine };
+      }
+      return json({ ok: true, list, me });
+    }
+
+    if (path === "/rank_player") {
+      const id = String(b.id ?? "").toLowerCase().slice(0, 40);
+      const t = await env.DB.prepare("SELECT nick, profile, credit FROM accounts WHERE nick = ?").bind(id).first();
+      if (!t) return json({ ok: false, reason: "pemain tidak ditemukan" });
+      const p = JSON.parse(t.profile);
+      const kage = Math.floor((p.kage ?? 0) + (t.credit ?? 0));
+      if (kage < 1) return json({ ok: false, reason: "pemain ini sudah tidak punya KageCoin, tidak masuk rank" });
+      const name = String(p.nickname || t.nick);
+      const cur = await marketPrice(env, "kage", now);
+      const price = cur.price > 0 ? Math.round(cur.price) : 0;
+      // riwayat: trade koin + jual/beli kartu di pasar
+      const tr = await env.DB.prepare("SELECT t, coin, side, price FROM trades WHERE nick = ? ORDER BY id DESC LIMIT 30").bind(name).all();
+      const ms = await env.DB.prepare("SELECT seller, seller_name, buyer_name, price, sold_t FROM market WHERE status = 'sold' AND (seller = ? OR buyer = ?) ORDER BY sold_t DESC, id DESC LIMIT 30").bind(id, id).all();
+      const hist = [];
+      for (const r of tr.results ?? []) hist.push({ t: r.t, kind: r.coin, side: r.side, price: r.price });
+      for (const r of ms.results ?? []) hist.push({ t: r.sold_t, kind: "card", side: r.seller === id ? "sell" : "buy", price: r.price, who: r.seller === id ? (r.buyer_name ?? "?") : r.seller_name });
+      hist.sort((a, b2) => b2.t - a.t);
+      // kartu: yang di tas (Legenda lengkap, Biasa hanya jumlah) + yang sedang dijual di pasar
+      const eqOf = {};
+      for (const k of Object.keys(p.equip ?? {})) for (const cid of p.equip[k] ?? []) if (cid >= 0) eqOf[cid] = k;
+      const cards = (p.cards ?? []).filter((c) => c.r === 2).map((c) => ({ ...c, eq: eqOf[c.id] ?? "" }));
+      const ls = await env.DB.prepare("SELECT card FROM market WHERE status = 'open' AND seller = ? ORDER BY id DESC LIMIT 10").bind(id).all();
+      const listed = (ls.results ?? []).map((r) => ({ ...JSON.parse(r.card), eq: "", listed: true }));
+      const g1 = String((p.guards ?? [])[0] || "naruto");
+      return json({
+        ok: true, id, name, xp: p.xp ?? 0, char: g1, nlv: (p.nlv ?? {})[g1] ?? 1, stars: (p.stars ?? {})[g1] ?? 0,
+        kage, price, shadow_total: kage * price, cards: cards.concat(listed), common: (p.cards ?? []).filter((c) => c.r === 0).length,
+        history: hist.slice(0, 40),
+      });
     }
 
     if (path === "/market_sell" || path === "/market_buy" || path === "/market_cancel") {

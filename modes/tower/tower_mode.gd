@@ -377,7 +377,7 @@ func open_upgrade() -> void:
 	open_menu("tower")
 
 
-## Buka menu: tower (upgrade + penjaga), shop (trade + potion), profile (ninja + upgrade), border (bingkai), gacha.
+## Buka menu: tower (upgrade + penjaga), shop (trade + potion), profile (ninja + upgrade), border (bingkai), gacha, rank (peringkat KageCoin).
 ## Skrip menu dimuat saat dibuka (bukan preload) agar galat di satu menu tidak merusak seluruh mode.
 func _menu_script(sname: String) -> Script:
 	return load("res://modes/tower/%s.gd" % sname) as Script
@@ -386,7 +386,7 @@ func _menu_script(sname: String) -> Script:
 func open_menu(mode: String) -> void:
 	if upgrade_open or game_over or paused_menu:
 		return
-	var sid: String = "tower_menu" if mode == "tower" else ("profile_menu" if mode == "profile" else ("gacha_menu" if mode == "gacha" else "upgrade_panel"))
+	var sid: String = "tower_menu" if mode == "tower" else ("profile_menu" if mode == "profile" else ("gacha_menu" if mode == "gacha" else ("rank_menu" if mode == "rank" else "upgrade_panel")))
 	if _menu_script(sid) == null:
 		return   # skrip menu gagal dimuat: jangan kunci layar
 	upgrade_open = true
@@ -397,6 +397,9 @@ func open_menu(mode: String) -> void:
 		upgrade_rect = Rect2(100, 50, 1080, 580)
 	elif mode == "profile":
 		upgrade_panel = _menu_script("profile_menu").new()
+		upgrade_rect = Rect2(100, 50, 1080, 580)
+	elif mode == "rank":
+		upgrade_panel = _menu_script("rank_menu").new()
 		upgrade_rect = Rect2(100, 50, 1080, 580)
 	elif mode == "gacha":
 		upgrade_panel = _menu_script("gacha_menu").new()
