@@ -48,8 +48,8 @@ const BOSS_DUO_CHANCE := 0.04    # peluang dua bos (Deidara + Madara) muncul ber
 
 # Peluang drop (persen). Tiap koin diundi sendiri-sendiri.
 const MONSTER_ATK_PER_LEVEL := 0.065   # ATK monster kecil naik 8% tiap level pemain
-const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.1}
-const DROP_BOSS := {"shadow": 100.0, "jounin": 100.0, "kage": 1.0}   # bos: JouninCoin pasti jatuh, 5-10 keping
+const DROP_MONSTER := {"shadow": 94.3, "jounin": 2.2, "kage": 0.03}
+const DROP_BOSS := {"shadow": 100.0, "jounin": 100.0, "kage": 0.5}   # bos: JouninCoin pasti jatuh, 5-10 keping
 
 var player = null
 var kills := 0            # jumlah musuh dikalahkan di sesi ini
