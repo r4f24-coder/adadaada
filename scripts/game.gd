@@ -149,8 +149,9 @@ const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster 
 const CARD_DROP_BOSS := 20.0              # dari bos
 const CARD_RARITY_MONSTER := [100, 0, 0]  # bobot Biasa/(Epik dihapus)/Legenda (Legenda diundi terpisah)
 const CARD_RARITY_BOSS := [100, 0, 0]
-const CARD_LEGEND_MONSTER := 0.1          # peluang (%) kartu Legenda per kill monster kecil
-const CARD_LEGEND_BOSS := 1.0             # per kill bos
+const CARD_LEGEND_MAX_MULT := 1.5         # nilai stat Legenda diundi 100%-150% dari CARD_VAL
+const CARD_LEGEND_MONSTER := 0.03         # peluang (%) kartu Legenda per kill monster kecil
+const CARD_LEGEND_BOSS := 0.5             # per kill bos
 const CRIT_BASE := 0.05                   # peluang crit dasar ninja
 const CRIT_DMG_BASE := 1.5                # pengali damage crit dasar
 static var cards: Array = []              # [{"id": int, "r": kelangkaan, "s": [stat], "v": [nilai]}]
@@ -599,6 +600,19 @@ static func _pick_art(r: int) -> String:
 	return "" if arts.is_empty() else str(arts[randi() % arts.size()])
 
 
+## Nilai maksimum stat kartu: Legenda bisa sampai 150% dari nilai dasar, kelangkaan lain tetap.
+static func card_val_max(stat: String, r: int) -> int:
+	var base: int = int(CARD_VAL[stat][r])
+	return int(floor(base * CARD_LEGEND_MAX_MULT)) if r == 2 else base
+
+
+## Undi nilai stat kartu. Legenda: acak 100%-150% dari nilai dasar (dibulatkan ke bawah).
+static func roll_card_value(stat: String, r: int) -> int:
+	var base: int = int(CARD_VAL[stat][r])
+	var mx: int = card_val_max(stat, r)
+	return base + randi() % (mx - base + 1)
+
+
 static func new_card(r: int) -> Dictionary:
 	var pool: Array = CARD_STATS.duplicate()
 	pool.shuffle()
@@ -607,7 +621,7 @@ static func new_card(r: int) -> Dictionary:
 	var v: Array = []
 	for k in n:
 		s.append(str(pool[k]))
-		v.append(int(CARD_VAL[str(pool[k])][r]))
+		v.append(roll_card_value(str(pool[k]), r))
 	var c := {"id": card_seq, "r": r, "s": s, "v": v, "a": _pick_art(r)}
 	card_seq += 1
 	return c

@@ -24,6 +24,7 @@ export const CFG = {
   UP_BASE: { hp: 1000, regen: 1500, armor: 2000 },
   STAR_COST: [10, 20, 40, 80, 160],
   CARD_SELL: [500, 3000, 15000],
+  CARD_LEGEND_MAX_MULT: 1.5,
   CARD_STATS: ["hp", "atk", "ch", "crit", "cdmg"],
   CARD_VAL: { hp: [5, 10, 18], atk: [4, 8, 14], ch: [5, 10, 16], crit: [2, 4, 7], cdmg: [10, 20, 35] },
   MARKET_PRICE_MIN: 1, MARKET_PRICE_MAX: 99999, MARKET_MAX_LISTINGS: 10,   // pasar kartu Legenda: harga dalam KageCoin
@@ -129,7 +130,8 @@ function cardValid(c) {
   if (new Set(c.s).size !== c.s.length) return false;
   for (let k = 0; k < c.s.length; k++) {
     const t = CFG.CARD_VAL[c.s[k]];
-    if (!t || c.v[k] !== t[c.r]) return false;
+    const mx = c.r === 2 ? Math.floor(t[2] * CFG.CARD_LEGEND_MAX_MULT) : t[c.r];   // Legenda: 100%-150% dari nilai dasar
+    if (!t || !Number.isInteger(c.v[k]) || c.v[k] < t[c.r] || c.v[k] > mx) return false;
   }
   return true;
 }
