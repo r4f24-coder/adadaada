@@ -308,6 +308,7 @@ var tr_rows: VBoxContainer     # isi tabel riwayat trade
 var mk_points := {"kage": [], "jounin": []}   # titik grafik dari server per koin
 var mk_trades: Array = []      # riwayat trade semua pemain dari server
 var trading := false
+var diag := ""               # alasan server gagal mengambil harga (bila ada)
 
 
 func _tr_label(t: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
@@ -519,6 +520,7 @@ func _fetch_server() -> void:
 	mk_points[kind] = Array(d.get("points", []))
 	mk_trades = Array(d.get("trades", []))
 	_fill_history()
+	diag = str(d.get("diag", ""))
 	if float(d.get("price", 0.0)) > 0.0:
 		fetching = false
 		Game.set_price(kind, float(d["price"]), "Server" if str(d.get("src", "")) == "server" else "Klien")
@@ -590,7 +592,9 @@ func _refresh_trade() -> void:
 				tr_big[kind].visible = kind == tr_coin
 			if tr_small[kind] != null:
 				tr_small[kind].visible = kind == tr_coin
-	tr_chart.set_points(mk_points[tr_coin] if Game.server_on() else Game.price_hist[tr_coin])
+	# grafik server; bila server belum punya cukup titik, pakai titik harga sesi ini dari internet HP
+	var srv: Array = mk_points[tr_coin]
+	tr_chart.set_points(srv if Game.server_on() and srv.size() >= 2 else Game.price_hist[tr_coin])
 	tr_buy.text = "BELI 1 %s" % title
 	tr_sell.text = "JUAL 1 %s" % title
 	tr_sell.visible = tab == 2 and tr_coin != "jounin"   # JouninCoin hanya bisa dibeli
@@ -606,6 +610,8 @@ func _refresh_trade() -> void:
 			arrow = "  \u25BC"
 		if not fetching:
 			tr_info.text = "diperbarui %d detik lalu%s" % [age, arrow]
+			if Game.server_on() and str(pd["src"]) != "Server" and diag != "":
+				tr_info.text += "  (server gagal ambil harga: %s)" % diag
 	elif not fetching:
 		tr_price.text = "-"
 		tr_info.text = ""

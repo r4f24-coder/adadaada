@@ -313,14 +313,18 @@ export function applyTrade(profile, coin, side, price) {
   return { ok: true, profile: q, price: pr };
 }
 
+let fetchErrs = [];   // alasan gagal pengambilan harga terakhir (untuk diagnosis, dikirim ke klien bila server tidak punya harga)
 async function fetchJson(url) {
+  const host = new URL(url).hostname;
   try {
-    const r = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { "user-agent": "shadowbrawl-server" } });
-    return r.ok ? await r.json() : null;
-  } catch { return null; }
+    const r = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { "user-agent": "Mozilla/5.0 (compatible; shadowbrawl-server)", accept: "application/json" } });
+    if (!r.ok) { fetchErrs.push(`${host}:${r.status}`); return null; }
+    return await r.json();
+  } catch { fetchErrs.push(`${host}:galat`); return null; }
 }
 async function fetchPrice(coin) {
   const c = COINS[coin];
+  fetchErrs = [];
   let p = parsePrice(coin, await fetchJson(`https://indodax.com/api/ticker/${c.ind}`));
   if (!p) p = parsePrice(coin, await fetchJson(`https://api.coingecko.com/api/v3/simple/price?ids=${c.gecko}&vs_currencies=idr`));
   return p;
@@ -490,7 +494,7 @@ export default {
       const tr = await env.DB.prepare("SELECT t, nick, coin, side, price FROM trades ORDER BY id DESC LIMIT 60").all();
       const points = (pts.results ?? []).map((r) => [r.tb, Math.round(r.p)]);
       if (cur.src === "server" && cur.price > 0) points.push([now, Math.round(cur.price)]);
-      return json({ ok: true, coin, price: cur.price, src: cur.src, points, trades: tr.results ?? [] });
+      return json({ ok: true, coin, price: cur.price, src: cur.src, points, trades: tr.results ?? [], diag: cur.src === "server" ? "" : fetchErrs.join(", ") });
     }
 
     if (path === "/trade") {
