@@ -68,16 +68,16 @@ t("owned dan pity milik server", () => {
 });
 t("kartu sah diterima, kartu palsu ditolak", () => {
   const o = base(), good = clone(o), bad = clone(o);
-  good.cards.push({ id: 1, r: 2, s: ["hp", "atk", "crit"], v: [18, 14, 7], a: "x.png" });
+  good.cards.push({ id: 1, r: 2, s: ["hp", "atk", "crit"], v: [100, 100, 100], a: "x.png" });
   assert.equal(validate(o, good, 30).ok, true);
-  bad.cards.push({ id: 1, r: 2, s: ["hp", "atk", "crit"], v: [99, 14, 7], a: "x.png" });
+  bad.cards.push({ id: 1, r: 2, s: ["hp", "atk", "crit"], v: [151, 100, 100], a: "x.png" });
   assert.equal(validate(o, bad, 30).ok, false);
   const bad2 = clone(o); bad2.cards.push({ id: 2, r: 0, s: ["hp", "atk"], v: [5, 4] });
   assert.equal(validate(o, bad2, 30).ok, false);
 });
 t("banjir kartu legenda ditolak", () => {
   const o = base(), x = clone(o);
-  for (let i = 1; i <= 5; i++) x.cards.push({ id: i, r: 2, s: ["hp", "atk", "crit"], v: [18, 14, 7], a: "" });
+  for (let i = 1; i <= 5; i++) x.cards.push({ id: i, r: 2, s: ["hp", "atk", "crit"], v: [100, 100, 100], a: "" });
   assert.match(validate(o, x, 30).reason, /legenda/);
 });
 t("jual kartu memberi jatah shadowCoin", () => {

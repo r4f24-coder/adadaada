@@ -140,7 +140,7 @@ const UP_BASE := {"hp": 1000, "regen": 1500, "armor": 2000}   # biaya dasar Shad
 const CARD_MAX := 100
 const CARD_SLOTS := 2                     # slot kartu per ninja
 const CARD_STATS := ["hp", "atk", "ch", "crit", "cdmg"]
-const CARD_VAL := {"hp": [5, 10, 18], "atk": [4, 8, 14], "ch": [5, 10, 16], "crit": [2, 4, 7], "cdmg": [10, 20, 35]}   # bonus (%) per kelangkaan
+const CARD_VAL := {"hp": [5, 10, 100], "atk": [4, 8, 100], "ch": [5, 10, 100], "crit": [2, 4, 100], "cdmg": [10, 20, 100]}   # bonus (%) per kelangkaan
 const CARD_NAME := {"hp": "HP", "atk": "ATK", "ch": "CHAKRA", "crit": "CRIT", "cdmg": "CRIT DMG"}
 const CARD_RARITY := ["BIASA", "EPIK", "LEGENDA"]   # indeks 1 (EPIK) sudah DIHAPUS dan tidak pernah jatuh lagi; hanya Biasa (1 stat, biru) dan Legenda (3 stat, emas)
 const CARD_COL := [Color("4aa3ff"), Color("b45cff"), Color("ffcc33")]
@@ -149,7 +149,7 @@ const CARD_DROP_MONSTER := 1.2            # peluang drop kartu (%) dari monster 
 const CARD_DROP_BOSS := 20.0              # dari bos
 const CARD_RARITY_MONSTER := [100, 0, 0]  # bobot Biasa/(Epik dihapus)/Legenda (Legenda diundi terpisah)
 const CARD_RARITY_BOSS := [100, 0, 0]
-const CARD_LEGEND_MAX_MULT := 1.5         # nilai stat Legenda diundi 100%-150% dari CARD_VAL
+const CARD_LEGEND_MAX_MULT := 1.5         # stat Legenda diundi 100%-150% (nilai dasar Legenda di CARD_VAL = 100)
 const CARD_LEGEND_MONSTER := 0.03         # peluang (%) kartu Legenda per kill monster kecil
 const CARD_LEGEND_BOSS := 0.5             # per kill bos
 const CRIT_BASE := 0.05                   # peluang crit dasar ninja
@@ -802,6 +802,9 @@ static func _load_cards(d: Dictionary) -> void:
 			while s.size() > r + 1:
 				s.pop_back()
 				v.pop_back()
+			if r == 2:
+				for k in v.size():
+					v[k] = clampi(int(v[k]), int(CARD_VAL[str(s[k])][2]), card_val_max(str(s[k]), 2))   # Legenda lama (nilai kecil) naik ke minimum baru
 			if was_epic and not s.is_empty():
 				v[0] = int(CARD_VAL[str(s[0])][0])
 			var pool: Array = CARD_STATS.duplicate()

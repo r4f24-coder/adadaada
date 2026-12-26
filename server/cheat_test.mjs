@@ -50,7 +50,7 @@ const mig = { ...st, cards: [{ id: 1, r: 0, s: ["hp"], v: [5], a: "" }, { id: 2,
 const a1 = await call("/sync", { token: r3.token, profile: mig });
 chk("migrasi kartu Epik lama jadi Biasa diterima", a1.ok);
 db.exec("UPDATE accounts SET updated = updated - 600 WHERE nick='kartu'");
-const up = { ...mig, cards: [{ id: 1, r: 2, s: ["hp", "atk", "ch"], v: [18, 14, 16], a: "" }, mig.cards[1]] };
+const up = { ...mig, cards: [{ id: 1, r: 2, s: ["hp", "atk", "ch"], v: [100, 100, 100], a: "" }, mig.cards[1]] };
 const a2 = await call("/sync", { token: r3.token, profile: up });
 chk("menaikkan kartu Biasa lama jadi Legenda ditolak (" + a2.reason + ")", !a2.ok && a2.reason === "kartu diubah");
 db.exec("UPDATE accounts SET updated = updated - 600 WHERE nick='kartu'");

@@ -26,7 +26,7 @@ export const CFG = {
   CARD_SELL: [500, 3000, 15000],
   CARD_LEGEND_MAX_MULT: 1.5,
   CARD_STATS: ["hp", "atk", "ch", "crit", "cdmg"],
-  CARD_VAL: { hp: [5, 10, 18], atk: [4, 8, 14], ch: [5, 10, 16], crit: [2, 4, 7], cdmg: [10, 20, 35] },
+  CARD_VAL: { hp: [5, 10, 100], atk: [4, 8, 100], ch: [5, 10, 100], crit: [2, 4, 100], cdmg: [10, 20, 100] },
   MARKET_PRICE_MIN: 1, MARKET_PRICE_MAX: 99999, MARKET_MAX_LISTINGS: 10,   // pasar kartu Legenda: harga dalam KageCoin
   PBKDF2_ITER: 10000,
 };
@@ -120,6 +120,9 @@ export function fragValue(p) {
 // Kartu Epik (r=1) sudah dihapus dari game: data lama diubah jadi Biasa dengan stat pertamanya (sama dengan yang dilakukan klien).
 export function normCards(p) {
   return { ...p, cards: p.cards.map((c) => {
+    if (c.r === 2) {   // Legenda lama (nilai kecil) naik ke minimum baru (100)
+      return { ...c, v: c.v.map((x, k) => { const t = CFG.CARD_VAL[c.s[k]]; return t ? Math.max(x, t[2]) : x; }) };
+    }
     if (c.r !== 1) return c;
     const st = c.s[0], t = CFG.CARD_VAL[st];
     return t ? { ...c, r: 0, s: [st], v: [t[0]] } : { ...c, r: 0, s: [], v: [] };

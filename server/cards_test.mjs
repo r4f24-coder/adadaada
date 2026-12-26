@@ -18,7 +18,7 @@ const setProf = (nick, f) => { const p = prof(nick); f(p); db.prepare("UPDATE ac
 
 const A = await call("/register", { nick: "Penjual", pass: "rahasia1" });
 const B = await call("/register", { nick: "Pembeli", pass: "rahasia1" });
-const legend = { id: 7, r: 2, s: ["hp", "atk", "crit"], v: [18, 14, 7], a: "x.png" };
+const legend = { id: 7, r: 2, s: ["hp", "atk", "crit"], v: [100, 100, 100], a: "x.png" };
 const biasa = { id: 8, r: 0, s: ["hp"], v: [5], a: "" };
 setProf("penjual", (p) => { p.cards = [legend, biasa, { ...legend, id: 9 }]; p.cseq = 10; p.equip = { naruto: [9, -1] }; });
 setProf("pembeli", (p) => { p.kage = 5; p.cards = [{ id: 3, r: 0, s: ["atk"], v: [4], a: "" }]; p.cseq = 4; });
@@ -43,7 +43,7 @@ r = await buy(B.token, "pembeli", list.list[0].id); assert.equal(r.ok, false); c
 setProf("pembeli", (p) => { p.kage = 5; });
 r = await buy(B.token, "pembeli", list.list[0].id); assert.equal(r.ok, true);
 assert.equal(r.profile.kage, 3); assert.equal(r.profile.cards.length, 2);
-const got = r.profile.cards.find((c) => c.r === 2); assert.deepEqual(got.v, [18, 14, 7]); assert.ok(got.id >= 4);
+const got = r.profile.cards.find((c) => c.r === 2); assert.deepEqual(got.v, [100, 100, 100]); assert.ok(got.id >= 4);
 console.log("ok - beli: KageCoin 5 -> 3, kartu Legenda pindah ke pembeli (id", got.id + ")");
 r = await buy(B.token, "pembeli", list.list[0].id); assert.equal(r.ok, false); console.log("ok - beli dua kali ditolak:", r.reason);
 
