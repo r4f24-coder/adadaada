@@ -46,6 +46,8 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 - Tatsumaki: karakter pemain (banner LIMITED TATSUMAKI, `characters/tatsumaki/`, atlas `LongJuan_*`, dibuat lewat `tools/make_tatsumaki_json.py`; alat bantu lihat atlas: `tools/atlas_sheet.py`, `tools/atlas_groups.py`). Bukan bos.
 - Peta 2 sedang dimatikan (`Game.MAP2_ENABLED := false`) karena berat di HP; jangan dinyalakan tanpa diminta.
 
+- Tab TRADE: KageCoin (harga BTC/IDR, beli dan jual), JouninCoin (harga ETH/IDR, HANYA bisa dibeli), dan KARTU (pasar kartu Legenda antar pemain, harga KageCoin minimal 1, tanpa pajak, hanya online). Harga, grafik, riwayat semua pemain, dan semua transaksi diproses server (`/market`, `/trade`, `/market_*`); sumber harga server: Coinbase, Indodax, CoinGecko. Detail di `modes/tower/README.md` dan `server/README.md`.
+
 ## Keamanan update (OTA)
 - `update.pck` ditandatangani RSA-SHA256 atas teks `<build>:<sha256>`. Kunci PUBLIK ada di `boot.gd` (`UPDATE_PUBLIC_KEY`); kunci PRIVAT hanya di rahasia GitHub Actions `UPDATE_SIGN_KEY`. JANGAN pernah menaruh kunci privat di repo atau di berkas proyek.
 - `boot.gd` menolak paket tanpa tanda tangan sah (unduhan baru maupun paket tersimpan). Perubahan `boot.gd` hanya berlaku lewat APK baru, bukan OTA.
