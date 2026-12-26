@@ -52,6 +52,11 @@ t("fragmen naik tanpa gacha ditolak", () => {
   const o = base(), x = clone(o); x.frags.naruto = 500;
   assert.match(validate(o, x, 30).reason, /fragmen/);
 });
+t("tukar fragmen antar ninja ditolak", () => {
+  const o = base(); o.frags.naruto = 30;
+  const x = clone(o); x.frags.naruto = 0; x.frags.minato = 10;
+  assert.match(validate(o, x, 30).reason, /pindah/);
+});
 t("naik bintang dengan fragmen diterima, tanpa fragmen ditolak", () => {
   const o = base(); o.frags.naruto = 50;
   const ok = clone(o); ok.frags.naruto = 0; ok.stars.naruto = 1;

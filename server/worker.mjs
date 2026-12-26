@@ -208,6 +208,9 @@ export function validate(oldP, newPIn, dtSec) {
 
   // pecahan: nilai (fragmen + biaya bintang) tidak boleh naik; fragmen baru hanya dari gacha di server
   if (fragValue(n) > fragValue(o)) return bad("fragmen naik tanpa gacha");
+  // tukar fragmen sudah dihapus: nilai tiap ninja juga tidak boleh naik (fragmen tidak bisa pindah antar ninja)
+  const one = (p, id) => fragValue({ frags: { [id]: p.frags[id] ?? 0 }, stars: { [id]: p.stars[id] ?? 0 } });
+  for (const id of Object.keys({ ...n.frags, ...n.stars })) if (one(n, id) > one(o, id)) return bad("fragmen pindah antar ninja");
   for (const id of Object.keys(n.stars)) if ((n.stars[id] ?? 0) > CFG.STAR_MAX) return bad("bintang terlalu tinggi");
 
   // ShadowCoin: tidak boleh melebihi (saldo lama + pemasukan maksimal + hasil jual) dikurangi pengeluaran yang terbukti

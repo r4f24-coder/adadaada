@@ -38,15 +38,6 @@ var wallet_j: Label
 var wallet_s: Label
 var cost_icon1: TextureRect
 var cost_icon10: TextureRect
-var ex_layer: Control = null
-var ex_from := 0
-var ex_to := 1
-var ex_info: Label
-var ex_from_l: Label
-var ex_to_l: Label
-var ex_btn1: Button
-var ex_btn10: Button
-var ex_note: Label
 var note: Label
 var result_layer: Control = null
 var anim_node = null
@@ -147,13 +138,6 @@ func _ready() -> void:
 
 	# tombol tarik (kanan bawah)
 	pity_l = _label("", Vector2(250, 572), 18, Color("7bd88f"), 400, HORIZONTAL_ALIGNMENT_LEFT)
-	var ex := Button.new()
-	ex.text = "TUKAR FRAGMEN"
-	ex.position = Vector2(250, 610)
-	ex.size = Vector2(250, 50)
-	ex.add_theme_font_size_override("font_size", 20)
-	ex.pressed.connect(_open_exchange)
-	add_child(ex)
 	note = _label("", Vector2(250, 668), 17, Color("ff9f9f"), 400, HORIZONTAL_ALIGNMENT_LEFT)
 	buy1 = _pull_button("TARIK x1", Vector2(660, 572), 1)
 	buy10 = _pull_button("TARIK x10", Vector2(955, 572), 10)
@@ -316,7 +300,7 @@ var pulling := false
 
 
 func _pull(n: int) -> void:
-	if result_layer != null or anim_node != null or ex_layer != null:
+	if result_layer != null or anim_node != null:
 		return
 	var res: Array = []
 	if Game.server_on():
@@ -478,135 +462,6 @@ func _result_card(r: Dictionary, cw: float, ch: float) -> Control:
 	l2.add_theme_font_size_override("font_size", 20)
 	root.add_child(l2)
 	return root
-
-
-# ---------------------------------------------------------------- tukar fragmen
-
-func _ex_ids() -> Array:
-	return Game.owned_chars()
-
-
-func _open_exchange() -> void:
-	if ex_layer != null or result_layer != null:
-		return
-	var ids: Array = _ex_ids()
-	ex_from = 0
-	ex_to = 1 if ids.size() > 1 else 0
-	ex_layer = Control.new()
-	ex_layer.size = Vector2(1280, 720)
-	ex_layer.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(ex_layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.8)
-	dim.size = Vector2(1280, 720)
-	ex_layer.add_child(dim)
-	var panel := ColorRect.new()
-	panel.color = Color(0.1, 0.12, 0.22, 0.97)
-	panel.position = Vector2(290, 110)
-	panel.size = Vector2(700, 500)
-	ex_layer.add_child(panel)
-	_ex_label("TUKAR FRAGMEN", Vector2(290, 120), 34, Color("ffd166"), 700)
-	_ex_label("DARI", Vector2(310, 190), 20, Color(1, 1, 1, 0.7), 200).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	ex_from_l = _ex_label("", Vector2(390, 220), 26, Color("ffe27a"), 500)
-	_ex_btn("<", Vector2(320, 214), Vector2(56, 48), _ex_step.bind(true, -1))
-	_ex_btn(">", Vector2(904, 214), Vector2(56, 48), _ex_step.bind(true, 1))
-	_ex_label("KE", Vector2(310, 290), 20, Color(1, 1, 1, 0.7), 200).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	ex_to_l = _ex_label("", Vector2(390, 320), 26, Color("9ad0ff"), 500)
-	_ex_btn("<", Vector2(320, 314), Vector2(56, 48), _ex_step.bind(false, -1))
-	_ex_btn(">", Vector2(904, 314), Vector2(56, 48), _ex_step.bind(false, 1))
-	ex_info = _ex_label("", Vector2(310, 392), 18, Color(1, 1, 1, 0.8), 660)
-	ex_btn1 = _ex_btn("", Vector2(330, 440), Vector2(300, 60), _ex_do.bind(1))
-	ex_btn10 = _ex_btn("", Vector2(650, 440), Vector2(300, 60), _ex_do.bind(10))
-	ex_note = _ex_label("", Vector2(310, 508), 17, Color("ff9f9f"), 660)
-	_ex_btn("TUTUP", Vector2(540, 546), Vector2(200, 50), _ex_close)
-	_ex_refresh()
-
-
-func _ex_label(txt: String, pos: Vector2, fs: int, col: Color, w: float) -> Label:
-	var l := Label.new()
-	l.text = txt
-	l.position = pos
-	l.size = Vector2(w, fs + 14)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", fs)
-	l.add_theme_color_override("font_color", col)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ex_layer.add_child(l)
-	return l
-
-
-func _ex_btn(txt: String, pos: Vector2, sz: Vector2, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = txt
-	b.position = pos
-	b.size = sz
-	b.add_theme_font_size_override("font_size", 20)
-	b.pressed.connect(cb)
-	ex_layer.add_child(b)
-	return b
-
-
-func _ex_step(is_from: bool, dir: int) -> void:
-	var n: int = _ex_ids().size()
-	if n < 1:
-		return
-	if is_from:
-		ex_from = (ex_from + dir + n) % n
-	else:
-		ex_to = (ex_to + dir + n) % n
-	ex_note.text = ""
-	_ex_refresh()
-
-
-func _ex_do(n: int) -> void:
-	var ids: Array = _ex_ids()
-	if ids.size() < 2 or ex_from == ex_to:
-		return
-	if Game.exchange_frags(str(ids[ex_from]), str(ids[ex_to]), n):
-		ex_note.text = ""
-	else:
-		ex_note.text = "Fragmen tidak cukup"
-	_ex_refresh()
-
-
-func _ex_close() -> void:
-	if ex_layer != null:
-		ex_layer.queue_free()
-		ex_layer = null
-	_refresh()
-
-
-func _ex_refresh() -> void:
-	var ids: Array = _ex_ids()
-	if ids.size() < 2:
-		ex_from_l.text = "-"
-		ex_to_l.text = "-"
-		ex_info.text = "Butuh minimal 2 ninja untuk menukar fragmen."
-		ex_btn1.text = "TUKAR"
-		ex_btn10.text = "TUKAR"
-		ex_btn1.disabled = true
-		ex_btn10.disabled = true
-		return
-	ex_from = clampi(ex_from, 0, ids.size() - 1)
-	ex_to = clampi(ex_to, 0, ids.size() - 1)
-	var a: String = str(ids[ex_from])
-	var b: String = str(ids[ex_to])
-	var rate: int = Game.EXCHANGE_RATE
-	ex_from_l.text = "%s   (fragmen %d)" % [_ex_name(a), Game.fragments_of(a)]
-	ex_to_l.text = "%s   (fragmen %d)" % [_ex_name(b), Game.fragments_of(b)]
-	ex_info.text = "%d fragmen %s  =  1 fragmen %s" % [rate, _ex_name(a), _ex_name(b)]
-	var same: bool = a == b
-	ex_btn1.text = "TUKAR x1  (-%d)" % rate
-	ex_btn10.text = "TUKAR x10  (-%d)" % (rate * 10)
-	ex_btn1.disabled = same or Game.fragments_of(a) < rate
-	ex_btn10.disabled = same or Game.fragments_of(a) < rate * 10
-	if same:
-		ex_info.text = "Pilih dua ninja yang berbeda."
-
-
-func _ex_name(id: String) -> String:
-	var ci: int = Game.char_index_by_id(id)
-	return str(Game.chars()[ci].name).to_upper() if ci >= 0 else id.to_upper()
 
 
 func _close_result() -> void:
