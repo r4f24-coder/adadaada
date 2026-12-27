@@ -26,11 +26,12 @@
    2.0
   ],
   "atk_reach": [
-   95,
-   90,
-   95,
-   110
+   190,
+   185,
+   200,
+   180
   ],
+  "atk_back": 60,
   "skill1_cost": 30,
   "skill1_punch": 20,
   "skill1_blast": 25,
@@ -43,7 +44,10 @@
   "skill3_damage": 20,
   "skill3_blast": 35,
   "skill3_finish": 70,
+  "skill3_spin": 12,
   "ultimate_cost": 100,
+  "ultimate_duration": 3.0,
+  "ultimate_float": 220,
   "ultimate_damage": 260,
   "ultimate_radius": 300,
   "fx_plist": "res://characters/kurotsuchi/HeiTuDaRen_Ultimate.plist"
@@ -149,27 +153,27 @@
   ],
   "HeiTuDaRen_Walk_001.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Walk_002.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Walk_003.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Walk_004.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Walk_005.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Walk_006.png": [
    40.0,
-   79.0
+   78.0
   ],
   "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_001.png": [
    70.0,
@@ -2591,14 +2595,12 @@
   },
   "walk": {
    "frames": [
-    "HeiTuDaRen_Walk_001.png",
-    "HeiTuDaRen_Walk_002.png",
     "HeiTuDaRen_Walk_003.png",
     "HeiTuDaRen_Walk_004.png",
     "HeiTuDaRen_Walk_005.png",
     "HeiTuDaRen_Walk_006.png"
    ],
-   "fps": 10,
+   "fps": 9,
    "loop": true
   },
   "jump": {
@@ -2967,6 +2969,26 @@
     "HeiTuDaRen_Ultimate_014.png",
     "HeiTuDaRen_Ultimate_015.png",
     "HeiTuDaRen_Ultimate_016.png",
+    "HeiTuDaRen_Ultimate_011.png",
+    "HeiTuDaRen_Ultimate_012.png",
+    "HeiTuDaRen_Ultimate_013.png",
+    "HeiTuDaRen_Ultimate_014.png",
+    "HeiTuDaRen_Ultimate_015.png",
+    "HeiTuDaRen_Ultimate_016.png",
+    "HeiTuDaRen_Ultimate_011.png",
+    "HeiTuDaRen_Ultimate_012.png",
+    "HeiTuDaRen_Ultimate_013.png",
+    "HeiTuDaRen_Ultimate_014.png",
+    "HeiTuDaRen_Ultimate_015.png",
+    "HeiTuDaRen_Ultimate_016.png",
+    "HeiTuDaRen_Ultimate_017.png",
+    "HeiTuDaRen_Ultimate_018.png",
+    "HeiTuDaRen_Ultimate_019.png",
+    "HeiTuDaRen_Ultimate_020.png",
+    "HeiTuDaRen_Ultimate_017.png",
+    "HeiTuDaRen_Ultimate_018.png",
+    "HeiTuDaRen_Ultimate_019.png",
+    "HeiTuDaRen_Ultimate_020.png",
     "HeiTuDaRen_Ultimate_017.png",
     "HeiTuDaRen_Ultimate_018.png",
     "HeiTuDaRen_Ultimate_019.png",
@@ -2974,7 +2996,7 @@
     "HeiTuDaRen_Ultimate_021.png",
     "HeiTuDaRen_Ultimate_022.png"
    ],
-   "fps": 10,
+   "fps": 14,
    "loop": false
   }
  }

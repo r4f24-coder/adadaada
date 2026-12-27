@@ -30,9 +30,14 @@ def join(*acts, last=0):
     return {"frames": out[:last] if last else out, "fps": 10, "loop": False}
 
 
+U = anims["Ultimate"]["frames"]
+for n in anims["Walk"]["frames"]:
+    anchors[n][1] -= 1.0   # telapak frame jalan 1 px lebih tinggi
+
 # animasi permainan (nama huruf kecil) = gabungan aksi mentah; dipilih pemilik lewat TES NINJA
 anims.update({
-    "walk": {"frames": anims["Walk"]["frames"], "fps": 10, "loop": True},
+    # frame 1-2 = ancang-ancang; kalau ikut diulang langkahnya jadi pincang. Yang diulang hanya 3-6 (dua langkah seimbang).
+    "walk": {"frames": anims["Walk"]["frames"][2:], "fps": 9, "loop": True},
     "jump": join("Fall"),
     "hurt": join("Hurt"),
     "down": join("KnockDown"),
@@ -46,7 +51,8 @@ anims.update({
                    "Zhong_Yan_Skill1_Hit", "Zhong_Yan_Skill2"),
     "skill2": join("NAttack_Stage2", "NAttack_Stage3", "NAttack_Stage4", "Zhong_Yan_NAttack_Stage1"),
     "skill3": join("Skill1_Stage1", "Kong_Zhong_Skill1"),
-    "ultimate": join("Ultimate", last=22),   # frame 23-43 = gelombang (efek terpisah)
+    # badan frame 1-22 (23-43 = efek terpisah): naik, menyembur sambil melayang, turun
+    "ultimate": {"frames": U[0:10] + U[10:16] * 3 + U[16:20] * 3 + U[20:22], "fps": 14, "loop": False},
 })
 
 stats = {
@@ -55,11 +61,11 @@ stats = {
     "atk_dur": [0.55, 0.38, 0.38, 0.65],
     "atk_hit": [0.24, 0.18, 0.18, 0.26],
     "atk_mult": [1.0, 1.0, 1.0, 2.0],
-    "atk_reach": [95, 90, 95, 110],
+    "atk_reach": [190, 185, 200, 180], "atk_back": 60,
     "skill1_cost": 30, "skill1_punch": 20, "skill1_blast": 25, "skill1_slam": 45, "skill1_finish": 70,
     "skill2_cost": 30, "skill2_damage": 25, "skill2_finish": 55,
-    "skill3_cost": 45, "skill3_damage": 20, "skill3_blast": 35, "skill3_finish": 70,
-    "ultimate_cost": 100, "ultimate_damage": 260, "ultimate_radius": 300,
+    "skill3_cost": 45, "skill3_damage": 20, "skill3_blast": 35, "skill3_finish": 70, "skill3_spin": 12,
+    "ultimate_cost": 100, "ultimate_duration": 3.0, "ultimate_float": 220, "ultimate_damage": 260, "ultimate_radius": 300,
     "fx_plist": RES + "HeiTuDaRen_Ultimate.plist",
 }
 

@@ -528,7 +528,8 @@ func _update_state(delta: float) -> void:
 				queued = true
 			if not hit_done and state_t >= _atk("atk_hit", ATK_HIT):
 				hit_done = true
-				do_hit(_atk_damage(), _atk("atk_reach", ATK_REACH), atk_idx == _combo_len() - 1)
+				do_hit(_atk_damage(), _atk("atk_reach", ATK_REACH), atk_idx == _combo_len() - 1,
+						float(stats.get("atk_back", 15.0)))
 				moveset.on_attack_hit(atk_idx)
 			if state_t >= _atk("atk_dur", ATK_DUR):
 				combo_window = 0.45
@@ -637,13 +638,13 @@ func _atk_damage() -> float:
 
 ## Serang semua musuh di depan dalam jarak `reach`. Dipakai kombo dasar dan skrip jurus.
 ## Mengembalikan daftar musuh yang terkena.
-func do_hit(dmg: float, reach: float, knockdown: bool) -> Array:
+func do_hit(dmg: float, reach: float, knockdown: bool, back: float = 15.0) -> Array:
 	var victims: Array = []
 	for f in ArenaUtil.fighters(self):
 		if f.team == team or f.is_dead():
 			continue
 		var dx: float = (f.position.x - position.x) * facing
-		if dx > -15.0 and dx < reach and absf(f.position.y - position.y) < 60.0:
+		if dx > -back and dx < reach and absf(f.position.y - position.y) < 60.0:
 			f.take_hit(dmg * dmg_mult, facing, knockdown, self)
 			energy = minf(max_energy, energy + 4.0)
 			victims.append(f)
