@@ -36,8 +36,9 @@ for n, bottom in zip(anims["Walk"]["frames"], (39, 37, 37, 38, 38, 37)):
 
 # animasi permainan (nama huruf kecil) = gabungan aksi mentah; dipilih pemilik lewat TES NINJA
 anims.update({
-    # urutan menurut posisi telapak: injak depan (3/5) -> kaki di bawah badan (1) -> tolak belakang (2/6), dua langkah
-    "walk": {"frames": [anims["Walk"]["frames"][k - 1] for k in (3, 1, 2, 5, 1, 6)], "fps": 12, "loop": True},
+    # lari meluncur: frame 2/4/6 posisi kakinya hampir sama, hanya jubah yang berkibar. Frame langkah (1,3,5)
+# sengaja tidak dipakai karena tampak pincang seperti kuda berjalan.
+    "walk": {"frames": [anims["Walk"]["frames"][k - 1] for k in (2, 4, 6, 4)], "fps": 9, "loop": True},
     "jump": join("Fall"),
     "hurt": join("Hurt"),
     "down": join("KnockDown"),

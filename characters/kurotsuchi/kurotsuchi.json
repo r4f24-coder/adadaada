@@ -2489,14 +2489,12 @@
   },
   "walk": {
    "frames": [
-    "HeiTuDaRen_Walk_003.png",
-    "HeiTuDaRen_Walk_001.png",
     "HeiTuDaRen_Walk_002.png",
-    "HeiTuDaRen_Walk_005.png",
-    "HeiTuDaRen_Walk_001.png",
-    "HeiTuDaRen_Walk_006.png"
+    "HeiTuDaRen_Walk_004.png",
+    "HeiTuDaRen_Walk_006.png",
+    "HeiTuDaRen_Walk_004.png"
    ],
-   "fps": 12,
+   "fps": 9,
    "loop": true
   },
   "jump": {
