@@ -153,15 +153,15 @@
   ],
   "HeiTuDaRen_Walk_001.png": [
    40.0,
-   78.0
+   79.0
   ],
   "HeiTuDaRen_Walk_002.png": [
    40.0,
-   78.0
+   77.0
   ],
   "HeiTuDaRen_Walk_003.png": [
    40.0,
-   78.0
+   77.0
   ],
   "HeiTuDaRen_Walk_004.png": [
    40.0,
@@ -173,7 +173,7 @@
   ],
   "HeiTuDaRen_Walk_006.png": [
    40.0,
-   78.0
+   77.0
   ],
   "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_001.png": [
    70.0,
@@ -2596,11 +2596,13 @@
   "walk": {
    "frames": [
     "HeiTuDaRen_Walk_003.png",
-    "HeiTuDaRen_Walk_004.png",
+    "HeiTuDaRen_Walk_001.png",
+    "HeiTuDaRen_Walk_002.png",
     "HeiTuDaRen_Walk_005.png",
+    "HeiTuDaRen_Walk_001.png",
     "HeiTuDaRen_Walk_006.png"
    ],
-   "fps": 9,
+   "fps": 12,
    "loop": true
   },
   "jump": {

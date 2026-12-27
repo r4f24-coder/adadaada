@@ -31,13 +31,13 @@ def join(*acts, last=0):
 
 
 U = anims["Ultimate"]["frames"]
-for n in anims["Walk"]["frames"]:
-    anchors[n][1] -= 1.0   # telapak frame jalan 1 px lebih tinggi
+for n, bottom in zip(anims["Walk"]["frames"], (39, 37, 37, 38, 38, 37)):
+    anchors[n][1] = 40.0 + bottom   # kanvas jalan 80x80; telapak tiap frame menempel tanah
 
 # animasi permainan (nama huruf kecil) = gabungan aksi mentah; dipilih pemilik lewat TES NINJA
 anims.update({
-    # frame 1-2 = ancang-ancang; kalau ikut diulang langkahnya jadi pincang. Yang diulang hanya 3-6 (dua langkah seimbang).
-    "walk": {"frames": anims["Walk"]["frames"][2:], "fps": 9, "loop": True},
+    # urutan menurut posisi telapak: injak depan (3/5) -> kaki di bawah badan (1) -> tolak belakang (2/6), dua langkah
+    "walk": {"frames": [anims["Walk"]["frames"][k - 1] for k in (3, 1, 2, 5, 1, 6)], "fps": 12, "loop": True},
     "jump": join("Fall"),
     "hurt": join("Hurt"),
     "down": join("KnockDown"),
