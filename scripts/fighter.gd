@@ -1074,6 +1074,19 @@ func _update_set_fx() -> void:
 		set_node.visible = want
 
 
+## Aura bintang maksimal: node anak di belakang sprite (aura_fx.gd), tampil selama aura_on dan karakter hidup.
+func _update_aura() -> void:
+	var want: bool = aura_on and skin != null and state != S.DEAD
+	if want and aura_node == null:
+		aura_node = AuraFx.new()
+		aura_node.skin = skin
+		add_child(aura_node)
+	if aura_node != null:
+		if aura_node.skin != skin:
+			aura_node.skin = skin
+		aura_node.visible = want
+
+
 func _draw_overlay() -> void:
 	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.25), Vector2.ZERO))
 	draw_circle(Vector2.ZERO, 32.0, Color(0, 0, 0, 0.3))
