@@ -327,6 +327,9 @@ func _pull(n: int) -> void:
 			any_hit = true
 	anim_node = GachaAnim.new()
 	anim_node.hit = any_hit
+	for r in res:   # pemenang duel: karakter yang didapat (yang baru diutamakan)
+		if bool(r["hit"]) and (anim_node.hero_id == "" or bool(r["new"])):
+			anim_node.hero_id = str(r["char"])
 	anim_node.finished.connect(_anim_done.bind(res))
 	add_child(anim_node)
 

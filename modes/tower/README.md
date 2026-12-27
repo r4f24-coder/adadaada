@@ -172,3 +172,6 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 - Setelah aksi untuk basic/skill/ulti dipilih: buat `kurotsuchi.gd`, petakan animasi standar, ganti nama folder jadi `kurotsuchi`, tambah banner di `Game.BANNERS` dan `worker.mjs`.
 - Pemetaan jurus (nomor TES NINJA): basic 4 pukulan = 6, 7, 8, 10; S1 = 17, 18, 22, 23, 27 (cengkeram lalu banting di 23 dan 27); S2 = 13-16; S3 = 21, 19; ULT = 28 (frame 1-22 badan sambil melayang; frame hitam 23-43 dihapus, semburan lumpur, batu, dan duri digambar `wave_spray.gd` dengan aset `fx/` dari `tools/make_kurotsuchi_fx.py`). Walk memutar frame 3,1,2,5,1,6. Logika di `characters/kurotsuchi/kurotsuchi.gd`, angka di `tools/make_kurotsuchi_json.py`.
 - Kombo dasar bisa lebih dari 3 pukulan lewat `stats.combo_hits` + `atk_dur/atk_hit/atk_mult/atk_reach` (bawaan tetap 3).
+
+## Animasi gacha (duel 1v1)
+`modes/tower/gacha_anim.gd`: dua sprite karakter rilis (yang ada di `Game.BANNERS`) berduel lalu hasil muncul. Dapat karakter = pemenangnya karakter itu, latar gelap, sinar emas dan nama. Bisa dilewati dengan ketukan. Semua waktu/posisi ada di `_move` dan `_sparks`.
