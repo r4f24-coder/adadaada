@@ -88,6 +88,14 @@ export function sanitize(p) {
   };
 }
 
+/** Ninja yang belum dirilis, hanya diberikan ke akun penguji. */
+export const TEST_OWNED = { admin: ["kurotsuchi"] };
+export function grantTest(profile, nick) {
+  for (const id of TEST_OWNED[String(nick).toLowerCase()] ?? [])
+    if (!profile.owned.includes(id)) profile.owned.push(id);
+  return profile;
+}
+
 export function freshProfile(nick) {
   return sanitize({ nickname: nick, char: "naruto", guards: ["naruto", "", ""], guards2: ["", "", ""], owned: ["naruto"], cseq: 1, border: "green" });
 }
@@ -504,12 +512,12 @@ export default {
       }
       const token = rnd(32);
       await env.DB.prepare("UPDATE accounts SET token = ?, updated = ?, token_exp = ?, bad = 0, lock_until = 0 WHERE nick = ?").bind(await sha(token), now, now + TOKEN_TTL, nick).run();
-      return json({ ok: true, token, profile: JSON.parse(row.profile) });
+      return json({ ok: true, token, profile: grantTest(JSON.parse(row.profile), nick) });
     }
 
     const row = await byToken(env, b.token);
     if (!row) return json({ ok: false, reason: "sesi tidak sah, masuk lagi", relogin: true }, 401);
-    const stored = JSON.parse(row.profile);
+    const stored = grantTest(JSON.parse(row.profile), row.nick);
 
     if (path === "/sync") {
       const v = validate(stored, b.profile, now - row.updated);

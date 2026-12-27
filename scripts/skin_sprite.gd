@@ -8,6 +8,7 @@ const AtlasScript = preload("res://scripts/atlas.gd")
 const FALLBACK := {
 	"attack2": ["attack1"],
 	"attack3": ["attack2", "attack1"],
+	"attack4": ["attack3", "attack2", "attack1"],
 	"skill1": ["attack1"],
 	"skill2": ["skill1", "attack1"],
 	"skill3": ["skill2", "skill1", "attack1"],

@@ -167,6 +167,8 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 - Server: `/rank` (maks `CFG.RANK_LIMIT` = 100) dan `/rank_player` (id = kunci akun); tes `server/rank_test.mjs`. Semua pemain terlihat oleh semua pemain (belum ada opsi sembunyi).
 
 ## Ninja baru dalam uji: Kurotsuchi
-- Semua sprite (34 aksi, 452 frame) ada di `characters/_kurotsuchi/` (awalan `_` = belum muncul di gacha/daftar ninja). JSON dibuat `tools/make_kurotsuchi_json.py` (titik kaki = tengah kanvas + 39 px).
+- Semua sprite (34 aksi, 452 frame) ada di `characters/kurotsuchi/` (belum ada di gacha; di server hanya akun `admin` yang memilikinya, lewat `TEST_OWNED` di `server/worker.mjs`). JSON dibuat `tools/make_kurotsuchi_json.py` (titik kaki = tengah kanvas + 39 px).
 - Uji di game: PROFILE > **TES NINJA** (tombol hanya tampil untuk nickname `admin`), `char_lab.gd`: daftar aksi bernomor, putar/pause, frame per frame, cepat/lambat, zoom, balik arah.
 - Setelah aksi untuk basic/skill/ulti dipilih: buat `kurotsuchi.gd`, petakan animasi standar, ganti nama folder jadi `kurotsuchi`, tambah banner di `Game.BANNERS` dan `worker.mjs`.
+- Pemetaan jurus (nomor TES NINJA): basic 4 pukulan = 6, 7, 8, 10; S1 = 17, 18, 22, 23, 27 (cengkeram lalu banting di 23 dan 27); S2 = 13-16; S3 = 21, 19; ULT = 28 (frame 1-22 badan, 23-43 efek gelombang). Logika di `characters/kurotsuchi/kurotsuchi.gd`, angka di `tools/make_kurotsuchi_json.py`.
+- Kombo dasar bisa lebih dari 3 pukulan lewat `stats.combo_hits` + `atk_dur/atk_hit/atk_mult/atk_reach` (bawaan tetap 3).

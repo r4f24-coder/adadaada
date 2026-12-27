@@ -175,7 +175,7 @@ func _skin_anim() -> Array:
 		S.WALK:
 			return ["walk", anim_t, -1.0]
 		S.ATTACK:
-			return ["attack%d" % (atk_idx + 1), state_t, ATK_DUR[atk_idx]]
+			return ["attack%d" % (atk_idx + 1), state_t, _atk("atk_dur", ATK_DUR)]
 		S.SKILL:
 			return ["skill%d" % skill_kind, state_t, moveset.skill_duration(skill_kind)]
 		S.HURT:
@@ -526,11 +526,11 @@ func _update_state(delta: float) -> void:
 				velocity.x = facing * float(stats.get("attack_step", 70.0))
 			if intent.attack:
 				queued = true
-			if not hit_done and state_t >= ATK_HIT[atk_idx]:
+			if not hit_done and state_t >= _atk("atk_hit", ATK_HIT):
 				hit_done = true
-				do_hit(_atk_damage(), ATK_REACH[atk_idx], atk_idx == 2)
+				do_hit(_atk_damage(), _atk("atk_reach", ATK_REACH), atk_idx == _combo_len() - 1)
 				moveset.on_attack_hit(atk_idx)
-			if state_t >= ATK_DUR[atk_idx]:
+			if state_t >= _atk("atk_dur", ATK_DUR):
 				combo_window = 0.45
 				if queued:
 					_start_attack()
@@ -582,11 +582,31 @@ func _update_state(delta: float) -> void:
 
 
 func _start_attack() -> void:
-	atk_idx = combo
-	combo = (combo + 1) % 3
+	var hits := _combo_len()
+	atk_idx = combo % hits
+	combo = (atk_idx + 1) % hits
 	queued = false
 	hit_done = false
 	_set_state(S.ATTACK)
+
+
+## Jumlah pukulan kombo dasar (stats.combo_hits, bawaan 3).
+func _combo_len() -> int:
+	return maxi(1, int(stats.get("combo_hits", 3)))
+
+
+## Data pukulan ke-atk_idx: stats.atk_dur / atk_hit / atk_mult / atk_reach bila ada, kalau tidak bawaan.
+func _atk(key: String, base: Array) -> float:
+	var list: Array = stats.get(key, base)
+	return float(list[mini(atk_idx, list.size() - 1)])
+
+
+## Kerusakan langsung pada korban yang sedang dicengkeram (take_hit mengabaikan korban cengkeraman).
+func grab_damage(dmg: float) -> void:
+	if state != S.GRABBED:
+		return
+	FxScript.play(get_parent(), position + Vector2(0.0, -40.0), "red_damge_", {"fps": 24.0, "scale": 2.4})
+	_drain(dmg)
 
 
 func _start_skill(kind: int) -> void:
@@ -611,8 +631,8 @@ func _end_ult() -> void:
 
 func _atk_damage() -> float:
 	if atk_base < 0.0:
-		return ATK_DMG[atk_idx]
-	return atk_base * ATK_MULT[atk_idx]
+		return ATK_DMG[mini(atk_idx, ATK_DMG.size() - 1)]
+	return atk_base * _atk("atk_mult", ATK_MULT)
 
 
 ## Serang semua musuh di depan dalam jarak `reach`. Dipakai kombo dasar dan skrip jurus.
@@ -987,7 +1007,7 @@ func _draw() -> void:
 	var front_hand := Vector2(14, -48 + bob)
 	match state:
 		S.ATTACK:
-			var p := clampf(state_t / ATK_DUR[atk_idx], 0.0, 1.0)
+			var p := clampf(state_t / _atk("atk_dur", ATK_DUR), 0.0, 1.0)
 			var ext := sin(p * PI)
 			front_hand = Vector2(14.0 + 32.0 * ext, -62.0 + bob)
 			if atk_idx == 2:
@@ -1006,7 +1026,7 @@ func _draw() -> void:
 	draw_circle(front_hand, 5.0, skin_col)
 
 	# efek tebasan
-	if state == S.ATTACK and state_t > ATK_HIT[atk_idx] - 0.05 and state_t < ATK_HIT[atk_idx] + 0.12:
+	if state == S.ATTACK and state_t > _atk("atk_hit", ATK_HIT) - 0.05 and state_t < _atk("atk_hit", ATK_HIT) + 0.12:
 		var r := 46.0 if atk_idx < 2 else 62.0
 		draw_arc(Vector2(10, -58), r, -1.0, 1.0, 14, Color(1, 1, 1, 0.85), 5.0)
 

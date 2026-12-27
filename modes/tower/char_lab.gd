@@ -7,7 +7,7 @@ signal closed
 
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 
-const JSON_PATH := "res://characters/_kurotsuchi/kurotsuchi.json"
+const JSON_PATH := "res://characters/kurotsuchi/kurotsuchi.json"
 const PANEL := Rect2(100, 50, 1080, 580)
 const VIEW := Rect2(456, 120, 712, 430)
 const FEET := Vector2(356, 345)   # posisi kaki di dalam bidang pratinjau
@@ -68,7 +68,7 @@ func _ready() -> void:
 	skin.position = FEET
 	view.add_child(skin)
 	for n in skin.anims.keys():
-		if str(n) != "idle":
+		if str(n) != str(n).to_lower():   # animasi huruf kecil = gabungan untuk permainan
 			names.append(str(n))
 
 	var sc := ScrollContainer.new()

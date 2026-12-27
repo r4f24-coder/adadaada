@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buat characters/_kurotsuchi/kurotsuchi.json dari atlas HeiTuDaRen_*.plist (SEMUA aksi, untuk diuji di layar TES NINJA).
+"""Buat characters/kurotsuchi/kurotsuchi.json dari atlas HeiTuDaRen_*.plist (semua aksi + pemetaan jurus).
 Titik kaki tiap frame = tengah kanvas + 39 px (idle: kanvas 48x78, kaki di dasar kanvas), dipasang lewat frame_anchors."""
 import json
 import plistlib
@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIR = ROOT / "characters" / "_kurotsuchi"
-RES = "res://characters/_kurotsuchi/"
+DIR = ROOT / "characters" / "kurotsuchi"
+RES = "res://characters/kurotsuchi/"
 PL = ["Basic", "NormalAttack", "Skill1", "Skill2", "Ultimate", "Damage"]
 FEET = 39.0
 
@@ -22,9 +22,51 @@ for p in PL:
         anchors[name] = [w / 2.0, h / 2.0 + FEET]
 anims["idle"] = {"frames": anims["Idle"]["frames"], "fps": 8, "loop": True}
 
+
+def join(*acts, last=0):
+    out = []
+    for a in acts:
+        out += anims[a]["frames"]
+    return {"frames": out[:last] if last else out, "fps": 10, "loop": False}
+
+
+# animasi permainan (nama huruf kecil) = gabungan aksi mentah; dipilih pemilik lewat TES NINJA
+anims.update({
+    "walk": {"frames": anims["Walk"]["frames"], "fps": 10, "loop": True},
+    "jump": join("Fall"),
+    "hurt": join("Hurt"),
+    "down": join("KnockDown"),
+    "dead": join("Dead"),
+    "grabbed": join("GrabHurt"),
+    "attack1": join("Kong_Zhong_NAttack_Stage1"),
+    "attack2": join("Kong_Zhong_NAttack_Stage2"),
+    "attack3": join("Kong_Zhong_NAttack_Stage3"),
+    "attack4": join("Kong_Zhong_NAttack_Stage4_Hit"),
+    "skill1": join("Zhong_Yan_NAttack_Stage2", "Zhong_Yan_NAttack_Stage3", "Zhong_Yan_Skill1",
+                   "Zhong_Yan_Skill1_Hit", "Zhong_Yan_Skill2"),
+    "skill2": join("NAttack_Stage2", "NAttack_Stage3", "NAttack_Stage4", "Zhong_Yan_NAttack_Stage1"),
+    "skill3": join("Skill1_Stage1", "Kong_Zhong_Skill1"),
+    "ultimate": join("Ultimate", last=22),   # frame 23-43 = gelombang (efek terpisah)
+})
+
+stats = {
+    "hp": 320, "speed": 270, "nattack_damage": 15, "attack_step": 45,
+    "combo_hits": 4,
+    "atk_dur": [0.55, 0.38, 0.38, 0.65],
+    "atk_hit": [0.24, 0.18, 0.18, 0.26],
+    "atk_mult": [1.0, 1.0, 1.0, 2.0],
+    "atk_reach": [95, 90, 95, 110],
+    "skill1_cost": 30, "skill1_punch": 20, "skill1_blast": 25, "skill1_slam": 45, "skill1_finish": 70,
+    "skill2_cost": 30, "skill2_damage": 25, "skill2_finish": 55,
+    "skill3_cost": 45, "skill3_damage": 20, "skill3_blast": 35, "skill3_finish": 70,
+    "ultimate_cost": 100, "ultimate_damage": 260, "ultimate_radius": 300,
+    "fx_plist": RES + "HeiTuDaRen_Ultimate.plist",
+}
+
 cfg = {
     "name": "KUROTSUCHI",
-    "desc": "Belum dirilis (uji sprite)",
+    "desc": "Tanah, cengkeraman, banting",
+    "stats": stats,
     "color": "#8e3b46",
     "accent": "#4a1c24",
     "sheets": [{"plist": RES + "HeiTuDaRen_%s.plist" % p} for p in PL],
@@ -36,4 +78,4 @@ cfg = {
     "animations": anims,
 }
 (DIR / "kurotsuchi.json").write_text(json.dumps(cfg, indent=1) + "\n", encoding="utf-8")
-print(len(anims) - 1, "aksi,", len(anchors), "frame")
+print(sum(1 for a in anims if a != a.lower()), "aksi,", len(anchors), "frame")
