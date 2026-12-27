@@ -29,6 +29,9 @@ var cur_art: Array = []
 var title_l: Label
 var desc_l: Label
 var pity_l: Label
+var rot_l: Label               # hitung mundur pergantian banner limited
+var banners: Array = []        # banner yang tampil (lihat Game.active_banners)
+var shown_limited := ""
 var thumb_frames: Array = []
 var buy1: Button
 var buy10: Button
@@ -68,8 +71,10 @@ func _ready() -> void:
 	add_child(close)
 
 	# daftar banner (kiri)
-	for i in Game.BANNERS.size():
-		var b: Dictionary = Game.BANNERS[i]
+	banners = Game.active_banners()
+	shown_limited = Game.active_limited()
+	for i in banners.size():
+		var b: Dictionary = banners[i]
 		var y: float = 80.0 + 130.0 * i
 		var th := TextureRect.new()
 		var art: Array = b["art"]
@@ -108,6 +113,11 @@ func _ready() -> void:
 		btn.size = Vector2(200, 101)
 		btn.pressed.connect(_select.bind(i))
 		add_child(btn)
+
+	rot_l = _label("", Vector2(28, 345), 17, Color("ffe27a"), 200, HORIZONTAL_ALIGNMENT_CENTER)
+	rot_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rot_l.size = Vector2(200, 110)
+	_update_rotation()
 
 	# banner besar
 	view = Control.new()
@@ -243,7 +253,7 @@ func _sheet(id: String) -> Texture2D:
 func _select(i: int) -> void:
 	sel = i
 	t = 0.0
-	var b: Dictionary = Game.BANNERS[sel]
+	var b: Dictionary = banners[sel]
 	cur_art = b["art"]
 	atl_a.atlas = _sheet(str(cur_art[0]))
 	atl_b.atlas = _sheet(str(cur_art[cur_art.size() - 1]))
@@ -282,7 +292,7 @@ func _fmt(v: int) -> String:
 
 
 func _refresh() -> void:
-	var b: Dictionary = Game.BANNERS[sel]
+	var b: Dictionary = banners[sel]
 	var kind: String = str(b["coin"])
 	wallet_j.text = _fmt(int(Game.coins["jounin"]))
 	wallet_s.text = _fmt(int(Game.coins["shadow"]))
@@ -308,14 +318,14 @@ func _pull(n: int) -> void:
 			return
 		pulling = true
 		note.text = "Menghubungi server..."
-		var d: Dictionary = await Game.api().gacha(str(Game.BANNERS[sel]["id"]), n)
+		var d: Dictionary = await Game.api().gacha(str(banners[sel]["id"]), n)
 		pulling = false
 		if not bool(d.get("ok", false)):
 			note.text = str(d.get("reason", "gagal")).capitalize()
 			return
 		res = Array(d["results"])
 	else:
-		res = Game.gacha_pull(str(Game.BANNERS[sel]["id"]), n)
+		res = Game.gacha_pull(str(banners[sel]["id"]), n)
 	if res.is_empty():
 		note.text = "Koin tidak cukup"
 		return
@@ -480,8 +490,21 @@ func _frame_rect(ms: int) -> Rect2:
 	return Rect2(float(fr % COLS) * FRAME_W, float(fr / COLS) * FRAME_H, FRAME_W, FRAME_H)
 
 
+## Hitung mundur; bila banner limited sudah berganti selagi layar terbuka, tutup supaya dibuka ulang.
+func _update_rotation() -> void:
+	var left: int = Game.rotation_left()
+	var nxt: String = Game.next_limited()
+	var ci: int = Game.char_index_by_id(nxt)
+	var nname: String = str(Game.chars()[ci].name).to_upper() if ci >= 0 else nxt.to_upper()
+	rot_l.text = "Limited berganti dalam\n%d hari %02d jam %02d mnt\n\nBerikutnya:\n%s" % [left / 86400, (left % 86400) / 3600, (left % 3600) / 60, nname]
+
+
 func _process(delta: float) -> void:
 	t += delta
+	if Game.active_limited() != shown_limited and result_layer == null and anim_node == null and not pulling:
+		_close()
+		return
+	_update_rotation()
 	for it in res_skins:
 		var sk = it["skin"]
 		if sk == null or not is_instance_valid(sk):

@@ -1,6 +1,7 @@
 // Tes logika server: node server/test.mjs
 import assert from "node:assert/strict";
-import { validate, pullGacha, freshProfile, sanitize, CFG, BANNERS, applyTrade, parsePrice, parseChart } from "./worker.mjs";
+import { readFileSync } from "node:fs";
+import { validate, pullGacha, freshProfile, sanitize, CFG, BANNERS, applyTrade, parsePrice, parseChart, LIMITED_ROTATION, ROTATION_SEC, ROTATION_START, activeLimited, bannerOpen } from "./worker.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
@@ -137,6 +138,17 @@ t("kage palsu ditolak", () => {
   const o = base(), x = clone(o); x.kage = 50;
   assert.equal(validate(o, x, 30).ok, false);
 });
+t("banner limited bergiliran tiap 3 hari, sama dengan game.gd", () => {
+  const gd = readFileSync(new URL("../scripts/game.gd", import.meta.url), "utf8");
+  assert.ok(gd.includes(`const ROTATION_START := ${ROTATION_START}`));
+  assert.ok(gd.includes(`const LIMITED_ROTATION := ${JSON.stringify(LIMITED_ROTATION).replaceAll(",", ", ")}`));
+  assert.equal(activeLimited(ROTATION_START), "hashirama");
+  assert.equal(activeLimited(ROTATION_START + ROTATION_SEC - 1), "hashirama");
+  assert.equal(activeLimited(ROTATION_START + ROTATION_SEC), "hiruzen");
+  assert.equal(activeLimited(ROTATION_START + 4 * ROTATION_SEC), "hashirama");
+  assert.ok(bannerOpen("standard", ROTATION_START) && !bannerOpen("madara", ROTATION_START));
+});
+
 t("gacha: biaya, pity, dan fragmen", () => {
   const p = base(); p.shadow = 100000;
   let seq = 0.99; const rng = () => seq;   // tidak pernah kena karakter

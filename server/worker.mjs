@@ -32,6 +32,16 @@ export const CFG = {
   PBKDF2_ITER: 10000,
 };
 
+// Banner LIMITED bergiliran tiap 3 hari (00.00 WIB). Samakan dengan scripts/game.gd.
+export const LIMITED_ROTATION = ["hashirama", "hiruzen", "madara", "tatsumaki"];
+export const ROTATION_SEC = 3 * 86400;
+export const ROTATION_START = 1798304400;
+export function activeLimited(now) {
+  const n = Math.floor((now - ROTATION_START) / ROTATION_SEC), len = LIMITED_ROTATION.length;
+  return LIMITED_ROTATION[((n % len) + len) % len];
+}
+export const bannerOpen = (id, now) => !LIMITED_ROTATION.includes(id) || activeLimited(now) === id;
+
 export const BANNERS = [
   { id: "standard", coin: "shadow", cost: 10000, rates: { naruto: 0.03, minato: 0.03 }, frag_chars: ["naruto", "minato"], frag_min: 1, frag_max: 10, dupe: 50, pity: 50 },
   { id: "hashirama", coin: "jounin", cost: 1, rates: { hashirama: 0.002 }, frag_chars: ["hashirama"], frag_min: 1, frag_max: 5, dupe: 50, pity: 80 },
@@ -496,7 +506,7 @@ export default {
       const salt = rnd(16), token = rnd(32);
       await env.DB.prepare("INSERT INTO accounts (nick, salt, pass, token, profile, updated, strikes, token_exp) VALUES (?,?,?,?,?,?,0,?)")
         .bind(nick, salt, await hashPass(b.pass, salt), await sha(token), JSON.stringify(profile), now, now + TOKEN_TTL).run();
-      return json({ ok: true, token, profile });
+      return json({ ok: true, token, profile, now });
     }
 
     if (path === "/login") {
@@ -512,7 +522,7 @@ export default {
       }
       const token = rnd(32);
       await env.DB.prepare("UPDATE accounts SET token = ?, updated = ?, token_exp = ?, bad = 0, lock_until = 0 WHERE nick = ?").bind(await sha(token), now, now + TOKEN_TTL, nick).run();
-      return json({ ok: true, token, profile: grantTest(JSON.parse(row.profile), nick) });
+      return json({ ok: true, token, now, profile: grantTest(JSON.parse(row.profile), nick) });
     }
 
     const row = await byToken(env, b.token);
@@ -524,10 +534,12 @@ export default {
       if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
       const cr = applyCredit(v.profile, row);
       if (!(await save(env, row, v.profile, row.strikes, cr))) return json(RETRY);
-      return json({ ok: true, owned: v.profile.owned, pity: v.profile.pity, credit: creditOf(cr) });
+      return json({ ok: true, now, owned: v.profile.owned, pity: v.profile.pity, credit: creditOf(cr) });
     }
 
     if (path === "/gacha") {
+      // tanpa "profile" di balasan supaya klien tidak mengembalikan data
+      if (!bannerOpen(String(b.banner), now)) return json({ ok: false, reason: "banner limited sudah berganti", now });
       const v = validate(stored, b.profile, now - row.updated);
       if (!v.ok) { await save(env, row, stored, row.strikes + 1); return json({ ok: false, reason: v.reason, profile: stored }); }
       const g = pullGacha(v.profile, String(b.banner), Number(b.count), rngReal);

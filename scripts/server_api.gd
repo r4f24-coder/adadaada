@@ -45,6 +45,8 @@ func post(path: String, body: Dictionary) -> Dictionary:
 	var d = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
 	if typeof(d) != TYPE_DICTIONARY:
 		return {"ok": false, "reason": "balasan server tidak terbaca", "net": true}
+	if d.has("now"):   # jam server dipakai untuk jadwal banner limited
+		Game.time_offset = int(d["now"]) - int(Time.get_unix_time_from_system())
 	# hasil jual kartu di pasar (KageCoin) yang baru dimasukkan server ke akun kita
 	var cr = d.get("credit", null)
 	if typeof(cr) == TYPE_DICTIONARY and int(cr.get("kage", 0)) > 0:

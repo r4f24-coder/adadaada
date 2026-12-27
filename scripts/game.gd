@@ -1090,6 +1090,44 @@ const BANNERS := [
 ]
 
 
+# Banner LIMITED bergiliran: hanya SATU yang aktif, ganti tiap 3 hari (jam 00.00 WIB) menurut urutan ini.
+# Samakan dengan server/worker.mjs.
+const LIMITED_ROTATION := ["hashirama", "hiruzen", "madara", "tatsumaki"]
+const ROTATION_SEC := 3 * 86400
+const ROTATION_START := 1798304400   # 27 Des 2026 00.00 WIB
+
+static var time_offset := 0   # jam server - jam HP (detik), diisi dari balasan server
+
+
+static func now_unix() -> int:
+	return int(Time.get_unix_time_from_system()) + time_offset
+
+
+static func active_limited() -> String:
+	var n: int = int(floor(float(now_unix() - ROTATION_START) / float(ROTATION_SEC)))
+	return str(LIMITED_ROTATION[posmod(n, LIMITED_ROTATION.size())])
+
+
+## Detik sampai banner limited berganti.
+static func rotation_left() -> int:
+	return ROTATION_SEC - posmod(now_unix() - ROTATION_START, ROTATION_SEC)
+
+
+static func next_limited() -> String:
+	var i: int = LIMITED_ROTATION.find(active_limited())
+	return str(LIMITED_ROTATION[(i + 1) % LIMITED_ROTATION.size()])
+
+
+## Banner yang bisa ditarik sekarang: banner tetap + satu limited yang aktif.
+static func active_banners() -> Array:
+	var out: Array = []
+	var act := active_limited()
+	for b in BANNERS:
+		if not LIMITED_ROTATION.has(str(b["id"])) or str(b["id"]) == act:
+			out.append(b)
+	return out
+
+
 static func banner_by_id(id: String) -> Dictionary:
 	for b in BANNERS:
 		if str(b["id"]) == id:
@@ -1105,7 +1143,7 @@ static func pity_of(id: String) -> int:
 static func gacha_pull(banner_id: String, n: int) -> Array:
 	var out: Array = []
 	var b: Dictionary = banner_by_id(banner_id)
-	if b.is_empty():
+	if b.is_empty() or (LIMITED_ROTATION.has(banner_id) and banner_id != active_limited()):
 		return out
 	var total: int = int(b["cost"]) * n
 	if int(coins[str(b["coin"])]) < total:
