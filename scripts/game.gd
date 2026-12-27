@@ -669,12 +669,36 @@ static func card_has_art(nid: String, key: String) -> bool:
 	return false
 
 
-## Set lengkap: kartu Naruto DAN kartu Sasuke terpasang pada ninja yang sama (satu pasang tetap).
+## Pasangan set: kedua kartu (gambar bernama demikian) harus terpasang pada ninja yang sama.
+## Bonus stat dan petir sama untuk semua set; efek tampilannya beda (set_orbs.gd / set_seal.gd).
+const CARD_SETS := [["naruto", "sasuke"], ["hashirama", "madara"]]
+
+
+## Set yang aktif pada ninja ("naruto_sasuke", "hashirama_madara", atau "").
+static func card_set_of(nid: String) -> String:
+	for pair in CARD_SETS:
+		if card_has_art(nid, str(pair[0])) and card_has_art(nid, str(pair[1])):
+			return "%s_%s" % [pair[0], pair[1]]
+	return ""
+
+
 static func card_set_complete(nid: String) -> bool:
-	return card_has_art(nid, "naruto") and card_has_art(nid, "sasuke")
+	return card_set_of(nid) != ""
 
 
-const SET_ATK := 15.0        # bonus ATK (%) set Naruto & Sasuke
+## Keterangan untuk menu profil: set yang aktif, atau pasangan kartu yang masih kurang.
+static func card_set_text(nid: String) -> String:
+	for pair in CARD_SETS:
+		var a := str(pair[0])
+		var b := str(pair[1])
+		if card_set_of(nid) == "%s_%s" % [a, b]:
+			return "SET %s & %s AKTIF: ATK +15%%, CRIT +10%%, petir" % [a.to_upper(), b.to_upper()]
+		if card_has_art(nid, a) or card_has_art(nid, b):
+			return "Pasang kartu %s + %s untuk efek set" % [a.capitalize(), b.capitalize()]
+	return ""
+
+
+const SET_ATK := 15.0        # bonus ATK (%) set kartu
 const SET_CRIT := 10.0       # bonus crit (poin %)
 const SET_CHAIN_CHANCE := 0.2
 const SET_CHAIN_DMG := 0.5   # damage petir susulan = 50% damage serangan

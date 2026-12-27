@@ -467,7 +467,8 @@ func _apply_char_mods(f, id: String) -> void:
 	f.max_energy = 100.0 * Game.char_up_mult(id, "ch")
 	f.energy = minf(f.energy, f.max_energy)
 	f.aura_on = Game.star_of(id) >= Game.STAR_MAX
-	f.chain_on = Game.card_set_complete(id)
+	f.set_kind = Game.card_set_of(id)
+	f.chain_on = f.set_kind != ""
 	var cr: Vector2 = Game.char_crit(id)
 	f.crit_chance = cr.x
 	f.crit_mult = cr.y

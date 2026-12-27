@@ -63,7 +63,8 @@ var up_hp := 1.0         # pengali upgrade karakter (mode survival)
 var up_atk := 1.0
 var crit_chance := 0.0   # peluang critical (0..1), hanya pahlawan/penjaga
 var crit_mult := 1.5     # pengali damage saat critical
-var chain_on := false      # set kartu Naruto & Sasuke lengkap: serangan kadang memicu petir ke musuh sekitar
+var chain_on := false      # set kartu lengkap: serangan kadang memicu petir ke musuh sekitar
+var set_kind := ""         # set yang aktif (Game.card_set_of), menentukan efek tampilan
 var aura_on := false     # bintang maksimal: aura menyala di sekeliling karakter
 var no_regen := false   # tanpa pemulihan chakra pasif (mode survival: pulih lewat potion)
 var is_dummy := false   # mode latihan: berdiri diam, tidak menyerang, HP dipulihkan
@@ -250,7 +251,7 @@ func _physics_process(delta: float) -> void:
 		var tint := Color(0.65, 1.0, 0.65) if root_t > 0.0 else Color.WHITE  # terikat = kehijauan
 		skin.modulate = Color(tint.r, tint.g, tint.b, skin.modulate.a)
 	_update_aura()
-	_update_orbs()
+	_update_set_fx()
 	queue_redraw()
 
 
@@ -907,7 +908,7 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 		_set_state(S.HURT)
 
 
-## Petir susulan (efek set Naruto & Sasuke): menyambar sampai 2 petarung sekutu korban di sekitar.
+## Petir susulan (efek set kartu): menyambar sampai 2 petarung sekutu korban di sekitar.
 func _chain_lightning(d: float) -> void:
 	var p := get_parent()
 	if p == null:
@@ -1053,31 +1054,24 @@ func _draw() -> void:
 const AuraFx = preload("res://scripts/aura_fx.gd")
 var aura_node = null
 const SetOrbs = preload("res://scripts/set_orbs.gd")
-var orbs_node = null
+const SetSeal = preload("res://scripts/set_seal.gd")
+var set_node = null
+var set_node_kind := ""
 
 
-## Efek set kartu Naruto & Sasuke: dua bola energi mengorbit (set_orbs.gd).
-func _update_orbs() -> void:
-	var want: bool = chain_on and skin != null and state != S.DEAD
-	if want and orbs_node == null:
-		orbs_node = SetOrbs.new()
-		orbs_node.f = self
-		add_child(orbs_node)
-	if orbs_node != null:
-		orbs_node.visible = want
-
-
-## Aura bintang maksimal: node anak di belakang sprite (aura_fx.gd), tampil selama aura_on dan karakter hidup.
-func _update_aura() -> void:
-	var want: bool = aura_on and skin != null and state != S.DEAD
-	if want and aura_node == null:
-		aura_node = AuraFx.new()
-		aura_node.skin = skin
-		add_child(aura_node)
-	if aura_node != null:
-		if aura_node.skin != skin:
-			aura_node.skin = skin
-		aura_node.visible = want
+## Efek tampilan set kartu: bola mengorbit (Naruto & Sasuke) atau lingkaran segel (Hashirama & Madara).
+func _update_set_fx() -> void:
+	if set_node != null and set_node_kind != set_kind:
+		set_node.queue_free()
+		set_node = null
+	var want: bool = set_kind != "" and skin != null and state != S.DEAD
+	if want and set_node == null:
+		set_node = SetSeal.new() if set_kind == "hashirama_madara" else SetOrbs.new()
+		set_node.f = self
+		set_node_kind = set_kind
+		add_child(set_node)
+	if set_node != null:
+		set_node.visible = want
 
 
 func _draw_overlay() -> void:
