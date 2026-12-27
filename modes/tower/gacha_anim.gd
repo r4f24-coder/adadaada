@@ -2,7 +2,7 @@ extends Control
 ## Animasi tarikan gacha: duel 1 lawan 1 memakai sprite karakter game (tanpa gambar baru).
 ##  ancang-ancang -> saling menerjang -> adu pukul -> lawan terlempar -> dikejar ke udara -> dibanting -> kilatan
 ## Bila dapat karakter (`hit`): pemenang duel = karakter yang didapat. Setelah adu pukul latar menggelap, aura emas dan
-## namanya muncul, lalu dia memakai SATU jurus khasnya (petarung sungguhan, efek asli) sebagai penutup.
+## namanya muncul, lalu dia memakai ULTIMATE-nya (petarung sungguhan, efek asli) sebagai penutup.
 ## Tanpa karakter: duel biasa dengan petarung acak. Ketuk layar untuk melewati.
 
 signal finished
@@ -20,10 +20,10 @@ const HEIGHT := 210.0      # tinggi petarung di layar
 const EX_START := 1.3      # awal adu pukul
 const EX_STEP := 0.36
 const EX_HITS := 5
-const CHARGE_AT := 3.1     # setelah adu pukul: jurus khas disiapkan (hanya bila dapat karakter)
-# jurus penutup tiap karakter (nomor S1-S3); yang tidak tercantum memakai S1
-const SIGNATURE := {"naruto": 3, "minato": 2, "hashirama": 1, "hiruzen": 2, "madara": 3, "tatsumaki": 3}
-const CHARGE_LEN := 1.3
+const CHARGE_AT := 2.38   # setelah tiga pukulan: ultimate disiapkan (hanya bila dapat karakter)
+# lama ultimate di layar (detik) bila tidak mengikuti ult_duration()
+const ULT_WINDOW := {"hiruzen": 3.2, "madara": 3.2}
+const CHARGE_LEN := 0.8
 const END := 5.7
 
 var hit := false           # ada karakter di hasil tarikan
@@ -36,11 +36,12 @@ var _a := {}               # pemenang (kiri): {"holder", "skin", "name"}
 var _b := {}               # lawan (kanan)
 var _events := 0           # jumlah kejadian (percikan) yang sudah diputar
 var _shake := 0.0
-var _sig_stage: Node2D = null   # panggung jurus khas
+var _sig_stage: Node2D = null   # panggung ultimate
 var _sig_a = null
 var _sig_b = null
-var _sig_skill := 0
-var _sig_len := 1.8             # lama jurus khas (diisi sesuai karakter)
+var _sig_len := 2.8             # lama ultimate (diisi sesuai karakter)
+var _sig_followup := false      # pukulan susulan setelah ultimate berubah wujud (Susanoo)
+var _cutins_before := false
 var _sig_done := false          # lawan sudah terpental
 var _skipped := false
 
@@ -110,7 +111,7 @@ func _end() -> float:
 func _u() -> float:
 	if not hit:
 		return t
-	return minf(t, CHARGE_AT)   # setelah itu diambil alih jurus khas
+	return minf(t, CHARGE_AT)   # setelah itu diambil alih ultimate
 
 
 func _charging() -> bool:
@@ -145,44 +146,54 @@ func _process(delta: float) -> void:
 		finished.emit()
 
 
-## Setelah layar gelap: ganti dua sprite duel dengan petarung sungguhan, jalankan jurus khas, lalu lawan terpental.
+## Setelah layar gelap: ganti dua sprite duel dengan petarung sungguhan, jalankan ULTIMATE, lalu lawan terpental.
 func _signature() -> void:
 	if not hit or _skipped or t < CHARGE_AT + CHARGE_LEN:
 		return
 	if _sig_stage == null:
 		_start_signature()
 		return
-	if not _sig_done and is_instance_valid(_sig_b) and t >= _end() - 0.6:
+	if _sig_followup and is_instance_valid(_sig_a) and _sig_a.state == _sig_a.S.IDLE:
+		_sig_followup = false
+		_sig_a._start_attack()   # memunculkan tebasan Susanoo
+	if not _sig_done and t >= _end() - 0.6:
 		_sig_done = true
-		_sig_b.invuln = 0.0
-		_sig_b.launch(Vector2(420.0, -650.0))
-		_shake = 22.0
-		FxScript.play(_sig_stage, _sig_b.position + Vector2(0, -80), "red_damge_", {"fps": 20.0, "scale": 4.5})
+		if is_instance_valid(_sig_a) and _sig_a.state == _sig_a.S.ULT:
+			_sig_a._end_ult()    # lepas cengkeraman bila ultimate masih berjalan
+		if is_instance_valid(_sig_b) and not _sig_b.is_dead():
+			_sig_b.holding = false
+			_sig_b.invuln = 0.0
+			_sig_b.launch(Vector2(420.0, -650.0))
+			_shake = 22.0
+			FxScript.play(_sig_stage, _sig_b.position + Vector2(0, -80), "red_damge_", {"fps": 20.0, "scale": 4.5})
 
 
 func _start_signature() -> void:
+	_cutins_before = Game.cutins_enabled
+	Game.cutins_enabled = false   # cut-in bisa menjeda game
 	_sig_stage = StageScript.new()
 	_sig_stage.z_index = 5
 	add_child(_sig_stage)
-	var aid: String = hero_id
-	var bid: String = str(_b.get("id", "naruto"))
-	_sig_a = _real_fighter(aid, 0)
-	_sig_b = _real_fighter(bid, 1)
+	_sig_a = _real_fighter(hero_id, 0)
+	_sig_b = _real_fighter(str(_b.get("id", "naruto")), 1)
 	if _sig_a == null or _sig_b == null:
 		_skipped = true
 		t = _end() - 0.35
 		return
 	_stage.visible = false
-	_sig_skill = int(SIGNATURE.get(aid, 1))
-	if _sig_a.moveset.skill_cost(_sig_skill) >= INF:
-		_sig_skill = 1
-	var r: Vector2 = _sig_a.moveset.skill_ai_range(_sig_skill)
+	var r: Vector2 = _sig_a.moveset.ult_ai_range()
 	var dist := clampf((r.x + r.y) * 0.5, 180.0, 450.0)
 	_sig_a.position.x = 640.0 - dist * 0.5
 	_sig_b.position.x = 640.0 + dist * 0.5
-	if _sig_a.moveset.skill_cost(_sig_skill) < INF:
-		_sig_len = clampf(float(_sig_a.moveset.skill_duration(_sig_skill)) + 0.4, 1.2, 2.4)
-		_sig_a._start_skill(_sig_skill)
+	if _sig_a.moveset.ult_cost() < INF:
+		_sig_len = float(ULT_WINDOW.get(hero_id, clampf(float(_sig_a.moveset.ult_duration()) + 0.4, 2.0, 4.0)))
+		_sig_followup = hero_id == "madara"
+		_sig_a._start_ult()
+
+
+func _exit_tree() -> void:
+	if _sig_stage != null:
+		Game.cutins_enabled = _cutins_before
 
 
 func _real_fighter(id: String, team: int):
@@ -276,7 +287,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, GROUND, 1280, 720.0 - GROUND), Color(0.14, 0.10, 0.09))
 		draw_line(Vector2(0, GROUND), Vector2(1280, GROUND), Color(0.55, 0.42, 0.32), 4.0)
 	var u := _u()
-	if u >= EX_START and u < 3.1:
+	if u >= EX_START and u < 3.1 and not (hit and t >= CHARGE_AT):
 		for i in 14:
 			var y := 90.0 + fposmod(float(i) * 97.0, 440.0)
 			var x := fposmod(float(i) * 311.0 + t * 2400.0, 1700.0) - 300.0
@@ -311,7 +322,7 @@ func _draw_top() -> void:
 	var flash := 0.0
 	if u >= 4.7 and u < 4.95:
 		flash = (4.95 - u) * 3.0
-	if hit and not _skipped:   # kilatan singkat saat berganti ke jurus khas
+	if hit and not _skipped:   # kilatan singkat saat berganti ke ultimate
 		var since := t - (CHARGE_AT + CHARGE_LEN)
 		if since >= 0.0 and since < 0.2:
 			flash = maxf(flash, 1.0 - since * 5.0)
