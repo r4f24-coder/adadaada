@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Efek pixel-art lumpur/batu ultimate Kurotsuchi (warna diambil dari sprite-nya) -> characters/kurotsuchi/fx/.
+"""Efek pixel-art lumpur/batu ultimate Kurotsuchi (hitam, sama dengan gelombang gelap di frame Ultimate aslinya) -> characters/kurotsuchi/fx/.
 1 piksel gambar = 3 piksel game (sama dengan skala sprite). Dipakai oleh wave_spray.gd."""
 import math
 import random
@@ -8,11 +8,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "characters" / "kurotsuchi" / "fx"
-LINE = (46, 30, 24, 255)
-DARK = (87, 59, 41, 255)
-MID = (123, 93, 77, 255)
-LIGHT = (162, 131, 106, 255)
-HI = (208, 176, 144, 255)
+LINE = (8, 7, 11, 255)
+DARK = (20, 18, 25, 255)
+MID = (33, 30, 40, 255)
+LIGHT = (58, 52, 70, 255)
+HI = (108, 98, 128, 255)
 
 
 def outline(img):
