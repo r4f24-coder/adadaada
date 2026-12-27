@@ -1,14 +1,17 @@
 extends Control
 ## Animasi tarikan gacha: duel 1 lawan 1 memakai sprite karakter game (tanpa gambar baru).
 ##  ancang-ancang -> saling menerjang -> adu pukul -> lawan terlempar -> dikejar ke udara -> dibanting -> kilatan
-## Bila dapat karakter (`hit`): pemenang duel = karakter yang didapat, latar menggelap, aura emas dan namanya muncul
-## sebelum pukulan penentu. Tanpa karakter: duel biasa dengan petarung acak. Ketuk layar untuk melewati.
+## Bila dapat karakter (`hit`): pemenang duel = karakter yang didapat. Setelah adu pukul latar menggelap, aura emas dan
+## namanya muncul, lalu dia memakai SATU jurus khasnya (petarung sungguhan, efek asli) sebagai penutup.
+## Tanpa karakter: duel biasa dengan petarung acak. Ketuk layar untuk melewati.
 
 signal finished
 
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const FxScript = preload("res://scripts/fx.gd")
+const FighterScript = preload("res://scripts/fighter.gd")
+const StageScript = preload("res://modes/tower/gacha_stage.gd")
 
 const GROUND := 560.0
 const LEFT_X := 330.0
@@ -17,7 +20,9 @@ const HEIGHT := 210.0      # tinggi petarung di layar
 const EX_START := 1.3      # awal adu pukul
 const EX_STEP := 0.36
 const EX_HITS := 5
-const CHARGE_AT := 3.45    # saat jurus pamungkas disiapkan (hanya bila dapat karakter)
+const CHARGE_AT := 3.1     # setelah adu pukul: jurus khas disiapkan (hanya bila dapat karakter)
+# jurus penutup tiap karakter (nomor S1-S3); yang tidak tercantum memakai S1
+const SIGNATURE := {"naruto": 3, "minato": 2, "hashirama": 1, "hiruzen": 2, "madara": 3, "tatsumaki": 3}
 const CHARGE_LEN := 1.3
 const END := 5.7
 
@@ -31,6 +36,13 @@ var _a := {}               # pemenang (kiri): {"holder", "skin", "name"}
 var _b := {}               # lawan (kanan)
 var _events := 0           # jumlah kejadian (percikan) yang sudah diputar
 var _shake := 0.0
+var _sig_stage: Node2D = null   # panggung jurus khas
+var _sig_a = null
+var _sig_b = null
+var _sig_skill := 0
+var _sig_len := 1.8             # lama jurus khas (diisi sesuai karakter)
+var _sig_done := false          # lawan sudah terpental
+var _skipped := false
 
 
 func _ready() -> void:
@@ -76,7 +88,7 @@ func _fighter(id: String) -> Dictionary:
 	sk.pose("idle", 0.0, -1.0, 1, false)
 	var k: float = clampf(HEIGHT / maxf(float(sk.display_height), 1.0), 0.3, 3.0)
 	holder.scale = Vector2(k, k)
-	return {"holder": holder, "skin": sk, "name": str(Game.chars()[ci].name).to_upper()}
+	return {"holder": holder, "skin": sk, "id": id, "name": str(Game.chars()[ci].name).to_upper()}
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -84,18 +96,21 @@ func _gui_input(e: InputEvent) -> void:
 	var last := _end() - 0.35
 	if mb != null and mb.pressed and t > 0.35 and t < last:
 		t = last
+		_skipped = true
 		_events = 99   # percikan yang dilewati tidak diputar
 
 
 func _end() -> float:
-	return END + (CHARGE_LEN if hit else 0.0)
+	if hit:
+		return CHARGE_AT + CHARGE_LEN + _sig_len + 0.35
+	return END
 
 
 ## Waktu koreografi: berhenti sejenak di CHARGE_AT selama jurus disiapkan.
 func _u() -> float:
-	if not hit or t < CHARGE_AT:
+	if not hit:
 		return t
-	return maxf(CHARGE_AT, t - CHARGE_LEN)
+	return minf(t, CHARGE_AT)   # setelah itu diambil alih jurus khas
 
 
 func _charging() -> bool:
@@ -118,13 +133,79 @@ func _process(delta: float) -> void:
 	var u := _u()
 	_move(u)
 	_sparks(u)
+	_signature()
 	_shake = maxf(0.0, _shake - delta * 45.0)
 	_stage.position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
+	if _sig_stage != null:
+		_sig_stage.position = _stage.position
 	queue_redraw()
 	_top.queue_redraw()
 	if t >= _end() and not done:
 		done = true
 		finished.emit()
+
+
+## Setelah layar gelap: ganti dua sprite duel dengan petarung sungguhan, jalankan jurus khas, lalu lawan terpental.
+func _signature() -> void:
+	if not hit or _skipped or t < CHARGE_AT + CHARGE_LEN:
+		return
+	if _sig_stage == null:
+		_start_signature()
+		return
+	if not _sig_done and is_instance_valid(_sig_b) and t >= _end() - 0.6:
+		_sig_done = true
+		_sig_b.invuln = 0.0
+		_sig_b.launch(Vector2(420.0, -650.0))
+		_shake = 22.0
+		FxScript.play(_sig_stage, _sig_b.position + Vector2(0, -80), "red_damge_", {"fps": 20.0, "scale": 4.5})
+
+
+func _start_signature() -> void:
+	_sig_stage = StageScript.new()
+	_sig_stage.z_index = 5
+	add_child(_sig_stage)
+	var aid: String = hero_id
+	var bid: String = str(_b.get("id", "naruto"))
+	_sig_a = _real_fighter(aid, 0)
+	_sig_b = _real_fighter(bid, 1)
+	if _sig_a == null or _sig_b == null:
+		_skipped = true
+		t = _end() - 0.35
+		return
+	_stage.visible = false
+	_sig_skill = int(SIGNATURE.get(aid, 1))
+	if _sig_a.moveset.skill_cost(_sig_skill) >= INF:
+		_sig_skill = 1
+	var r: Vector2 = _sig_a.moveset.skill_ai_range(_sig_skill)
+	var dist := clampf((r.x + r.y) * 0.5, 180.0, 450.0)
+	_sig_a.position.x = 640.0 - dist * 0.5
+	_sig_b.position.x = 640.0 + dist * 0.5
+	if _sig_a.moveset.skill_cost(_sig_skill) < INF:
+		_sig_len = clampf(float(_sig_a.moveset.skill_duration(_sig_skill)) + 0.4, 1.2, 2.4)
+		_sig_a._start_skill(_sig_skill)
+
+
+func _real_fighter(id: String, team: int):
+	var ci: int = Game.char_index_by_id(id)
+	if ci < 0:
+		return null
+	var f = FighterScript.new()
+	f.team = team
+	f.arena = 9
+	f.is_dummy = true        # tanpa AI/input
+	f.no_regen = true
+	f.hide_bar = true
+	f.position = Vector2(640.0, GROUND)
+	f.ground_y = GROUND
+	f.lane_min = GROUND
+	f.lane_max = GROUND
+	f.facing = 1 if team == 0 else -1
+	_sig_stage.add_child(f)
+	Game.apply(f, ci)
+	f.max_hp = 1000000.0     # tidak boleh mati (mati memicu cut-in)
+	f.hp = f.max_hp
+	f.energy = f.max_energy
+	return f
 
 
 ## Posisi dan animasi kedua petarung pada waktu koreografi `u`.
@@ -230,6 +311,10 @@ func _draw_top() -> void:
 	var flash := 0.0
 	if u >= 4.7 and u < 4.95:
 		flash = (4.95 - u) * 3.0
+	if hit and not _skipped:   # kilatan singkat saat berganti ke jurus khas
+		var since := t - (CHARGE_AT + CHARGE_LEN)
+		if since >= 0.0 and since < 0.2:
+			flash = maxf(flash, 1.0 - since * 5.0)
 	flash = maxf(flash, clampf((t - (_end() - 0.35)) / 0.3, 0.0, 1.0))
 	if flash > 0.0:
 		var col := Color(1.0, 0.9, 0.55) if hit else Color(1, 1, 1)

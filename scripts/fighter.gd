@@ -57,6 +57,7 @@ var ai_t := 0.0
 var ai_dir := 0.0
 var ai_atk_cd := 0.0
 var ai_retarget := 0.0
+var hide_bar := false     # sembunyikan bar HP (jurus khas di animasi gacha)
 var level_tag := 0       # >0: tampilkan "Lv N" di atas bar HP (monster survival)
 var up_hp := 1.0         # pengali upgrade karakter (mode survival)
 var up_atk := 1.0
@@ -1068,7 +1069,7 @@ func _update_aura() -> void:
 func _draw_overlay() -> void:
 	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 0.25), Vector2.ZERO))
 	draw_circle(Vector2.ZERO, 32.0, Color(0, 0, 0, 0.3))
-	if not is_player:
+	if not is_player and not hide_bar:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		var top: float = -skin.display_height - 14.0
 		draw_rect(Rect2(-25, top, 50, 6), Color(0, 0, 0, 0.6))

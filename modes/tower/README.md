@@ -174,4 +174,4 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 - Kombo dasar bisa lebih dari 3 pukulan lewat `stats.combo_hits` + `atk_dur/atk_hit/atk_mult/atk_reach` (bawaan tetap 3).
 
 ## Animasi gacha (duel 1v1)
-`modes/tower/gacha_anim.gd`: dua sprite karakter rilis (yang ada di `Game.BANNERS`) berduel lalu hasil muncul. Dapat karakter = pemenangnya karakter itu, latar gelap, sinar emas dan nama. Bisa dilewati dengan ketukan. Semua waktu/posisi ada di `_move` dan `_sparks`.
+`modes/tower/gacha_anim.gd`: dua sprite karakter rilis (yang ada di `Game.BANNERS`) berduel lalu hasil muncul. Dapat karakter = pemenangnya karakter itu, latar gelap, sinar emas, nama, lalu satu jurus khasnya (`SIGNATURE`, petarung sungguhan di arena 9, `gacha_stage.gd`). Bisa dilewati dengan ketukan. Semua waktu/posisi ada di `_move` dan `_sparks`.
