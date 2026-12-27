@@ -61,11 +61,11 @@ stats = {
     "atk_dur": [0.55, 0.38, 0.38, 0.65],
     "atk_hit": [0.24, 0.18, 0.18, 0.26],
     "atk_mult": [1.0, 1.0, 1.0, 2.0],
-    "atk_reach": [190, 185, 200, 180], "atk_back": 60,
+    "atk_reach": [130, 125, 135, 125], "atk_back": 45,
     "skill1_cost": 30, "skill1_punch": 20, "skill1_blast": 25, "skill1_slam": 45, "skill1_finish": 70,
     "skill2_cost": 30, "skill2_damage": 25, "skill2_finish": 55,
     "skill3_cost": 45, "skill3_damage": 20, "skill3_blast": 35, "skill3_finish": 70, "skill3_spin": 12,
-    "ultimate_cost": 100, "ultimate_duration": 3.0, "ultimate_float": 220, "ultimate_damage": 260, "ultimate_radius": 300,
+    "ultimate_cost": 100, "ultimate_duration": 3.0, "ultimate_float": 190, "ultimate_damage": 260, "ultimate_radius": 300,
 }
 
 cfg = {
@@ -75,9 +75,9 @@ cfg = {
     "color": "#8e3b46",
     "accent": "#4a1c24",
     "sheets": [{"plist": RES + "HeiTuDaRen_%s.plist" % p} for p in PL],
-    "scale": 3.0,
+    "scale": 2.0,   # sama dengan karakter lain
     "faces_right": True,
-    "display_height": 190,
+    "display_height": 160,
     "use_plist_offset": False,
     "frame_anchors": anchors,
     "animations": anims,

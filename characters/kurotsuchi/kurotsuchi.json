@@ -26,12 +26,12 @@
    2.0
   ],
   "atk_reach": [
-   190,
-   185,
-   200,
-   180
+   130,
+   125,
+   135,
+   125
   ],
-  "atk_back": 60,
+  "atk_back": 45,
   "skill1_cost": 30,
   "skill1_punch": 20,
   "skill1_blast": 25,
@@ -47,7 +47,7 @@
   "skill3_spin": 12,
   "ultimate_cost": 100,
   "ultimate_duration": 3.0,
-  "ultimate_float": 220,
+  "ultimate_float": 190,
   "ultimate_damage": 260,
   "ultimate_radius": 300
  },
@@ -73,9 +73,9 @@
    "plist": "res://characters/kurotsuchi/HeiTuDaRen_Damage.plist"
   }
  ],
- "scale": 3.0,
+ "scale": 2.0,
  "faces_right": true,
- "display_height": 190,
+ "display_height": 160,
  "use_plist_offset": false,
  "frame_anchors": {
   "HeiTuDaRen_Idle_001.png": [
