@@ -4,7 +4,7 @@ extends "res://scripts/moveset.gd"
 ##  S1 : pukulan batu -> ledakan tanah -> menerjang -> cengkeram, lompat, banting -> angkat dan hantam lagi
 ##  S2 : empat serangan kaki beruntun, yang terakhir melempar musuh
 ##  S3 : rentetan ledakan, lalu berputar di udara dan menghunjam ke tanah
-##  ULT: melayang lalu menyemburkan gelombang tanah gelap dari atas ke area di depan
+##  ULT: melayang lalu menyemburkan lumpur dan batu dari atas ke area di depan
 
 # Jumlah frame tiap potongan animasi (urut), sama dengan urutan di kurotsuchi.json
 const S1_FRAMES := 54.0   # 16 + 10 + 8 + 11 + 9
@@ -207,10 +207,7 @@ func ult_update(t: float, _delta: float) -> bool:
 		spray.z_index = f.z_index
 		f.get_parent().add_child(spray)
 	elif _at(1, k, 0.36):
-		# semburan sampai di tanah: genangan lumpur gelap melebar
-		var sc := float(f.stat("ultimate_fx_scale", 3.2))
-		fx_play_tex(Vector2(_cx, f.ground_y - 39.0 * sc), fx_seq("HeiTuDaRen_Ultimate_", 35, 43),
-				{"fps": 6.0, "scale": sc, "flip": float(f.facing)})
+		# semburan sampai di tanah (duri batu digambar wave_spray.gd)
 		_wave(_cx, 0.125)
 	elif _at(2, k, 0.48):
 		_wave(_cx, 0.125)
