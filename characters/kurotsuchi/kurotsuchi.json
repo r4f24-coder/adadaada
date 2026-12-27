@@ -49,8 +49,7 @@
   "ultimate_duration": 3.0,
   "ultimate_float": 220,
   "ultimate_damage": 260,
-  "ultimate_radius": 300,
-  "fx_plist": "res://characters/kurotsuchi/HeiTuDaRen_Ultimate.plist"
+  "ultimate_radius": 300
  },
  "color": "#8e3b46",
  "accent": "#4a1c24",
@@ -1727,90 +1726,6 @@
    24.0,
    78.0
   ],
-  "HeiTuDaRen_Ultimate_023.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_024.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_025.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_026.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_027.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_028.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_029.png": [
-   128.0,
-   97.5
-  ],
-  "HeiTuDaRen_Ultimate_030.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_031.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_032.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_033.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_034.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_035.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_036.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_037.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_038.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_039.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_040.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_041.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_042.png": [
-   128.0,
-   120.5
-  ],
-  "HeiTuDaRen_Ultimate_043.png": [
-   128.0,
-   120.5
-  ],
   "HeiTuDaRen_AirHurt_001.png": [
    40.0,
    79.0
@@ -2491,28 +2406,7 @@
     "HeiTuDaRen_Ultimate_019.png",
     "HeiTuDaRen_Ultimate_020.png",
     "HeiTuDaRen_Ultimate_021.png",
-    "HeiTuDaRen_Ultimate_022.png",
-    "HeiTuDaRen_Ultimate_023.png",
-    "HeiTuDaRen_Ultimate_024.png",
-    "HeiTuDaRen_Ultimate_025.png",
-    "HeiTuDaRen_Ultimate_026.png",
-    "HeiTuDaRen_Ultimate_027.png",
-    "HeiTuDaRen_Ultimate_028.png",
-    "HeiTuDaRen_Ultimate_029.png",
-    "HeiTuDaRen_Ultimate_030.png",
-    "HeiTuDaRen_Ultimate_031.png",
-    "HeiTuDaRen_Ultimate_032.png",
-    "HeiTuDaRen_Ultimate_033.png",
-    "HeiTuDaRen_Ultimate_034.png",
-    "HeiTuDaRen_Ultimate_035.png",
-    "HeiTuDaRen_Ultimate_036.png",
-    "HeiTuDaRen_Ultimate_037.png",
-    "HeiTuDaRen_Ultimate_038.png",
-    "HeiTuDaRen_Ultimate_039.png",
-    "HeiTuDaRen_Ultimate_040.png",
-    "HeiTuDaRen_Ultimate_041.png",
-    "HeiTuDaRen_Ultimate_042.png",
-    "HeiTuDaRen_Ultimate_043.png"
+    "HeiTuDaRen_Ultimate_022.png"
    ],
    "fps": 10,
    "loop": true,

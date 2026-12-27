@@ -51,7 +51,7 @@ anims.update({
                    "Zhong_Yan_Skill1_Hit", "Zhong_Yan_Skill2"),
     "skill2": join("NAttack_Stage2", "NAttack_Stage3", "NAttack_Stage4", "Zhong_Yan_NAttack_Stage1"),
     "skill3": join("Skill1_Stage1", "Kong_Zhong_Skill1"),
-    # badan frame 1-22 (23-43 = efek terpisah): naik, menyembur sambil melayang, turun
+    # badan frame 1-22 (frame hitam 23-43 sudah dihapus dari atlas): naik, menyembur sambil melayang, turun
     "ultimate": {"frames": U[0:10] + U[10:16] * 3 + U[16:20] * 3 + U[20:22], "fps": 14, "loop": False},
 })
 
@@ -66,7 +66,6 @@ stats = {
     "skill2_cost": 30, "skill2_damage": 25, "skill2_finish": 55,
     "skill3_cost": 45, "skill3_damage": 20, "skill3_blast": 35, "skill3_finish": 70, "skill3_spin": 12,
     "ultimate_cost": 100, "ultimate_duration": 3.0, "ultimate_float": 220, "ultimate_damage": 260, "ultimate_radius": 300,
-    "fx_plist": RES + "HeiTuDaRen_Ultimate.plist",
 }
 
 cfg = {
