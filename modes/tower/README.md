@@ -165,3 +165,8 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 - `rank_menu.gd` (dibuka lewat `open_menu("rank")`, ikon `images/menu_rank.png` dibuat `tools/make_rank_icon.py`, posisi di `MENU_ICONS` pada `hud.gd`). Tabel sederhana: nomor, nickname, jumlah KageCoin + ikon. Hanya pemain dengan KageCoin >= 1 yang masuk (saldo jadi 0 = keluar otomatis; hasil jual kartu yang belum diambil ikut dihitung). Menampilkan posisi sendiri di bawah.
 - Ketuk satu baris = popup detail: profil (level akun + nama), ninja penjaga 1 (idle, bintang, level), KageCoin besar di tengah dengan total ShadowCoin kecil (KageCoin x harga server), kartu Legenda miliknya (tag "dipakai"/"dijual"), dan riwayat transaksi (trade koin + jual/beli kartu).
 - Server: `/rank` (maks `CFG.RANK_LIMIT` = 100) dan `/rank_player` (id = kunci akun); tes `server/rank_test.mjs`. Semua pemain terlihat oleh semua pemain (belum ada opsi sembunyi).
+
+## Ninja baru dalam uji: Kurotsuchi
+- Semua sprite (34 aksi, 452 frame) ada di `characters/_kurotsuchi/` (awalan `_` = belum muncul di gacha/daftar ninja). JSON dibuat `tools/make_kurotsuchi_json.py` (titik kaki = tengah kanvas + 39 px).
+- Uji di game: PROFILE > **TES NINJA** (tombol hanya tampil untuk nickname `admin`), `char_lab.gd`: daftar aksi bernomor, putar/pause, frame per frame, cepat/lambat, zoom, balik arah.
+- Setelah aksi untuk basic/skill/ulti dipilih: buat `kurotsuchi.gd`, petakan animasi standar, ganti nama folder jadi `kurotsuchi`, tambah banner di `Game.BANNERS` dan `worker.mjs`.

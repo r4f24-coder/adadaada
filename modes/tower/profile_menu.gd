@@ -83,6 +83,14 @@ func _ready() -> void:
 	bag_btn.add_theme_font_size_override("font_size", 24)
 	bag_btn.pressed.connect(_open_bag)
 	add_child(bag_btn)
+	if Game.nick.strip_edges().to_lower() == "admin":
+		var lab_btn := Button.new()
+		lab_btn.text = "TES NINJA"
+		lab_btn.position = Vector2(690, 58)
+		lab_btn.size = Vector2(150, 44)
+		lab_btn.add_theme_font_size_override("font_size", 20)
+		lab_btn.pressed.connect(_open_lab)
+		add_child(lab_btn)
 	var close := Button.new()
 	close.text = "X"
 	close.position = Vector2(1100, 58)
@@ -583,3 +591,27 @@ func _sell(r: int) -> void:
 	note.text = ("Terjual: +%s ShadowCoin" % _fmt(got)) if got > 0 else "Tidak ada kartu %s yang bisa dijual" % str(Game.CARD_RARITY[r]).to_lower()
 	_build_picker()
 	_refresh()
+
+
+# ---------------------------------------------------------------- tes sprite ninja baru (khusus admin)
+
+var lab = null
+
+
+func _open_lab() -> void:
+	if lab != null and is_instance_valid(lab):
+		return
+	var scr = load("res://modes/tower/char_lab.gd")
+	if scr == null:
+		note.text = "Layar tes gagal dimuat"
+		return
+	_close_picker()
+	lab = scr.new()
+	lab.closed.connect(_close_lab)
+	add_child(lab)
+
+
+func _close_lab() -> void:
+	if lab != null and is_instance_valid(lab):
+		lab.queue_free()
+	lab = null

@@ -1,0 +1,2546 @@
+{
+ "name": "KUROTSUCHI",
+ "desc": "Belum dirilis (uji sprite)",
+ "color": "#8e3b46",
+ "accent": "#4a1c24",
+ "sheets": [
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_Basic.plist"
+  },
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_NormalAttack.plist"
+  },
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_Skill1.plist"
+  },
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_Skill2.plist"
+  },
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_Ultimate.plist"
+  },
+  {
+   "plist": "res://characters/_kurotsuchi/HeiTuDaRen_Damage.plist"
+  }
+ ],
+ "scale": 3.0,
+ "faces_right": true,
+ "display_height": 190,
+ "use_plist_offset": false,
+ "frame_anchors": {
+  "HeiTuDaRen_Idle_001.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_002.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_003.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_004.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_005.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_006.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_007.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Idle_008.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Intro_001.png": [
+   44.0,
+   86.5
+  ],
+  "HeiTuDaRen_Intro_002.png": [
+   44.0,
+   86.5
+  ],
+  "HeiTuDaRen_Intro_003.png": [
+   44.0,
+   86.5
+  ],
+  "HeiTuDaRen_Intro_004.png": [
+   44.0,
+   86.5
+  ],
+  "HeiTuDaRen_Intro_005.png": [
+   44.0,
+   86.5
+  ],
+  "HeiTuDaRen_Intro_006.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Scroll_Summon_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Scroll_Summon_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Substitute_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Substitute_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_003.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_004.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_005.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Walk_006.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_001.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_002.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_003.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_004.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_005.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_006.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_007.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_008.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_009.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_010.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_011.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_012.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_013.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_014.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_015.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_016.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_017.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_018.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_019.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_020.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_021.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_022.png": [
+   70.0,
+   81.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_001.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_002.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_003.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_004.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_005.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_006.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_007.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_001.png": [
+   55.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_002.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_003.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_004.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_005.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_006.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_007.png": [
+   60.0,
+   74.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_001.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_002.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_003.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_004.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_005.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_006.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_007.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_008.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_009.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_010.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_011.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_012.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_013.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_014.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_015.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_016.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_017.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_018.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_019.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_020.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_021.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_022.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_023.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_001.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_002.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_003.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_004.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_005.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_006.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_007.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_008.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_009.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_010.png": [
+   42.5,
+   94.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_011.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_012.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_013.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_014.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_001.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_002.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_003.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_004.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_005.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_NAttack_Fall_006.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_NAttack_Stage1_001.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage1_002.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage1_003.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage1_004.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage1_005.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_NAttack_Stage1_006.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_NAttack_Stage2_001.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_002.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_003.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_004.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_005.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_006.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_007.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_008.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_009.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage2_010.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_NAttack_Stage2_011.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_NAttack_Stage2_012.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_NAttack_Stage2_013.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_NAttack_Stage3_001.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage3_002.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage3_003.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage3_004.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage3_005.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage3_006.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_NAttack_Stage3_007.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_NAttack_Stage3_008.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_NAttack_Stage3_009.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_NAttack_Stage4_001.png": [
+   32.0,
+   59.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_002.png": [
+   32.0,
+   59.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_003.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_NAttack_Stage4_004.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_005.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_006.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_007.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_008.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_009.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_010.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_011.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_012.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_013.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_014.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_015.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_NAttack_Stage4_016.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_001.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_002.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_003.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_004.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_005.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_006.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_007.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_008.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_009.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_010.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_011.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_012.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_013.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_014.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_015.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_016.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_017.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_018.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_019.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_020.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_001.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_002.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_003.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_004.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_005.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_006.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_007.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_008.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_009.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_010.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_011.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_012.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_013.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_014.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_015.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_016.png": [
+   75.0,
+   87.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_001.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_002.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_003.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_004.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_005.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_006.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_007.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_008.png": [
+   117.5,
+   111.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_009.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_010.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_001.png": [
+   65.0,
+   91.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_002.png": [
+   65.0,
+   91.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_003.png": [
+   65.0,
+   91.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_004.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_005.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_006.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_007.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_008.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_009.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_010.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_011.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_012.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_013.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_014.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_015.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_016.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_017.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_018.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_019.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_020.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_021.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_022.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_023.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_024.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_025.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_026.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_027.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_028.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_029.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_030.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_031.png": [
+   128.0,
+   122.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_032.png": [
+   65.0,
+   96.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_033.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_034.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_035.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_036.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_037.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_038.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_039.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_040.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_041.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_042.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_043.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_044.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_045.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_046.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_047.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_048.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_049.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_050.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_051.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_052.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_001.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_002.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_003.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_004.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_005.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_006.png": [
+   65.0,
+   147.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_007.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_008.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_009.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_010.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_011.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_012.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_013.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_014.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_015.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_016.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_017.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_018.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_019.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_020.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_021.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_022.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_023.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_024.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_025.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_026.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_027.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill1_Hit_028.png": [
+   65.0,
+   97.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_001.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_002.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_003.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_004.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_005.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_006.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_007.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_008.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_009.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_010.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_011.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_012.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_013.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_014.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_015.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_016.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_017.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_018.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_019.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_020.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_021.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_022.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_023.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_024.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_025.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_026.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_027.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_028.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_029.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_030.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_031.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_032.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_033.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_034.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_035.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_036.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_037.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_038.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_039.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_040.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_041.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_042.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_043.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_044.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Skill1_Stage1_045.png": [
+   81.0,
+   103.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_001.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_002.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_003.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_004.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_005.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_006.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_007.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_008.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_001.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_002.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_003.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_004.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_005.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_006.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_007.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_008.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_009.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_010.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill1_Hit_011.png": [
+   80.0,
+   92.5
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_001.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_002.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_003.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_004.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_005.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_006.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_007.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_008.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_009.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_010.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_011.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_012.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_013.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_014.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_015.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_016.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_017.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_018.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_019.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_020.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_021.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_022.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_023.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_024.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_025.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_026.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_027.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_028.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_001.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_002.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_003.png": [
+   55.0,
+   89.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_004.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_005.png": [
+   55.0,
+   84.0
+  ],
+  "HeiTuDaRen_Kong_Zhong_Skill2_Fall_006.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_003.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_004.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_005.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_006.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_007.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_008.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_009.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Skill2_Stage1_010.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_001.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_002.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_003.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_004.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_005.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_006.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_007.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_008.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Zhong_Yan_Skill2_009.png": [
+   48.0,
+   89.5
+  ],
+  "HeiTuDaRen_Ultimate_001.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_002.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_003.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_004.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_005.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_006.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_007.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_008.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_009.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_010.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_011.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_012.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_013.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_014.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_015.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_016.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_017.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_018.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_019.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_020.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_021.png": [
+   48.0,
+   87.0
+  ],
+  "HeiTuDaRen_Ultimate_022.png": [
+   24.0,
+   78.0
+  ],
+  "HeiTuDaRen_Ultimate_023.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_024.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_025.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_026.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_027.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_028.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_029.png": [
+   128.0,
+   97.5
+  ],
+  "HeiTuDaRen_Ultimate_030.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_031.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_032.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_033.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_034.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_035.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_036.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_037.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_038.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_039.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_040.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_041.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_042.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_Ultimate_043.png": [
+   128.0,
+   120.5
+  ],
+  "HeiTuDaRen_AirHurt_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_AirHurt_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Dead_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Dead_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Dead_003.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Dead_004.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Fall_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_GrabHurt_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_GrabHurt_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Hurt_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_Hurt_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_001.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_002.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_003.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_004.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_005.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_006.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_007.png": [
+   40.0,
+   79.0
+  ],
+  "HeiTuDaRen_KnockDown_008.png": [
+   24.0,
+   78.0
+  ]
+ },
+ "animations": {
+  "Idle": {
+   "frames": [
+    "HeiTuDaRen_Idle_001.png",
+    "HeiTuDaRen_Idle_002.png",
+    "HeiTuDaRen_Idle_003.png",
+    "HeiTuDaRen_Idle_004.png",
+    "HeiTuDaRen_Idle_005.png",
+    "HeiTuDaRen_Idle_006.png",
+    "HeiTuDaRen_Idle_007.png",
+    "HeiTuDaRen_Idle_008.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Intro": {
+   "frames": [
+    "HeiTuDaRen_Intro_001.png",
+    "HeiTuDaRen_Intro_002.png",
+    "HeiTuDaRen_Intro_003.png",
+    "HeiTuDaRen_Intro_004.png",
+    "HeiTuDaRen_Intro_005.png",
+    "HeiTuDaRen_Intro_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Scroll_Summon": {
+   "frames": [
+    "HeiTuDaRen_Scroll_Summon_001.png",
+    "HeiTuDaRen_Scroll_Summon_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Substitute": {
+   "frames": [
+    "HeiTuDaRen_Substitute_001.png",
+    "HeiTuDaRen_Substitute_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Walk": {
+   "frames": [
+    "HeiTuDaRen_Walk_001.png",
+    "HeiTuDaRen_Walk_002.png",
+    "HeiTuDaRen_Walk_003.png",
+    "HeiTuDaRen_Walk_004.png",
+    "HeiTuDaRen_Walk_005.png",
+    "HeiTuDaRen_Walk_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Kong_Zhong_NAttack_Stage1": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_001.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_002.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_003.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_004.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_005.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_006.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_007.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_008.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_009.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_010.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_011.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_012.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_013.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_014.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_015.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_016.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_017.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_018.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_019.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_020.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_021.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage1_022.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Kong_Zhong_NAttack_Stage2": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_001.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_002.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_003.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_004.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_005.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_006.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage2_007.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Kong_Zhong_NAttack_Stage3": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_001.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_002.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_003.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_004.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_005.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_006.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage3_007.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Kong_Zhong_NAttack_Stage4": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_001.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_002.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_003.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_004.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_005.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_006.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_007.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_008.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_009.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_010.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_011.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_012.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_013.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_014.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_015.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_016.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_017.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_018.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_019.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_020.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_021.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_022.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_023.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Kong_Zhong_NAttack_Stage4_Hit": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_001.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_002.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_003.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_004.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_005.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_006.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_007.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_008.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_009.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_010.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_011.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_012.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_013.png",
+    "HeiTuDaRen_Kong_Zhong_NAttack_Stage4_Hit_014.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Fall": {
+   "frames": [
+    "HeiTuDaRen_NAttack_Fall_001.png",
+    "HeiTuDaRen_NAttack_Fall_002.png",
+    "HeiTuDaRen_NAttack_Fall_003.png",
+    "HeiTuDaRen_NAttack_Fall_004.png",
+    "HeiTuDaRen_NAttack_Fall_005.png",
+    "HeiTuDaRen_NAttack_Fall_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage1": {
+   "frames": [
+    "HeiTuDaRen_NAttack_Stage1_001.png",
+    "HeiTuDaRen_NAttack_Stage1_002.png",
+    "HeiTuDaRen_NAttack_Stage1_003.png",
+    "HeiTuDaRen_NAttack_Stage1_004.png",
+    "HeiTuDaRen_NAttack_Stage1_005.png",
+    "HeiTuDaRen_NAttack_Stage1_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage2": {
+   "frames": [
+    "HeiTuDaRen_NAttack_Stage2_001.png",
+    "HeiTuDaRen_NAttack_Stage2_002.png",
+    "HeiTuDaRen_NAttack_Stage2_003.png",
+    "HeiTuDaRen_NAttack_Stage2_004.png",
+    "HeiTuDaRen_NAttack_Stage2_005.png",
+    "HeiTuDaRen_NAttack_Stage2_006.png",
+    "HeiTuDaRen_NAttack_Stage2_007.png",
+    "HeiTuDaRen_NAttack_Stage2_008.png",
+    "HeiTuDaRen_NAttack_Stage2_009.png",
+    "HeiTuDaRen_NAttack_Stage2_010.png",
+    "HeiTuDaRen_NAttack_Stage2_011.png",
+    "HeiTuDaRen_NAttack_Stage2_012.png",
+    "HeiTuDaRen_NAttack_Stage2_013.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage3": {
+   "frames": [
+    "HeiTuDaRen_NAttack_Stage3_001.png",
+    "HeiTuDaRen_NAttack_Stage3_002.png",
+    "HeiTuDaRen_NAttack_Stage3_003.png",
+    "HeiTuDaRen_NAttack_Stage3_004.png",
+    "HeiTuDaRen_NAttack_Stage3_005.png",
+    "HeiTuDaRen_NAttack_Stage3_006.png",
+    "HeiTuDaRen_NAttack_Stage3_007.png",
+    "HeiTuDaRen_NAttack_Stage3_008.png",
+    "HeiTuDaRen_NAttack_Stage3_009.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage4": {
+   "frames": [
+    "HeiTuDaRen_NAttack_Stage4_001.png",
+    "HeiTuDaRen_NAttack_Stage4_002.png",
+    "HeiTuDaRen_NAttack_Stage4_003.png",
+    "HeiTuDaRen_NAttack_Stage4_004.png",
+    "HeiTuDaRen_NAttack_Stage4_005.png",
+    "HeiTuDaRen_NAttack_Stage4_006.png",
+    "HeiTuDaRen_NAttack_Stage4_007.png",
+    "HeiTuDaRen_NAttack_Stage4_008.png",
+    "HeiTuDaRen_NAttack_Stage4_009.png",
+    "HeiTuDaRen_NAttack_Stage4_010.png",
+    "HeiTuDaRen_NAttack_Stage4_011.png",
+    "HeiTuDaRen_NAttack_Stage4_012.png",
+    "HeiTuDaRen_NAttack_Stage4_013.png",
+    "HeiTuDaRen_NAttack_Stage4_014.png",
+    "HeiTuDaRen_NAttack_Stage4_015.png",
+    "HeiTuDaRen_NAttack_Stage4_016.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Zhong_Yan_NAttack_Stage1": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_001.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_002.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_003.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_004.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_005.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_006.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_007.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_008.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_009.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_010.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_011.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_012.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_013.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_014.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_015.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_016.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_017.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_018.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_019.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage1_020.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Zhong_Yan_NAttack_Stage2": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_001.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_002.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_003.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_004.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_005.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_006.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_007.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_008.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_009.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_010.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_011.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_012.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_013.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_014.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_015.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage2_016.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Zhong_Yan_NAttack_Stage3": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_001.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_002.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_003.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_004.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_005.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_006.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_007.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_008.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_009.png",
+    "HeiTuDaRen_Zhong_Yan_NAttack_Stage3_010.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Kong_Zhong_Skill1": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_Skill1_001.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_002.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_003.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_004.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_005.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_006.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_007.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_008.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_009.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_010.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_011.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_012.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_013.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_014.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_015.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_016.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_017.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_018.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_019.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_020.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_021.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_022.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_023.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_024.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_025.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_026.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_027.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_028.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_029.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_030.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_031.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_032.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_033.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_034.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_035.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_036.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_037.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_038.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_039.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_040.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_041.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_042.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_043.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_044.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_045.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_046.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_047.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_048.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_049.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_050.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_051.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_052.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Kong_Zhong_Skill1_Hit": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_001.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_002.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_003.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_004.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_005.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_006.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_007.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_008.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_009.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_010.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_011.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_012.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_013.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_014.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_015.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_016.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_017.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_018.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_019.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_020.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_021.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_022.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_023.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_024.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_025.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_026.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_027.png",
+    "HeiTuDaRen_Kong_Zhong_Skill1_Hit_028.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Skill1_Stage1": {
+   "frames": [
+    "HeiTuDaRen_Skill1_Stage1_001.png",
+    "HeiTuDaRen_Skill1_Stage1_002.png",
+    "HeiTuDaRen_Skill1_Stage1_003.png",
+    "HeiTuDaRen_Skill1_Stage1_004.png",
+    "HeiTuDaRen_Skill1_Stage1_005.png",
+    "HeiTuDaRen_Skill1_Stage1_006.png",
+    "HeiTuDaRen_Skill1_Stage1_007.png",
+    "HeiTuDaRen_Skill1_Stage1_008.png",
+    "HeiTuDaRen_Skill1_Stage1_009.png",
+    "HeiTuDaRen_Skill1_Stage1_010.png",
+    "HeiTuDaRen_Skill1_Stage1_011.png",
+    "HeiTuDaRen_Skill1_Stage1_012.png",
+    "HeiTuDaRen_Skill1_Stage1_013.png",
+    "HeiTuDaRen_Skill1_Stage1_014.png",
+    "HeiTuDaRen_Skill1_Stage1_015.png",
+    "HeiTuDaRen_Skill1_Stage1_016.png",
+    "HeiTuDaRen_Skill1_Stage1_017.png",
+    "HeiTuDaRen_Skill1_Stage1_018.png",
+    "HeiTuDaRen_Skill1_Stage1_019.png",
+    "HeiTuDaRen_Skill1_Stage1_020.png",
+    "HeiTuDaRen_Skill1_Stage1_021.png",
+    "HeiTuDaRen_Skill1_Stage1_022.png",
+    "HeiTuDaRen_Skill1_Stage1_023.png",
+    "HeiTuDaRen_Skill1_Stage1_024.png",
+    "HeiTuDaRen_Skill1_Stage1_025.png",
+    "HeiTuDaRen_Skill1_Stage1_026.png",
+    "HeiTuDaRen_Skill1_Stage1_027.png",
+    "HeiTuDaRen_Skill1_Stage1_028.png",
+    "HeiTuDaRen_Skill1_Stage1_029.png",
+    "HeiTuDaRen_Skill1_Stage1_030.png",
+    "HeiTuDaRen_Skill1_Stage1_031.png",
+    "HeiTuDaRen_Skill1_Stage1_032.png",
+    "HeiTuDaRen_Skill1_Stage1_033.png",
+    "HeiTuDaRen_Skill1_Stage1_034.png",
+    "HeiTuDaRen_Skill1_Stage1_035.png",
+    "HeiTuDaRen_Skill1_Stage1_036.png",
+    "HeiTuDaRen_Skill1_Stage1_037.png",
+    "HeiTuDaRen_Skill1_Stage1_038.png",
+    "HeiTuDaRen_Skill1_Stage1_039.png",
+    "HeiTuDaRen_Skill1_Stage1_040.png",
+    "HeiTuDaRen_Skill1_Stage1_041.png",
+    "HeiTuDaRen_Skill1_Stage1_042.png",
+    "HeiTuDaRen_Skill1_Stage1_043.png",
+    "HeiTuDaRen_Skill1_Stage1_044.png",
+    "HeiTuDaRen_Skill1_Stage1_045.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Zhong_Yan_Skill1": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_Skill1_001.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_002.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_003.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_004.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_005.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_006.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_007.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_008.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Zhong_Yan_Skill1_Hit": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_001.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_002.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_003.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_004.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_005.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_006.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_007.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_008.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_009.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_010.png",
+    "HeiTuDaRen_Zhong_Yan_Skill1_Hit_011.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Kong_Zhong_Skill2": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_Skill2_001.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_002.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_003.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_004.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_005.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_006.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_007.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_008.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_009.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_010.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_011.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_012.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_013.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_014.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_015.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_016.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_017.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_018.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_019.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_020.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_021.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_022.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_023.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_024.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_025.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_026.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_027.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_028.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Kong_Zhong_Skill2_Fall": {
+   "frames": [
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_001.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_002.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_003.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_004.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_005.png",
+    "HeiTuDaRen_Kong_Zhong_Skill2_Fall_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Skill2_Stage1": {
+   "frames": [
+    "HeiTuDaRen_Skill2_Stage1_001.png",
+    "HeiTuDaRen_Skill2_Stage1_002.png",
+    "HeiTuDaRen_Skill2_Stage1_003.png",
+    "HeiTuDaRen_Skill2_Stage1_004.png",
+    "HeiTuDaRen_Skill2_Stage1_005.png",
+    "HeiTuDaRen_Skill2_Stage1_006.png",
+    "HeiTuDaRen_Skill2_Stage1_007.png",
+    "HeiTuDaRen_Skill2_Stage1_008.png",
+    "HeiTuDaRen_Skill2_Stage1_009.png",
+    "HeiTuDaRen_Skill2_Stage1_010.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Zhong_Yan_Skill2": {
+   "frames": [
+    "HeiTuDaRen_Zhong_Yan_Skill2_001.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_002.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_003.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_004.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_005.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_006.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_007.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_008.png",
+    "HeiTuDaRen_Zhong_Yan_Skill2_009.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Ultimate": {
+   "frames": [
+    "HeiTuDaRen_Ultimate_001.png",
+    "HeiTuDaRen_Ultimate_002.png",
+    "HeiTuDaRen_Ultimate_003.png",
+    "HeiTuDaRen_Ultimate_004.png",
+    "HeiTuDaRen_Ultimate_005.png",
+    "HeiTuDaRen_Ultimate_006.png",
+    "HeiTuDaRen_Ultimate_007.png",
+    "HeiTuDaRen_Ultimate_008.png",
+    "HeiTuDaRen_Ultimate_009.png",
+    "HeiTuDaRen_Ultimate_010.png",
+    "HeiTuDaRen_Ultimate_011.png",
+    "HeiTuDaRen_Ultimate_012.png",
+    "HeiTuDaRen_Ultimate_013.png",
+    "HeiTuDaRen_Ultimate_014.png",
+    "HeiTuDaRen_Ultimate_015.png",
+    "HeiTuDaRen_Ultimate_016.png",
+    "HeiTuDaRen_Ultimate_017.png",
+    "HeiTuDaRen_Ultimate_018.png",
+    "HeiTuDaRen_Ultimate_019.png",
+    "HeiTuDaRen_Ultimate_020.png",
+    "HeiTuDaRen_Ultimate_021.png",
+    "HeiTuDaRen_Ultimate_022.png",
+    "HeiTuDaRen_Ultimate_023.png",
+    "HeiTuDaRen_Ultimate_024.png",
+    "HeiTuDaRen_Ultimate_025.png",
+    "HeiTuDaRen_Ultimate_026.png",
+    "HeiTuDaRen_Ultimate_027.png",
+    "HeiTuDaRen_Ultimate_028.png",
+    "HeiTuDaRen_Ultimate_029.png",
+    "HeiTuDaRen_Ultimate_030.png",
+    "HeiTuDaRen_Ultimate_031.png",
+    "HeiTuDaRen_Ultimate_032.png",
+    "HeiTuDaRen_Ultimate_033.png",
+    "HeiTuDaRen_Ultimate_034.png",
+    "HeiTuDaRen_Ultimate_035.png",
+    "HeiTuDaRen_Ultimate_036.png",
+    "HeiTuDaRen_Ultimate_037.png",
+    "HeiTuDaRen_Ultimate_038.png",
+    "HeiTuDaRen_Ultimate_039.png",
+    "HeiTuDaRen_Ultimate_040.png",
+    "HeiTuDaRen_Ultimate_041.png",
+    "HeiTuDaRen_Ultimate_042.png",
+    "HeiTuDaRen_Ultimate_043.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "AirHurt": {
+   "frames": [
+    "HeiTuDaRen_AirHurt_001.png",
+    "HeiTuDaRen_AirHurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Dead": {
+   "frames": [
+    "HeiTuDaRen_Dead_001.png",
+    "HeiTuDaRen_Dead_002.png",
+    "HeiTuDaRen_Dead_003.png",
+    "HeiTuDaRen_Dead_004.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Fall": {
+   "frames": [
+    "HeiTuDaRen_Fall_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "GrabHurt": {
+   "frames": [
+    "HeiTuDaRen_GrabHurt_001.png",
+    "HeiTuDaRen_GrabHurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Hurt": {
+   "frames": [
+    "HeiTuDaRen_Hurt_001.png",
+    "HeiTuDaRen_Hurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "KnockDown": {
+   "frames": [
+    "HeiTuDaRen_KnockDown_001.png",
+    "HeiTuDaRen_KnockDown_002.png",
+    "HeiTuDaRen_KnockDown_003.png",
+    "HeiTuDaRen_KnockDown_004.png",
+    "HeiTuDaRen_KnockDown_005.png",
+    "HeiTuDaRen_KnockDown_006.png",
+    "HeiTuDaRen_KnockDown_007.png",
+    "HeiTuDaRen_KnockDown_008.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "idle": {
+   "frames": [
+    "HeiTuDaRen_Idle_001.png",
+    "HeiTuDaRen_Idle_002.png",
+    "HeiTuDaRen_Idle_003.png",
+    "HeiTuDaRen_Idle_004.png",
+    "HeiTuDaRen_Idle_005.png",
+    "HeiTuDaRen_Idle_006.png",
+    "HeiTuDaRen_Idle_007.png",
+    "HeiTuDaRen_Idle_008.png"
+   ],
+   "fps": 8,
+   "loop": true
+  }
+ }
+}
