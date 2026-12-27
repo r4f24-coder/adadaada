@@ -15,6 +15,7 @@ const RED := Color(0.95, 0.26, 0.30)     # Madara
 const FLAT := Transform2D(Vector2(1, 0), Vector2(0, 0.3), Vector2.ZERO)
 
 var f = null               # petarung pemilik
+var skin = null            # dipakai di menu (tanpa petarung): hanya animasi diam, tanpa semburan
 var _t := 0.0
 var _wait := 0.0
 var _burst := -1.0         # waktu sejak segel menyala; < 0 = biasa
@@ -25,10 +26,11 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	_t += delta
 	if f == null or not visible:
 		_burst = -1.0
+		queue_redraw()
 		return
-	_t += delta
 	if _burst < 0.0:
 		_wait += delta
 		if _wait >= BURST_EVERY and not f.enemies_around(f.position.x, f.ground_y, RADIUS).is_empty():
@@ -46,7 +48,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if f == null:
+	if f == null and skin == null:
 		return
 	var grow := clampf(_burst / CHARGE_LEN, 0.0, 1.0) if _burst >= 0.0 else 0.0
 	var r := lerpf(SIZE, RADIUS * 0.8, grow)

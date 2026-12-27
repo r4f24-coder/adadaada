@@ -10,6 +10,8 @@ signal ninja_changed
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const AuraFx = preload("res://scripts/aura_fx.gd")
+const SetOrbs = preload("res://scripts/set_orbs.gd")
+const SetSeal = preload("res://scripts/set_seal.gd")
 const CardView = preload("res://scripts/card_view.gd")
 const StarRow = preload("res://scripts/star_row.gd")
 
@@ -274,6 +276,11 @@ func _input(e: InputEvent) -> void:
 			drag_x = -1.0
 
 
+## Kunci tampilan: sprite dibangun ulang bila ninja atau set kartunya berubah.
+func _skin_key(id: String) -> String:
+	return id + ":" + Game.card_set_of(id) if id != "" else ""
+
+
 func _set_card_skin(k: int, id: String) -> void:
 	for ch in card_holder[k].get_children():
 		ch.queue_free()
@@ -281,7 +288,7 @@ func _set_card_skin(k: int, id: String) -> void:
 	if old != null and is_instance_valid(old):
 		old.queue_free()
 	card_skin[k] = null
-	card_shown[k] = id
+	card_shown[k] = _skin_key(id)
 	var ci: int = Game.char_index_by_id(id) if id != "" else -1
 	if ci < 0:
 		return
@@ -295,7 +302,18 @@ func _set_card_skin(k: int, id: String) -> void:
 			au.skin = s
 			au.z_index = 0   # di menu: urutan anak (aura sebelum sprite), bukan z negatif yang tenggelam di bawah panel
 			card_holder[k].add_child(au)
+		var kind: String = Game.card_set_of(id)
+		if kind == "hashirama_madara":
+			var seal = SetSeal.new()
+			seal.skin = s
+			seal.show_behind_parent = false   # di menu: cukup urutan anak (segel sebelum sprite)
+			card_holder[k].add_child(seal)
 		card_holder[k].add_child(s)
+		if kind == "naruto_sasuke":
+			var orbs = SetOrbs.new()
+			orbs.skin = s
+			orbs.z_index = 0
+			card_holder[k].add_child(orbs)
 		card_skin[k] = s
 	else:
 		s.free()
@@ -351,7 +369,7 @@ func _refresh() -> void:
 	first = clampi(first, 0, maxi(0, ids.size() - VISIBLE))
 	for k in VISIBLE:
 		var id: String = _id_at(k)
-		if card_shown[k] != id:
+		if card_shown[k] != _skin_key(id):
 			_set_card_skin(k, id)
 		var has: bool = id != ""
 		card_name[k].text = "%s  Lv %d" % [_char_name(id), Game.ninja_level(id)] if has else ""

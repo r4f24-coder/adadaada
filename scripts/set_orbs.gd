@@ -14,6 +14,7 @@ const ORANGE := Color(1.0, 0.55, 0.12)
 const BLUE := Color(0.35, 0.65, 1.0)
 
 var f = null               # petarung pemilik
+var skin = null            # dipakai di menu (tanpa petarung): hanya animasi diam, tanpa semburan
 var _t := 0.0
 var _wait := 0.0
 var _burst := -1.0         # waktu sejak bola mulai melesat; < 0 = mengorbit
@@ -24,10 +25,11 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	_t += delta
 	if f == null or not visible:
 		_burst = -1.0
+		queue_redraw()
 		return
-	_t += delta
 	if _burst < 0.0:
 		_wait += delta
 		if _wait >= BURST_EVERY and not f.enemies_around(f.position.x + f.facing * REACH, f.ground_y, RADIUS).is_empty():
@@ -45,7 +47,8 @@ func _process(delta: float) -> void:
 
 
 func _mid_height() -> float:
-	return float(f.skin.display_height) * 0.5 if f.skin != null else 70.0
+	var s = f.skin if f != null else skin
+	return float(s.display_height) * 0.5 if s != null and is_instance_valid(s) else 70.0
 
 
 ## Posisi bola ke-i pada orbit (sepasang berseberangan); z = kedalaman (-1 belakang .. 1 depan).
@@ -56,9 +59,10 @@ func _orbit(i: int) -> Vector3:
 
 
 func _draw() -> void:
-	if f == null:
+	if f == null and skin == null:
 		return
-	var meet := Vector2(float(f.facing) * REACH, -_mid_height())
+	var face: float = float(f.facing) if f != null else 1.0
+	var meet := Vector2(face * REACH, -_mid_height())
 	if _burst >= MEET_LEN:
 		_draw_burst(meet, (_burst - MEET_LEN) / BURST_LEN)
 		return

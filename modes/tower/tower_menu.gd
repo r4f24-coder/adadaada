@@ -8,6 +8,8 @@ signal guards_changed
 const Game = preload("res://scripts/game.gd")
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const AuraFx = preload("res://scripts/aura_fx.gd")
+const SetOrbs = preload("res://scripts/set_orbs.gd")
+const SetSeal = preload("res://scripts/set_seal.gd")
 const StarRow = preload("res://scripts/star_row.gd")
 
 const PANEL := Rect2(100, 50, 1080, 580)
@@ -244,6 +246,11 @@ func _char_name(id: String) -> String:
 	return str(Game.chars()[ci].name)
 
 
+## Kunci tampilan: sprite dibangun ulang bila ninja atau set kartunya berubah.
+func _skin_key(id: String) -> String:
+	return id + ":" + Game.card_set_of(id) if id != "" else ""
+
+
 func _set_slot_skin(i: int, id: String) -> void:
 	for ch in slot_holder[i].get_children():
 		ch.queue_free()
@@ -251,7 +258,7 @@ func _set_slot_skin(i: int, id: String) -> void:
 	if old != null and is_instance_valid(old):
 		old.queue_free()
 	slot_skin[i] = null
-	slot_shown[i] = id
+	slot_shown[i] = _skin_key(id)
 	var ci: int = Game.char_index_by_id(id) if id != "" else -1
 	if ci < 0:
 		return
@@ -265,7 +272,18 @@ func _set_slot_skin(i: int, id: String) -> void:
 			au.skin = s
 			au.z_index = 0   # di menu: urutan anak (aura sebelum sprite), bukan z negatif yang tenggelam di bawah panel
 			slot_holder[i].add_child(au)
+		var kind: String = Game.card_set_of(id)
+		if kind == "hashirama_madara":
+			var seal = SetSeal.new()
+			seal.skin = s
+			seal.show_behind_parent = false   # di menu: cukup urutan anak (segel sebelum sprite)
+			slot_holder[i].add_child(seal)
 		slot_holder[i].add_child(s)
+		if kind == "naruto_sasuke":
+			var orbs = SetOrbs.new()
+			orbs.skin = s
+			orbs.z_index = 0
+			slot_holder[i].add_child(orbs)
 		slot_skin[i] = s
 	else:
 		s.free()
@@ -301,7 +319,7 @@ func _refresh() -> void:
 	for i in 3:
 		var unlocked: bool = Game.guard_unlocked_in(map_sel, i)
 		var want: String = str(Game.guards_of(map_sel)[i]) if unlocked else ""
-		if slot_shown[i] != want:
+		if slot_shown[i] != _skin_key(want):
 			_set_slot_skin(i, want)
 		slot_name[i].text = ("%s  Lv %d" % [_char_name(want), Game.ninja_level(want)] if want != "" else "(KOSONG)") if unlocked else "TERKUNCI"
 		slot_stars[i].visible = want != ""
