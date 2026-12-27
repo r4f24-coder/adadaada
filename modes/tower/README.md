@@ -154,7 +154,7 @@ Kartu Legenda diundi terpisah: `CARD_LEGEND_MONSTER` 0,1% dan `CARD_LEGEND_BOSS`
 ## Kartu: tampilan, popup, efek khusus
 - Stat kartu ditulis kecil berjalan di strip bawah (`card_view.gd`), gambar kartu penuh di atasnya.
 - Kartu Legenda yang jatuh memunculkan popup (`tower_mode.show_card_popup`) dengan kartu bergerak.
-- Efek khusus hanya untuk SET LENGKAP: kartu Naruto DAN kartu Sasuke (gambar bernama `*naruto*` dan `*sasuke*`) terpasang pada ninja yang sama. Efek: ATK +15%, crit +10 poin, dan 20% tiap serangan memicu petir ke sampai 2 musuh di sekitar korban (50% damage). Kartu satu per satu tidak memberi efek khusus. Lihat `Game.card_set_complete`, `Fighter._chain_lightning`.
+- Efek khusus hanya untuk SET LENGKAP: kartu Naruto DAN kartu Sasuke (gambar bernama `*naruto*` dan `*sasuke*`) terpasang pada ninja yang sama. Efek: ATK +15%, crit +10 poin, dan 20% tiap serangan memicu petir ke sampai 2 musuh di sekitar korban (50% damage). Di battle, dua bola energi mengorbit karakter dan tiap 5 detik bertabrakan lalu meledak bila ada musuh dekat (damage 2x serangan dasar, `scripts/set_orbs.gd`). Kartu satu per satu tidak memberi efek khusus. Lihat `Game.card_set_complete`, `Fighter._chain_lightning`.
 - Menu tower menampilkan ikon bintang tiap penjaga.
 - Menu profil: kiri atas upgrade bintang (ikon bintang), kiri bawah upgrade level, kanan info semua stat (termasuk bonus kartu), bintang juga tampil di kartu ninja. Naik bintang langsung memperbarui aura di battle (`ninja_changed`).
 

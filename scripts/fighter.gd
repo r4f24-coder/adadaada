@@ -250,6 +250,7 @@ func _physics_process(delta: float) -> void:
 		var tint := Color(0.65, 1.0, 0.65) if root_t > 0.0 else Color.WHITE  # terikat = kehijauan
 		skin.modulate = Color(tint.r, tint.g, tint.b, skin.modulate.a)
 	_update_aura()
+	_update_orbs()
 	queue_redraw()
 
 
@@ -1051,6 +1052,19 @@ func _draw() -> void:
 
 const AuraFx = preload("res://scripts/aura_fx.gd")
 var aura_node = null
+const SetOrbs = preload("res://scripts/set_orbs.gd")
+var orbs_node = null
+
+
+## Efek set kartu Naruto & Sasuke: dua bola energi mengorbit (set_orbs.gd).
+func _update_orbs() -> void:
+	var want: bool = chain_on and skin != null and state != S.DEAD
+	if want and orbs_node == null:
+		orbs_node = SetOrbs.new()
+		orbs_node.f = self
+		add_child(orbs_node)
+	if orbs_node != null:
+		orbs_node.visible = want
 
 
 ## Aura bintang maksimal: node anak di belakang sprite (aura_fx.gd), tampil selama aura_on dan karakter hidup.
