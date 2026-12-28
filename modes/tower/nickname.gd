@@ -162,6 +162,17 @@ func _label(t: String, pos: Vector2, fs: int, col: Color) -> Label:
 	return l
 
 
+## Keyboard layar di browser HP mengisi kolom tanpa mengirim text_changed, sehingga tombol MASUK/DAFTAR tetap mati.
+## Di web, isi kolom nickname dicek tiap frame.
+var seen_nick := ""
+
+
+func _process(_delta: float) -> void:
+	if OS.has_feature("web") and edit != null and edit.text != seen_nick:
+		seen_nick = edit.text
+		_on_changed(seen_nick)
+
+
 func _on_changed(t: String) -> void:
 	var ok := Game._safe(t) != ""
 	start_btn.disabled = not ok
