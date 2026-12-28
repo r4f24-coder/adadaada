@@ -366,6 +366,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed and (_pause_tap(e.position) or _menu_tap(e.position)):
 		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not show_touch and (_pause_tap(e.position) or _menu_tap(e.position)):
+		get_viewport().set_input_as_handled()   # klik yang membuka menu jangan diteruskan ke tombol X di menu itu
 		return
 	if main != null and "paused_menu" in main and main.paused_menu:
 		return
@@ -641,7 +642,7 @@ func _draw_avatar(c: Vector2, r: float, p) -> void:
 			if ResourceLoader.exists(path):
 				avatar_tex = load(path)
 				if path.ends_with("_anim.png"):
-					avatar_frames = maxi(1, int(avatar_tex.get_width() / maxi(1, avatar_tex.get_height())))
+					avatar_frames = maxi(1, roundi(float(avatar_tex.get_width()) / maxf(1.0, float(avatar_tex.get_height()))))
 				break
 	draw_circle(c, r + 4.0, Color(0, 0, 0, 0.7))
 	if avatar_tex != null:

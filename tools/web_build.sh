@@ -37,6 +37,9 @@ touch build/.gdignore
 "$GODOT" --headless --import || true
 # Perkecil unduhan: gambar JPG (banner, latar) disimpan lossy, bukan lossless (hemat puluhan MB). Hanya untuk web.
 find . -name '*.jpg.import' -not -path './.godot/*' -exec sed -i 's#^compress/mode=0#compress/mode=1#; s#^compress/lossy_quality=.*#compress/lossy_quality=0.85#' {} +
+# Banyak browser HP hanya sanggup tekstur 4096 px: gambar yang lebih besar diperkecil saat import. Hanya untuk web.
+# (Gambar atlas .plist tidak boleh lebih dari 4096 px karena koordinat frame tidak ikut diperkecil.)
+find . \( -name '*.png.import' -o -name '*.jpg.import' \) -not -path './.godot/*' -exec sed -i 's#^process/size_limit=0#process/size_limit=4096#' {} +
 "$GODOT" --headless --import || true
 "$GODOT" --headless --export-release "Web" build/web/index.html
 test -s build/web/index.pck && test -s build/web/index.wasm

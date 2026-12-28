@@ -11,6 +11,7 @@ const BANNER_RECT := Rect2(250, 62, 990, 500)
 const FRAME_W := 800.0
 const FRAME_H := 404.0
 const COLS := 6
+const ROWS := 5
 const FRAMES := 30
 const FRAME_MS := 75
 const SLIDE_HOLD := 4.0      # detik tiap gambar di banner standar sebelum bergeser
@@ -269,7 +270,7 @@ func _select(i: int) -> void:
 		var rci: int = Game.char_index_by_id(str(rid))
 		var rname: String = str(Game.chars()[rci].name).to_upper() if rci >= 0 else str(rid).to_upper()
 		var rpct: float = snappedf(float(b["rates"][rid]) * 100.0, 0.1)
-		rl.append(rname + " " + ("%g" % rpct) + "%")
+		rl.append(rname + " " + String.num(rpct, 1).trim_suffix(".0") + "%")
 	var fr: String = "%d fragmen" % int(b["frag_min"]) if int(b["frag_min"]) == int(b["frag_max"]) else "%d-%d fragmen" % [int(b["frag_min"]), int(b["frag_max"])]
 	desc_l.text = "Karakter: %s\n\nPeluang tiap tarikan:\n%s\nJaminan karakter dalam %d tarikan.\nTanpa karakter, pasti dapat %s.\nKarakter ganda otomatis jadi %d fragmen." % [", ".join(PackedStringArray(names)), "   ".join(PackedStringArray(rl)), int(b["pity"]), fr, int(b["dupe"])]
 	_refresh()
@@ -487,7 +488,11 @@ func _close_result() -> void:
 
 func _frame_rect(ms: int) -> Rect2:
 	var fr: int = (ms / FRAME_MS) % FRAMES
-	return Rect2(float(fr % COLS) * FRAME_W, float(fr / COLS) * FRAME_H, FRAME_W, FRAME_H)
+	# ukuran frame dihitung dari gambarnya: di versi web lembar banner diperkecil (maks 4096 px)
+	var tex: Texture2D = atl_a.atlas
+	var fw: float = float(tex.get_width()) / COLS if tex != null else FRAME_W
+	var fh: float = float(tex.get_height()) / ROWS if tex != null else FRAME_H
+	return Rect2(float(fr % COLS) * fw, float(fr / COLS) * fh, fw, fh)
 
 
 ## Hitung mundur; bila banner limited sudah berganti selagi layar terbuka, tutup supaya dibuka ulang.
