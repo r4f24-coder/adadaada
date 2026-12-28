@@ -12,12 +12,14 @@ func _ready() -> void:
 	bg.size = Vector2(1280, 720)
 	add_child(bg)
 
-	var t := Label.new()
-	t.text = "SHADOW BRAWL"
-	t.position = Vector2(0, 120)
-	t.size = Vector2(1280, 90)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 72)
+	var t := TextureRect.new()   # logo banner (pengganti tulisan judul)
+	t.texture = load("res://assets/brand/banner.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.position = Vector2(300, 30)
+	t.size = Vector2(680, 275)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(t)
 
 	_btn("1 vs 1", Vector2(190, 330), "res://menu.tscn")
@@ -84,8 +86,8 @@ func _build_update_ui(current: int) -> void:
 	upd_btn.pressed.connect(_upd_check)
 	add_child(upd_btn)
 	upd_label = Label.new()
-	upd_label.position = Vector2(640, 96)
-	upd_label.size = Vector2(620, 80)
+	upd_label.position = Vector2(990, 96)   # di kanan logo, di atas tombol mode
+	upd_label.size = Vector2(270, 220)
 	upd_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	upd_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	upd_label.add_theme_font_size_override("font_size", 20)
