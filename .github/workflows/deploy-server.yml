@@ -19,7 +19,7 @@ jobs:
           node-version: 20
 
       - name: Tes logika server
-        run: node server/test.mjs
+        run: node server/test.mjs && node server/cors_test.mjs
 
       - name: Pasang database dan Worker ke Cloudflare
         env:

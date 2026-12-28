@@ -1,0 +1,15 @@
+import assert from "node:assert";
+import worker from "./worker.mjs";
+const web = "https://r4f24-coder.github.io";
+const call = (method, origin) => worker.fetch(new Request("https://x/login", { method, headers: origin ? { origin } : {} }), {});
+let r = await call("OPTIONS", web);
+assert.equal(r.status, 204);
+assert.equal(r.headers.get("access-control-allow-origin"), web);
+r = await call("OPTIONS", "https://jahat.example");
+assert.equal(r.status, 403);
+assert.equal(r.headers.get("access-control-allow-origin"), null);
+r = await call("GET", web);
+assert.equal(r.headers.get("access-control-allow-origin"), web);
+r = await call("GET", null);
+assert.equal(r.headers.get("access-control-allow-origin"), null);
+console.log("cors ok");

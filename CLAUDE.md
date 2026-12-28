@@ -4,7 +4,8 @@ Panduan untuk sesi Claude berikutnya. Baca ini dulu, lalu `modes/tower/README.md
 
 ## Cara kerja dengan pemilik repo
 - Pengguna berbahasa Indonesia (zona waktu Asia/Jakarta). Balas dalam bahasa Indonesia, ringkas, kebanyakan prosa.
-- Godot TIDAK terpasang di sandbox, jadi tidak ada yang bisa dijalankan. Selalu katakan terus terang bahwa perubahan belum diuji di Godot.
+- Godot tidak terpasang, tetapi bisa diunduh dari GitHub Releases godotengine/godot (4.3-stable + export templates) untuk cek parse dan build web, lalu diuji di `google-chrome` headless. APK memakai 4.2.2; katakan terus terang apa yang sudah dan belum diuji.
+- Versi browser: `tools/web_build.sh` + `.github/workflows/build-web.yml` (GitHub Pages, Godot 4.3). Server memberi izin CORS hanya untuk `WEB_ORIGINS` di `worker.mjs`.
 - Pengguna menguji lewat build GitHub Actions dan pembaruan OTA. Setiap balasan perubahan diakhiri: tekan **CEK UPDATE**, lalu tutup dan buka lagi game-nya.
 - Push langsung ke `main` (tanpa zip/unduh/unggah): `git pull -q --rebase origin main` lalu `git push -q origin HEAD:main`.
 - Judul game tetap "Shadow Brawl". Jangan menggambar karakter yang sudah dikenal; gambar/sprite dari pengguna dipakai lewat pemuat generik.

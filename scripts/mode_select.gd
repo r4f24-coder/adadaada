@@ -36,7 +36,8 @@ func _ready() -> void:
 		st = FileAccess.get_file_as_string("user://update.log")
 	elif FileAccess.file_exists("user://update_status.txt"):
 		st = FileAccess.get_file_as_string("user://update_status.txt")
-	_build_update_ui(build)
+	if not OS.has_feature("web"):   # versi browser selalu memuat build terbaru; tidak ada OTA
+		_build_update_ui(build)
 	info.text = "Build %d\n%s" % [build, st]
 	info.position = Vector2(12, 560)
 	info.size = Vector2(900, 150)

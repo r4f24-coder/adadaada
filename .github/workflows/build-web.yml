@@ -1,0 +1,49 @@
+name: Build Web
+
+# Versi browser, terpisah dari APK. Hasilnya dipasang di GitHub Pages
+# (Settings > Pages > Source: "GitHub Actions"): https://r4f24-coder.github.io/adadaada/
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'server/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-web
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.3.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Build versi browser
+        run: tools/web_build.sh godot ${{ github.run_number }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  pages:
+    needs: web
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

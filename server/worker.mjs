@@ -486,8 +486,26 @@ function applyCredit(profile, row) {
 }
 const creditOf = (c) => (c > 0 ? { kage: c } : undefined);
 
+// Versi browser (GitHub Pages) berada di alamat lain, jadi butuh izin CORS. APK Android tidak mengirim Origin.
+const WEB_ORIGINS = ["https://r4f24-coder.github.io"];
+
 export default {
   async fetch(req, env) {
+    const origin = req.headers.get("origin");
+    const cors = WEB_ORIGINS.includes(origin)
+      ? { "access-control-allow-origin": origin, "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" }
+      : null;
+    if (req.method === "OPTIONS") return new Response(null, { status: cors ? 204 : 403, headers: cors || {} });
+    const res = await handle(req, env);
+    if (cors) for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+    return res;
+  },
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(recordPrices(env));
+  },
+};
+
+async function handle(req, env) {
     if (req.method !== "POST") return json({ ok: false, reason: "pakai POST" }, 405);
     await init(env);
     const path = new URL(req.url).pathname;
@@ -693,8 +711,4 @@ export default {
     }
 
     return json({ ok: false, reason: "alamat tidak dikenal" }, 404);
-  },
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(recordPrices(env));
-  },
-};
+}
