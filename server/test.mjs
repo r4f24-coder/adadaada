@@ -20,7 +20,7 @@ t("jual Kage hasil drop dalam satu jendela sinkron diterima, tapi menghabiskan j
   const o = base(), x = clone(o); x.shadow += 908519901;   // 1 Kage jatuh lalu dijual sebelum sinkron
   const v = validate(o, x, 20);
   assert.equal(v.ok, true);
-  assert.ok(v.profile.bank.kage < 2);
+  assert.ok(v.profile.bank.kage < 3);
   const again = clone(v.profile); again.shadow += 9e9;
   assert.equal(validate(v.profile, again, 1).ok, false);   // jatah Kage habis, lonjakan berikutnya ditolak
 });
@@ -137,6 +137,54 @@ t("membaca harga Indodax / CoinGecko dan riwayat", () => {
 t("kage palsu ditolak", () => {
   const o = base(), x = clone(o); x.kage = 50;
   assert.equal(validate(o, x, 30).ok, false);
+});
+t("pemain jujur di tempo tercepat tidak pernah ditolak (simulasi 200 sesi x 2 jam)", () => {
+  let seed = 12345;
+  const rnd = () => {   // mulberry32: acak yang tetap (hasil tes selalu sama)
+    seed = (seed + 0x6D2B79F5) | 0;
+    let z = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z;
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+  const range = (a, b) => a + rnd() * (b - a);
+  const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  for (let s = 0; s < 200; s++) {
+    let cur = base(), x = clone(cur), nextKill = 1, boss = range(30, 150), id = 0;
+    const card = (r) => x.cards.push(r === 2 ? { id: ++id, r, s: ["hp", "atk", "crit"], v: [100, 100, 100], a: "" } : { id: ++id, r, s: ["hp"], v: [5], a: "" });
+    const kill = (isBoss) => {
+      x.kills++; x.xp += isBoss ? 50 : 5 + Math.round(0.6 * int(0, 149));
+      if (isBoss) x.shadow += 10000; else if (rnd() < 0.943) x.shadow += int(100, 1000);
+      if (isBoss) x.jounin += int(5, 10); else if (rnd() < 0.022) x.jounin++;
+      if (rnd() < (isBoss ? 0.005 : 0.0003)) x.kage++;
+      if (rnd() < (isBoss ? 0.005 : 0.0003)) card(2);
+      else if (rnd() < (isBoss ? 0.2 : 0.012)) card(0);
+    };
+    for (let now = 1; now <= 7200; now++) {
+      if (now >= nextKill) { kill(false); nextKill += range(1.2, 2.2); }
+      if (now >= boss) { kill(true); if (rnd() < 0.04) kill(true); boss = now + 10 + range(30, 150); }
+      if (now % 20 === 0) {
+        const v = validate(cur, x, 20);
+        assert.equal(v.ok, true, `sesi ${s} detik ${now}: ${v.reason}`);
+        cur = v.profile; x = clone(cur);
+        if (x.cards.length > 80) { x.cards = []; cur.cards = []; }   // tas dikosongkan (tidak diuji di sini)
+      }
+    }
+  }
+});
+t("kenaikan beruntun di atas batas ditolak", () => {
+  // tiap sinkron 20 detik mencoba menambah jauh di atas perolehan normal; hanya cadangan awal yang lolos
+  const gain = (field, per) => {
+    let cur = base(), total = 0;
+    for (let i = 0; i < 180; i++) {          // 1 jam
+      const x = clone(cur); x[field] += per;
+      const v = validate(cur, x, 20);
+      if (v.ok) { cur = v.profile; total += per; }
+    }
+    return total;
+  };
+  assert.ok(gain("jounin", 5) <= 800, "jounin " + gain("jounin", 5));
+  assert.ok(gain("kage", 1) <= 7, "kage " + gain("kage", 1));
+  assert.ok(gain("shadow", 50000) <= 5.5e6, "shadow " + gain("shadow", 50000));
 });
 t("banner limited bergiliran tiap 3 hari, sama dengan game.gd", () => {
   const gd = readFileSync(new URL("../scripts/game.gd", import.meta.url), "utf8");

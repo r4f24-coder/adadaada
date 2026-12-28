@@ -7,16 +7,17 @@
 
 // ---------------------------------------------------------------- konfigurasi (samakan dengan scripts/game.gd)
 export const CFG = {
-  XP_RATE: 300, XP_SLACK: 3000,            // XP maks per detik + cadangan
-  KILL_RATE: 6, KILL_SLACK: 60,
-  SHADOW_RATE: 4000, SHADOW_SLACK: 150000, // pemasukan ShadowCoin maks per detik + cadangan (drop monster/bos)
+  // Batas kenaikan antar sinkron = RATE x detik + cadangan (SLACK, terisi penuh lagi dalam *_REFILL detik).
+  // Diset sekitar 2x atau lebih di atas perolehan normal maksimal (spawn tercepat); tes simulasi ada di test.mjs.
+  XP_RATE: 100, XP_SLACK: 3000, XP_REFILL: 600,
+  KILL_RATE: 1.5, KILL_SLACK: 60, KILL_REFILL: 300,
+  SHADOW_RATE: 1200, SHADOW_SLACK: 150000, SHADOW_REFILL: 600, // ShadowCoin dari drop monster/bos (maks ~5 juta/jam)
   KAGE_PRICE_MAX: 3e9, KAGE_PRICE_MIN: 2e8, // harga 1 KageCoin (rupiah BTC) batas atas / bawah untuk jual / beli
-  JOUNIN_RATE: 0.3, JOUNIN_SLACK: 60,      // JouninCoin dari drop (bos selalu menjatuhkan 5-10, muncul tiap 30-150 detik)
+  JOUNIN_RATE: 0.12, JOUNIN_SLACK: 80, JOUNIN_REFILL: 900,  // JouninCoin dari drop (maks ~750/jam; bos menjatuhkan 5-10 tiap 30-150 detik)
   JOUNIN_PRICE_MAX: 1e8, JOUNIN_PRICE_MIN: 1.5e7, // harga 1 JouninCoin (rupiah ETH); JouninCoin hanya bisa DIBELI, tidak bisa dijual
-  KAGE_DROP_RATE: 1 / 300, KAGE_DROP_SLACK: 2, KAGE_REFILL_SEC: 3600,   // Kage: jatah maks 2 sekaligus, isi ulang 2 per jam
-  BANK_REFILL_SEC: 60,                     // cadangan (SLACK) terisi penuh lagi dalam selang ini; tidak bisa diambil ulang dengan sinkron berulang
-  CARD_RATE: 1 / 12, CARD_SLACK: 4,        // kartu baru dari drop
-  LEGEND_RATE: 1 / 120, LEGEND_SLACK: 1,
+  KAGE_DROP_RATE: 1 / 1200, KAGE_DROP_SLACK: 3, KAGE_REFILL_SEC: 3600,  // Kage: jatah maks 3 sekaligus, total ~6 per jam
+  CARD_RATE: 1 / 60, CARD_SLACK: 6, CARD_REFILL: 600,        // kartu baru dari drop (maks ~96/jam)
+  LEGEND_RATE: 1 / 1800, LEGEND_SLACK: 4, LEGEND_REFILL: 3600,  // Legenda (maks ~6/jam, 4 sekaligus)
   MAX_DT: 6 * 3600,                        // selang waktu maks yang dihitung untuk jatah
   CARD_MAX: 100,
   NINJA_MAX: 150, UP_MAX: 10, STAR_MAX: 5, LEVEL_XP_MAX: 5e8,
@@ -170,11 +171,11 @@ export function validate(oldP, newPIn, dtSec) {
 
   // Cadangan (SLACK) berupa jatah yang terisi pelan-pelan, bukan hadiah tiap permintaan: sinkron berulang tidak menambah jatah.
   const bank = { ...(o.bank ?? {}) };
-  const refill = (key, slack, sec = CFG.BANK_REFILL_SEC) => Math.min(slack, (bank[key] ?? slack) + (slack * dt) / sec);
+  const refill = (key, slack, sec) => Math.min(slack, (bank[key] ?? slack) + (slack * dt) / sec);
   const take = (key, gain, rate, slack, sec) => {
     const cur = refill(key, slack, sec);
     if (gain > rate * dt + cur) return false;
-    bank[key] = Math.max(0, cur - Math.max(0, gain - rate * dt));
+    bank[key] = Math.min(slack, cur + rate * dt - Math.max(0, gain));   // jatah yang tidak terpakai disimpan (sampai SLACK)
     return true;
   };
 
@@ -184,8 +185,8 @@ export function validate(oldP, newPIn, dtSec) {
   n.pity = { ...o.pity };
 
   if (n.xp < o.xp) return bad("xp turun");
-  if (!take("xp", n.xp - o.xp, CFG.XP_RATE, CFG.XP_SLACK)) return bad("xp naik terlalu cepat");
-  if (n.kills < o.kills || !take("kills", n.kills - o.kills, CFG.KILL_RATE, CFG.KILL_SLACK)) return bad("kills tidak wajar");
+  if (!take("xp", n.xp - o.xp, CFG.XP_RATE, CFG.XP_SLACK, CFG.XP_REFILL)) return bad("xp naik terlalu cepat");
+  if (n.kills < o.kills || !take("kills", n.kills - o.kills, CFG.KILL_RATE, CFG.KILL_SLACK, CFG.KILL_REFILL)) return bad("kills tidak wajar");
 
   // kartu: kartu baru harus sah dan jumlahnya wajar; kartu yang hilang (dijual/dihapus) memberi jatah ShadowCoin
   const oldIds = new Set(o.cards.map((c) => c.id));
@@ -205,12 +206,12 @@ export function validate(oldP, newPIn, dtSec) {
     if (c.r === 2) addedLegend++;
   }
   for (const c of o.cards) if (!newIds.has(c.id)) sold += CFG.CARD_SELL[c.r] ?? 0;
-  if (!take("card", added, CFG.CARD_RATE, CFG.CARD_SLACK, 600)) return bad("kartu baru terlalu banyak");
-  if (!take("legend", addedLegend, CFG.LEGEND_RATE, CFG.LEGEND_SLACK, 1800)) return bad("kartu legenda terlalu banyak");
+  if (!take("card", added, CFG.CARD_RATE, CFG.CARD_SLACK, CFG.CARD_REFILL)) return bad("kartu baru terlalu banyak");
+  if (!take("legend", addedLegend, CFG.LEGEND_RATE, CFG.LEGEND_SLACK, CFG.LEGEND_REFILL)) return bad("kartu legenda terlalu banyak");
 
   // koin langka
   // Jounin: kenaikan di dalam jatah drop dianggap drop, kelebihannya dianggap dibeli (harus ada ShadowCoin keluar). Jounin tidak bisa dijual: penurunan tidak memberi ShadowCoin.
-  const jcur = refill("jounin", CFG.JOUNIN_SLACK);
+  const jcur = refill("jounin", CFG.JOUNIN_SLACK, CFG.JOUNIN_REFILL);
   const jAllow = Math.floor(CFG.JOUNIN_RATE * dt + jcur);
   const dJ = n.jounin - o.jounin;
   const keptJ = Math.max(0, dJ);
@@ -234,7 +235,7 @@ export function validate(oldP, newPIn, dtSec) {
   // ShadowCoin: tidak boleh melebihi (saldo lama + pemasukan maksimal + hasil jual) dikurangi pengeluaran yang terbukti
   const potBought = Math.max(0, n.pot_hp - o.pot_hp) + Math.max(0, n.pot_ch - o.pot_ch);
   const spent = ninjaSpent(o.nlv, n.nlv) + towerSpent(o, n) + potBought * CFG.POTION_PRICE + kageBought * CFG.KAGE_PRICE_MIN + jBought * CFG.JOUNIN_PRICE_MIN;
-  const scur = refill("shadow", CFG.SHADOW_SLACK);
+  const scur = refill("shadow", CFG.SHADOW_SLACK, CFG.SHADOW_REFILL);
   const base = o.shadow + CFG.SHADOW_RATE * dt + kageSold * CFG.KAGE_PRICE_MAX + sold;
   const need = n.shadow + spent - (base + scur);
   // Kage atau Jounin yang jatuh LALU DIJUAL di selang sinkron yang sama tidak terlihat di jumlah koinnya; kelebihan ShadowCoin
@@ -248,8 +249,8 @@ export function validate(oldP, newPIn, dtSec) {
   }
   const excess = Math.max(0, n.shadow + spent - base);
   bank.shadow = Math.max(0, scur - Math.min(scur, excess));
-  bank.kage = Math.max(0, kcur - Math.max(0, kageDrops + hiddenK - CFG.KAGE_DROP_RATE * dt));
-  bank.jounin = Math.max(0, jcur - Math.max(0, jDrops - CFG.JOUNIN_RATE * dt));
+  bank.kage = Math.max(0, Math.min(CFG.KAGE_DROP_SLACK, kcur + CFG.KAGE_DROP_RATE * dt - kageDrops - hiddenK));
+  bank.jounin = Math.max(0, Math.min(CFG.JOUNIN_SLACK, jcur + CFG.JOUNIN_RATE * dt - jDrops));
   n.bank = bank;
   return { ok: true, reason: "", profile: n };
 }
