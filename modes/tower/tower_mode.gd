@@ -713,7 +713,7 @@ func _spawn_boss_type(a: int, type_i: int, second: bool) -> void:
 		banner_t = 2.5
 
 
-## Tambah XP; naik level otomatis tiap 100 XP. Tiap level: HP +5% dan damage +3%.
+## Tambah XP; level akun naik otomatis (kurva di Game.xp_needed).
 func _add_xp(n: int) -> void:
 	Game.xp += n
 	_apply_level(false)

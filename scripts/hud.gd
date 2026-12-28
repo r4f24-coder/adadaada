@@ -615,8 +615,8 @@ func _draw_tower_hud(p, font) -> void:
 	draw_rect(Rect2(100, 48, 220, 18), Color(1, 1, 1, 0.5), false, 2.0)
 	# Level + XP (hijau), tepat di bawah chakra
 	var maxed: bool = Game.level() >= Game.LEVEL_MAX
-	var xp_in: int = 1 if maxed else Game.xp_in_level()
-	var xp_need: int = 1 if maxed else Game.xp_to_next()
+	var xp_in: int = 1 if maxed else Game.xp   # total XP, tidak kembali ke 0 saat naik level
+	var xp_need: int = 1 if maxed else Game.xp_total_for(Game.level() + 1)
 	_text(font, Vector2(100, 88), "LV %d" % Game.level(), 17, Color("ffd166"), 52.0)
 	draw_rect(Rect2(150, 72, 170, 18), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(152, 74, 166.0 * float(xp_in) / float(xp_need), 14), Color("43d94a"))

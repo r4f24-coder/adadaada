@@ -20,7 +20,7 @@ Taruh gambar baru mode ini di `images/`.
 
 ## Level dan XP (survival)
 - Survival hanya memakai satu karakter (`HERO_ID` di `nickname.gd`, sekarang naruto). Layar nickname menampilkan karakternya. Tidak ada ganti karakter dan tidak ada GIF cut-in.
-- 100 XP = 1 level (otomatis). Monster kecil 5 XP, bos 50 XP. Tiap level: HP +5%, damage +3%, dan HP terisi penuh.
+- Level naik otomatis (lihat tabel). Monster kecil 5 XP (+ bonus level monster), bos 50 XP. Naik level: HP terisi penuh.
 - Bos hanya muncul setelah level 10.
 - Layar awal (`mode_select.tscn`): 1 vs 1 atau Survival.
 
@@ -39,8 +39,9 @@ Taruh gambar baru mode ini di `images/`.
 - Kanan atas: jumlah koin dengan latar gelap. HP tower: bar kecil oranye di bawah tower.
 
 ## Tabel XP per level
-Naik dari level n ke n+1 butuh: 0->1 100, 1->2 100, 2->3 200, 3->4 300, ... 9->10 900, 10->11 1000, lalu tetap 1000 XP.
-Total XP sampai level 10 = 4600. Fungsinya ada di `scripts/game.gd` (`xp_needed`, `level_of`).
+Mulai LV 1. Naik satu level butuh: LV 1-10 = 100 XP, LV 11-20 = 200, LV 21-30 = 300, dan seterusnya (+100 tiap 10 level), maksimal LV 150.
+XP menumpuk dan tidak kembali ke 0: LV 1 tampil 0/100, LV 2 100/200, LV 3 200/300, LV 11 1000/1200.
+Total XP sampai level 10 = 900, sampai level 150 = 118.500. Fungsinya ada di `scripts/game.gd` (`xp_needed`, `level_of`, `xp_total_for`).
 
 ## Kode save (cadangan manual)
 Layar nickname: **SALIN KODE SAVE** menyalin profil nickname yang diketik; **MASUKKAN KODE SAVE** memulihkannya
@@ -102,7 +103,7 @@ Bintang maksimal (5) menyalakan aura api biru beranimasi (`aura_anim.png`, `scri
 Ketuk tower membuka `tower_menu.gd`: tiga kartu upgrade tower di atas, tiga kotak penjaga di bawah (tampilan idle karakter, tombol < > untuk ganti). Menu lain (SHOP, PROFILE, bingkai, GACHA) tetap memakai `upgrade_panel.gd`.
 
 ## Level akun vs level ninja
-- **Level akun** (maks 150) hanya dari XP dan tidak lagi menambah kekuatan ninja. Dipakai untuk membuka slot penjaga (LV 20/30), bos (LV 10), dan batas level monster. XP naik level: 100 + 20 x lv + 0,35 x lv^2 (total sekitar 635.000 XP sampai level 150), lihat `Game.xp_needed`.
+- **Level akun** (maks 150) hanya dari XP dan tidak lagi menambah kekuatan ninja. Dipakai untuk membuka slot penjaga (LV 20/30), bos (LV 10), dan batas level monster. XP naik level: lihat "Tabel XP per level".
 - **Level ninja** (maks 150, per karakter) dibeli dengan ShadowCoin di menu PROFILE > NINJA. Tiap level: HP +5%, ATK +4%, chakra +0,4%. Biaya level L ke L+1: 800 + 120 x L^1,5 (`Game.ninja_cost`). Data lama upgrade HP/ATK/chakra diubah jadi level ninja otomatis.
 
 ## Gacha

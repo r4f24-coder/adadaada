@@ -208,15 +208,23 @@ static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
 static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
 
-## XP yang dibutuhkan untuk naik dari level akun `lv` ke berikutnya: 100 + 20 x lv + 0,35 x lv^2.
-## Level 0->1 = 100 XP, 50->51 = 1975 XP, 100->101 = 5600 XP, 149->150 = 10.850 XP; total sampai level 150 sekitar 635.000 XP.
+## XP untuk naik dari level akun `lv` ke berikutnya: LV 1-10 butuh 100, LV 11-20 butuh 200, dan seterusnya.
+## Total XP sampai level 150 = 118.500. XP tidak pernah kembali ke 0 (tampilan: total XP / total untuk level berikutnya).
 static func xp_needed(lv: int) -> int:
-	return 100 + 20 * lv + int(0.35 * float(lv) * float(lv))
+	return 100 * (1 + (maxi(1, lv) - 1) / 10)
 
 
-## Level akun dari total XP (maksimal LEVEL_MAX).
+## Total XP (dari awal) yang diperlukan untuk mencapai level `lv`.
+static func xp_total_for(lv: int) -> int:
+	var sum := 0
+	for i in range(1, lv):
+		sum += xp_needed(i)
+	return sum
+
+
+## Level akun dari total XP (mulai LV 1, maksimal LEVEL_MAX).
 static func level_of(total: int) -> int:
-	var lv := 0
+	var lv := 1
 	var left := total
 	while lv < LEVEL_MAX and left >= xp_needed(lv):
 		left -= xp_needed(lv)
@@ -226,19 +234,6 @@ static func level_of(total: int) -> int:
 
 static func level() -> int:
 	return level_of(xp)
-
-
-## XP yang sudah terkumpul di level sekarang.
-static func xp_in_level() -> int:
-	var left := xp
-	for lv in level():
-		left -= xp_needed(lv)
-	return left
-
-
-## XP total yang dibutuhkan untuk naik dari level sekarang.
-static func xp_to_next() -> int:
-	return xp_needed(level())
 
 
 static func char_index_by_id(id: String) -> int:
