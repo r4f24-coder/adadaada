@@ -31,6 +31,7 @@ Deskripsi pull request diakhiri `🤖 Generated with [Claude Code](https://claud
 ## Arsitektur singkat
 - `scripts/game.gd`: data bersama (profil, koin, trade, potion, level ninja, bintang/fragmen, gacha `BANNERS`, penjaga `guards`/`guards2`, upgrade tower per peta).
 - `modes/tower/tower_mode.gd`: logika survival. Dua medan (peta 1 dan 2) berupa node `arena_root.gd`; pencarian musuh lewat `scripts/arena_util.gd`.
+- 1 vs 1: efek di `scripts/juice.gd` (hitstop, kamera, impact frame, kombo); aturan kombo di `fighter.gd` hanya aktif bila `pro = true` (diset `versus.gd`), survival tidak terpengaruh.
 - Menu: `tower_menu.gd`, `profile_menu.gd`, `gacha_menu.gd`, `upgrade_panel.gd` (shop/border); dibuka lewat `tower_mode.open_menu(mode)`.
 - Karakter: `characters/<id>/<id>.json` + `<id>.gd` (plug-in). OTA: `boot.gd` memuat `user://update.pck` dari cabang `updates`.
 - Data simpanan per nickname di `user://players/<nama>/save.json`; kode ekspor `SB1-...`.

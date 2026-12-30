@@ -206,6 +206,7 @@ static var gacha_on := true           # true = hanya karakter hasil gacha (owned
 static var xp := 0              # XP total pemain mode survival (kurva di xp_needed)
 static var char_id := ""        # karakter yang dipilih pemain di mode survival
 static var auto_attack := true      # serang otomatis di survival (bisa dimatikan lewat tombol AUTO)
+static var impact_fx := true        # impact frame (kilatan hitam-putih) di 1 vs 1
 static var cutins_enabled := true   # GIF cut-in (ultimate/kill); dimatikan di survival
 
 ## XP untuk naik dari level akun `lv` ke berikutnya: LV 1-10 butuh 100, LV 11-20 butuh 200, dan seterusnya.

@@ -8,11 +8,14 @@ const PillarScript = preload("res://scripts/pillar.gd")
 const ChaserScript = preload("res://scripts/chaser.gd")
 const HudScript = preload("res://scripts/vs_hud.gd")
 const Game = preload("res://scripts/game.gd")
+const JuiceScript = preload("res://scripts/juice.gd")
 
 const ROUND_TIME := 60.0
 const WINS_NEEDED := 2
 const AI_LEVELS := [0.5, 1.0, 1.8]
 
+var juice = null      # efek rasa pukulan
+var backdrop: Node2D = null   # latar pengganti saat impact frame
 var p1 = null
 var p2 = null
 var p1_team: Array = []
@@ -35,6 +38,14 @@ func _ready() -> void:
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	backdrop = Node2D.new()
+	backdrop.draw.connect(func(): juice.draw_backdrop(backdrop))
+	add_child(backdrop)
+	juice = JuiceScript.new()
+	juice.main = self
+	juice.z_index = 30
+	add_child(juice)
+
 	var hud := HudScript.new()
 	hud.main = self
 	layer.add_child(hud)
@@ -48,7 +59,9 @@ func _spawn(team: int, pos: Vector2, is_player: bool, members: Array):
 	f.is_player = is_player
 	f.position = pos
 	f.facing = 1 if team == 0 else -1
+	f.pro = true
 	add_child(f)
+	f.impact.connect(juice.hit)
 	f.set_team(members)
 	f.died.connect(_on_died)
 	return f
@@ -65,6 +78,7 @@ func _clear_round() -> void:
 
 
 func _start_round() -> void:
+	juice.reset()
 	_clear_round()
 	p1 = _spawn(0, Vector2(380, 600), true, p1_team)
 	p2 = _spawn(1, Vector2(900, 600), false, p2_team)

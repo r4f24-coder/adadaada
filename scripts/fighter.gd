@@ -6,6 +6,7 @@ const ArenaUtil = preload("res://scripts/arena_util.gd")
 ## Tampilan bawaan digambar lewat kode; sprite atlas diatur di characters/<id>/<id>.json.
 
 signal died(fighter)
+signal impact(victim, by, dmg, heavy, crit)   # setiap pukulan yang masuk (dipakai efek 1 vs 1)
 
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 const MovesetScript = preload("res://scripts/moveset.gd")
@@ -86,6 +87,14 @@ var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
 var holding := false      # sedang menahan korban lewat jurus (selain ultimate)
 var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
+var pro := false          # aturan 1 vs 1: buffer tombol, sambung jurus, launcher, kombo udara
+var buf := {}             # tombol yang baru ditekan -> sisa waktu berlaku (detik permainan)
+var juggle := 0           # pukulan yang sudah masuk selama di udara (dibatasi supaya tidak tanpa akhir)
+var landed := false       # serangan dasar yang sedang berjalan mengenai musuh
+var flash_t := 0.0        # kilatan terang sesaat setelah kena pukul
+const BUFFER_KEYS := ["attack", "skill1", "skill2", "skill3", "ult", "swap"]
+const BUFFER_TIME := 0.22
+const JUGGLE_MAX := 5
 var pending_swap := false  # karakter aktif gugur, anggota tim berikutnya akan masuk
 var swap_cd := 0.0
 var ground_y := 600.0     # tinggi lantai lane saat ini (mode tower: bisa naik/turun)
@@ -206,8 +215,22 @@ func _set_state(s: int) -> void:
 	state_t = 0.0
 
 
+## Tombol ditangkap tiap frame gambar, supaya tekanan saat hitstop / sedikit terlalu awal tidak hilang.
+func _process(_delta: float) -> void:
+	if not pro or not is_player or auto_attack:
+		return
+	for a in BUFFER_KEYS:
+		if Input.is_action_just_pressed(a):
+			buf[a] = BUFFER_TIME
+
+
 func _physics_process(delta: float) -> void:
 	anim_t += delta
+	flash_t = maxf(0.0, flash_t - delta)
+	for a in buf.keys():
+		buf[a] -= delta
+		if buf[a] <= 0.0:
+			buf.erase(a)
 	state_t += delta
 	for i in skill_cds.size():
 		skill_cds[i] = maxf(0.0, skill_cds[i] - delta)
@@ -233,6 +256,11 @@ func _physics_process(delta: float) -> void:
 			hp = max_hp
 
 	_update_state(delta)
+	if pro:
+		if state == S.DOWN and launched and on_ground() and velocity.y >= 0.0 and state_t > 0.15:
+			launched = false   # sudah jatuh: tidak bisa dipukul di lantai
+		if on_ground() and velocity.y >= 0.0 and state != S.DOWN:
+			juggle = 0
 
 	# Fisika sederhana
 	if not on_ground() or velocity.y < 0.0:
@@ -249,6 +277,8 @@ func _physics_process(delta: float) -> void:
 		var a := _skin_anim()
 		skin.pose(a[0], a[1], a[2], facing, invuln > 0.0 and int(anim_t * 20.0) % 2 == 0)
 		var tint := Color(0.65, 1.0, 0.65) if root_t > 0.0 else Color.WHITE  # terikat = kehijauan
+		if flash_t > 0.0:
+			tint = Color(2.6, 2.6, 2.6)
 		skin.modulate = Color(tint.r, tint.g, tint.b, skin.modulate.a)
 	_update_aura()
 	_update_set_fx()
@@ -269,6 +299,9 @@ func _gather_player_input() -> void:
 	intent.skill3 = Input.is_action_just_pressed("skill3")
 	intent.swap = Input.is_action_just_pressed("swap")
 	intent.ult = Input.is_action_just_pressed("ult")
+	if pro:
+		for a in BUFFER_KEYS:
+			intent[a] = buf.has(a)
 
 
 ## Otak mode AUTO pemain. Prioritas utama: MELINDUNGI TOWER.
@@ -527,13 +560,35 @@ func _update_state(delta: float) -> void:
 		S.ATTACK:
 			if on_ground():
 				velocity.x = facing * float(stats.get("attack_step", 70.0))
+				if pro and not hit_done:
+					_lunge()
 			if intent.attack:
 				queued = true
+				buf.erase("attack")
 			if not hit_done and state_t >= _atk("atk_hit", ATK_HIT):
 				hit_done = true
-				do_hit(_atk_damage(), _atk("atk_reach", ATK_REACH), atk_idx == _combo_len() - 1,
+				var last := atk_idx == _combo_len() - 1
+				var victims := do_hit(_atk_damage(), _atk("atk_reach", ATK_REACH), last,
 						float(stats.get("atk_back", 15.0)))
+				landed = not victims.is_empty()
 				moveset.on_attack_hit(atk_idx)
+				if pro and landed:
+					if not is_player:   # CPU ikut menyambung kombo, makin sering di tingkat sulit
+						queued = randf() < minf(0.85, 0.4 * ai_mult)
+					if not on_ground():
+						velocity.y = -230.0   # ikut melayang selama kombo udara
+					for v in victims:
+						if last and on_ground() and v.state == S.DOWN and not v.is_dead() and v.juggle <= 1:
+							v.launch(Vector2(facing * 130.0, -560.0))   # pukulan penutup melempar ke atas
+			if pro and hit_done and landed and state_t >= _atk("atk_hit", ATK_HIT) + 0.07:
+				if _cancel_into_move():
+					return
+				if atk_idx == _combo_len() - 1 and queued and on_ground():
+					_chase()
+					return
+				if queued and atk_idx != _combo_len() - 1:
+					_start_attack()
+					return
 			if state_t >= _atk("atk_dur", ATK_DUR):
 				combo_window = 0.45
 				if queued:
@@ -561,8 +616,8 @@ func _update_state(delta: float) -> void:
 				_drain(grabber.grab_drain_rate() * delta)
 
 		S.HURT:
-			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
-			if state_t >= 0.3:
+			velocity.x = move_toward(velocity.x, 0.0, (900.0 if pro else 600.0) * delta)
+			if state_t >= (0.42 if pro else 0.3):
 				_set_state(S.IDLE)
 
 		S.DOWN:
@@ -570,6 +625,7 @@ func _update_state(delta: float) -> void:
 				velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 			if state_t >= 1.0 and on_ground():
 				launched = false
+				juggle = 0
 				invuln = 0.8
 				_set_state(S.IDLE)
 
@@ -585,7 +641,52 @@ func _update_state(delta: float) -> void:
 					queue_free()
 
 
+## Jurus boleh memotong serangan dasar yang mengenai musuh.
+func _cancel_into_move() -> bool:
+	for k in [1, 2, 3]:
+		if intent["skill%d" % k] and _can_skill(k):
+			buf.erase("skill%d" % k)
+			_start_skill(k)
+			return true
+	if intent.ult and _can_ult():
+		buf.erase("ult")
+		_start_ult()
+		return true
+	return false
+
+
+func _nearest_front(maxd: float):
+	var best = null
+	for f in ArenaUtil.fighters(self):
+		if f.team == team or f.is_dead():
+			continue
+		var dx: float = (f.position.x - position.x) * facing
+		if dx > 0.0 and dx < maxd:
+			maxd = dx
+			best = f
+	return best
+
+
+## Maju cepat ke musuh yang sedikit di luar jangkauan.
+func _lunge() -> void:
+	var f = _nearest_front(210.0)
+	if f != null and absf(f.position.x - position.x) > 70.0:
+		velocity.x = facing * 460.0
+
+
+## Setelah launcher: tombol serang ditekan lagi = melompat mengejar untuk kombo udara.
+func _chase() -> void:
+	combo = 0
+	var f = _nearest_front(340.0)
+	_start_attack()
+	velocity.y = -560.0
+	if f != null:
+		velocity.x = facing * clampf((absf(f.position.x - position.x) - 55.0) * 4.0, 0.0, 520.0)
+
+
 func _start_attack() -> void:
+	buf.erase("attack")
+	landed = false
 	var hits := _combo_len()
 	atk_idx = combo % hits
 	combo = (atk_idx + 1) % hits
@@ -614,6 +715,7 @@ func grab_damage(dmg: float) -> void:
 
 
 func _start_skill(kind: int) -> void:
+	buf.erase("skill%d" % kind)
 	energy -= moveset.skill_cost(kind)
 	skill_cds[kind] = moveset.skill_cooldown(kind)
 	skill_kind = kind
@@ -622,6 +724,7 @@ func _start_skill(kind: int) -> void:
 
 
 func _start_ult() -> void:
+	buf.erase("ult")
 	energy -= moveset.ult_cost()
 	moveset.ult_start()
 	_set_state(S.ULT)
@@ -647,7 +750,7 @@ func do_hit(dmg: float, reach: float, knockdown: bool, back: float = 15.0) -> Ar
 		if f.team == team or f.is_dead():
 			continue
 		var dx: float = (f.position.x - position.x) * facing
-		if dx > -back and dx < reach and absf(f.position.y - position.y) < 60.0:
+		if dx > -back and dx < reach and absf(f.position.y - position.y) < (115.0 if pro else 60.0):
 			f.take_hit(dmg * dmg_mult, facing, knockdown, self)
 			energy = minf(max_energy, energy + 4.0)
 			victims.append(f)
@@ -896,13 +999,24 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 		_chain_lightning(dmg * Game.SET_CHAIN_DMG)
 	queued = false
 	if dmg > 0.0:
+		var airborne := not on_ground()
+		if airborne:
+			juggle += 1
+		if pro:
+			flash_t = 0.07
+			if skin != null:
+				skin.modulate = Color(2.6, 2.6, 2.6, skin.modulate.a)
+		impact.emit(self, by, dmg, knockdown or dmg >= max_hp * 0.12 or hp <= 0.0, crit)
 		FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
 	if hp <= 0.0:
 		hp = 0.0
 		_die(Vector2(dir * 300.0, -350.0), by)
 	elif knockdown or not on_ground():
-		velocity = Vector2(dir * 280.0, -320.0)
+		var air := pro and not on_ground()
+		velocity = Vector2(dir * 80.0, -300.0) if air else Vector2(dir * 280.0, -320.0)
 		_set_state(S.DOWN)
+		if pro:
+			launched = air and juggle < JUGGLE_MAX
 	else:
 		velocity.x = dir * 160.0
 		_set_state(S.HURT)

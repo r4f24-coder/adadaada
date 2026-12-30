@@ -57,6 +57,14 @@ func _ready() -> void:
 	diff_button.pressed.connect(_on_diff)
 	_refresh_diff()
 
+	var fx_btn := _make_button("", Vector2(1000, 78), Vector2(260, 46))
+	fx_btn.add_theme_font_size_override("font_size", 20)
+	var label := func(): fx_btn.text = "IMPACT FRAME: " + ("ON" if Game.impact_fx else "OFF")
+	label.call()
+	fx_btn.pressed.connect(func():
+		Game.impact_fx = not Game.impact_fx
+		label.call())
+
 	var vs := _make_button("MULAI 1 vs 1", Vector2(330, 560), Vector2(300, 80))
 	vs.pressed.connect(func(): get_tree().change_scene_to_file("res://versus.tscn"))
 	var back := _make_button("KEMBALI", Vector2(650, 560), Vector2(300, 80))
