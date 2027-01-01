@@ -42,7 +42,9 @@ var last_dmg := 0.0
 func _ready() -> void:
 	Game.cutins_enabled = true
 	Game.setup_input()
-	if Game.nick.strip_edges().to_lower() == "admin":
+	# Game.nick baru terisi setelah masuk survival; Latihan bisa dibuka langsung dari menu awal
+	var who: String = Game.nick if Game.nick != "" else Game.last_nick()
+	if who.strip_edges().to_lower() == "admin":
 		extras.append({"name": "SASUKE AKATSUKI (UJI)", "pro": true,
 			"json": "res://characters/_sasuke_akatsuki/sasuke_akatsuki.json",
 			"gd": "res://characters/_sasuke_akatsuki/sasuke_akatsuki.gd"})

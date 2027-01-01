@@ -39,9 +39,10 @@ def body(act, count):
 for name in anims["NAttack_Stage5"]["frames"]:
     data = plistlib.load(open(DIR / "YingZuo_NormalAttack.plist", "rb"))["frames"][name]
     x, y, rw, rh = nums(data["sourceColorRect"])
-    anchors[name][0] = x + rw / 2.0
+    # saat pedang menancap (frame 3-7) pedang harus diam di tempat
+    anchors[name][0] = 51.5 if 3 <= int(name[-7:-4]) <= 7 else x + rw / 2.0
 
-# animasi permainan (nama huruf kecil): hanya frame badan; efek tebasan digantikan petir di lightning_fx.gd
+# animasi permainan (nama huruf kecil): hanya frame badan; tebasan dan petir digambar lightning_fx.gd
 anims.update({
     "walk": {"frames": anims["Walk"]["frames"], "fps": 12, "loop": True},
     "hurt": body("Hurt", 2),
@@ -63,7 +64,7 @@ stats = {
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
     "atk_reach": [135, 140, 170, 140], "atk_back": 45,
-    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("Combo", "Fx")],
+    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("NormalAttack", "Skill2", "Combo", "Fx")],
 }
 
 cfg = {
