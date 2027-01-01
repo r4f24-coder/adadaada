@@ -14,20 +14,19 @@ func attached() -> void:
 
 
 func on_attack_hit(idx: int) -> void:
-	var hit := false
+	if idx != 3:
+		return
 	var reach: float = f._atk("atk_reach", f.ATK_REACH)
+	var hit := false
 	if f.landed:
-		var spark: Array = fx_seq("YingZuo_Fx_Skill2_Stage3_Lei_Qiu_", 1, 8)
 		for e in ArenaUtil.fighters(f):
 			if e.team == f.team:
 				continue
 			var dx: float = (e.position.x - f.position.x) * f.facing
 			if dx > -60.0 and dx < reach + 40.0:
 				hit = true
-				fx_play_tex(e.position + Vector2(0, -60), spark, {"fps": 30.0, "scale": 1.5})
-				if idx == 3:
-					_strike(e.position.x, e.position.y)
-	if idx == 3 and not hit:
+				_strike(e.position.x, e.position.y)
+	if not hit:
 		_strike(f.position.x + f.facing * 110.0, f.ground_y)   # pedang tetap memanggil petir walau meleset
 
 

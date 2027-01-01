@@ -7,7 +7,6 @@ const HITS := [
 	["YingZuo_Combo_", 33, 38, 0.08, 0.26, Vector2(105, -70), 1.0],
 	["YingZuo_Combo_", 27, 32, 0.09, 0.26, Vector2(115, -62), 1.05],
 	["YingZuo_Combo_", 60, 64, 0.10, 0.30, Vector2(150, -58), 1.2],
-	["YingZuo_Fx_Skill2_Stage3_Lei_Qiu_", 1, 9, 0.02, 0.34, Vector2(28, -125), 1.5],
 ]
 const GHOST_STEP := 0.035
 const GHOST_LIFE := 0.18
@@ -53,9 +52,9 @@ func _draw_ghosts() -> void:
 
 
 func _draw() -> void:
-	if f.state != f.S.ATTACK:
+	if f.state != f.S.ATTACK or f.atk_idx >= HITS.size():   # pukulan 4 cukup sambaran petir
 		return
-	var i: int = mini(f.atk_idx, HITS.size() - 1)
+	var i: int = f.atk_idx
 	var h: Array = HITS[i]
 	var tex: Array = _tex[i]
 	var k: float = (f.state_t - float(h[3])) / float(h[4])

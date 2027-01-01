@@ -62,7 +62,7 @@ stats = {
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
     "atk_reach": [135, 140, 170, 140], "atk_back": 45,
-    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("Combo", "Skill2", "Fx")],
+    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("Combo", "Fx")],
 }
 
 cfg = {
