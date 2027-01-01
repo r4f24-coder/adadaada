@@ -8,6 +8,7 @@ extends "res://scripts/moveset.gd"
 ##  1 tebasan (petir miring)   2 sapuan (petir mendatar)   3 tusukan (petir panjang)   4 tancap pedang (kunci musuh, tusuk, sambaran petir)
 ## Efek yang mengikuti gerakan ada di lightning_fx.gd; di sini efek saat serangan mengenai.
 
+const ThunderScript = preload("res://characters/_sasuke_akatsuki/thunder.gd")
 const FireballScript = preload("res://characters/_sasuke_akatsuki/fireball.gd")
 const AmaterasuScript = preload("res://characters/_sasuke_akatsuki/amaterasu.gd")
 const CutinScriptEye = preload("res://characters/_sasuke_akatsuki/sharingan_cutin.gd")
@@ -169,7 +170,7 @@ func skill_cooldown(kind: int) -> float:
 
 
 func skill_duration(kind: int) -> float:
-	return [0.0, 0.9, 1.1, 1.7][kind]
+	return [0.0, 0.9, 1.0, 1.7][kind]
 
 
 func skill_ai_range(kind: int) -> Vector2:
@@ -195,7 +196,7 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 				_step = 1
 				_fireball()
 		2:
-			if _step == 0 and t >= 0.85:
+			if _step == 0 and t >= 0.95:   # setelah pose frame 1-16 selesai
 				_step = 1
 				_thunder()
 		3:
@@ -223,19 +224,20 @@ func _fireball() -> void:
 
 func _thunder() -> void:
 	var e = nearest_enemy(620.0)
-	var x: float = f.position.x + f.facing * 220.0
-	var y: float = f.ground_y
-	if e != null:
-		x = e.position.x
-		y = e.position.y
-	fx_play_tex(Vector2(x, y - 60.0), fx_seq("YingZuo_Skill1_", 18, 20), {"fps": 18.0, "scale": 1.3})
-	fx_play_tex(Vector2(x, y - 150.0), fx_seq("YingZuo_Skill1_", 21, 24), {"fps": 14.0, "scale": 1.25})
-	fx_play_tex(Vector2(x, y - 75.0), fx_seq("YingZuo_Skill1_", 26, 32), {"fps": 12.0, "scale": 1.3})
+	var th = ThunderScript.new()
+	for i in range(18, 49):
+		if i != 25:
+			var one: Array = fx_seq("YingZuo_Skill1_", i, i)
+			if not one.is_empty():
+				th.tex[i] = one[0]
+	th.target = e
+	th.ground = e.position if e != null else Vector2(f.position.x + f.facing * 220.0, f.ground_y)
+	f.get_parent().add_child(th)
 	if e == null:
 		return
 	var dmg: float = float(f.stat("skill2_damage", 50.0)) * f.dmg_mult
 	for o in ArenaUtil.fighters(f):
-		if o.team != f.team and not o.is_dead() and absf(o.position.x - x) <= 70.0 and absf(o.ground_y - e.ground_y) <= 80.0:
+		if o.team != f.team and not o.is_dead() and absf(o.position.x - e.position.x) <= 100.0 and absf(o.ground_y - e.ground_y) <= 80.0:
 			o.take_hit(dmg, 1 if o.position.x >= f.position.x else -1, true, f)
 
 
