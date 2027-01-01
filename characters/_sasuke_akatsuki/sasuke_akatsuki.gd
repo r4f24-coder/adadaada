@@ -175,7 +175,7 @@ func skill_cooldown(kind: int) -> float:
 
 
 func skill_duration(kind: int) -> float:
-	return [0.0, 0.9, 1.0, 1.7][kind]
+	return [0.0, 0.9, 1.0, 2.3][kind]
 
 
 func skill_ai_range(kind: int) -> Vector2:
@@ -205,10 +205,10 @@ func skill_update(kind: int, t: float, _delta: float) -> bool:
 				_step = 1
 				_thunder()
 		3:
-			if _step == 0 and t >= 0.15:
+			if _step == 0 and t >= 0.85:   # setelah pose frame 1-9
 				_step = 1
 				f.get_parent().add_child(CutinScriptEye.new())
-			elif _step == 1 and t >= 1.4:
+			elif _step == 1 and t >= 2.15:
 				_step = 2
 				_amaterasu()
 	return t >= skill_duration(kind)

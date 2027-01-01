@@ -50,6 +50,9 @@ for name in anims["Skill1_Slide"]["frames"]:
 for name, y in zip(anims["Scroll_Summon"]["frames"], (85.0, 48.0, 86.0)):
     anchors[name][1] = y
 
+for name in anims["Ultimate"]["frames"][:9]:
+    anchors[name][0] = 20.0   # badan tidak di tengah kanvas 44x58
+
 # animasi permainan (nama huruf kecil): hanya frame badan; tebasan dan petir digambar lightning_fx.gd
 anims.update({
     "walk": {"frames": anims["Walk"]["frames"], "fps": 12, "loop": True},
@@ -59,7 +62,8 @@ anims.update({
     "grabbed": body("GrabHurt", 2),
     "skill1": {"frames": anims["Skill1_Slide"]["frames"], "fps": 14, "loop": False},
     "skill2": body("Skill1", 16),
-    "skill3": body("Skill1", 9),
+    # frame 1-9 aksi Ultimate (0,86 detik), lalu frame 9 ditahan selama sorotan mata
+    "skill3": {"frames": anims["Ultimate"]["frames"][:9] + [anims["Ultimate"]["frames"][8]] * 15, "fps": 10, "loop": False},
     "ultimate": body("Scroll_Summon", 3),
     "ride": {"frames": [anims["Scroll_Summon"]["frames"][1]], "fps": 8, "loop": True},
     "jump": {"frames": [anims["Walk"]["frames"][1]], "fps": 8, "loop": True},   # "Fall" tampak seperti tumbang

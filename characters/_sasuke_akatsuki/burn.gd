@@ -54,6 +54,5 @@ func _draw() -> void:
 		if lying:
 			p = Vector2(float(k - 1) * 34.0, -6.0)
 		var fr: Texture2D = tex[(int(t * 10.0) + k * 2) % tex.size()]
-		var sz := fr.get_size() * Vector2(0.28, 0.5)
-		draw_circle(p + Vector2(0.0, -12.0), 15.0, Color(0.6, 0.0, 0.1, 0.45))
+		var sz := fr.get_size() * Vector2(0.3, 0.62)
 		draw_texture_rect(fr, Rect2(p + Vector2(-sz.x / 2.0, -sz.y), sz), false, Color(1.0, 0.9, 0.3, 0.95))

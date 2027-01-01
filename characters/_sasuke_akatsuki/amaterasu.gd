@@ -4,7 +4,7 @@ extends Node2D
 const ArenaUtil = preload("res://scripts/arena_util.gd")
 const BurnScript = preload("res://characters/_sasuke_akatsuki/burn.gd")
 const LIFE := 60.0
-const HALF_WIDTH := 130.0
+const HALF_WIDTH := 170.0
 const TINT := Color(1.0, 0.9, 0.3)   # buang semburat biru: apinya hitam pekat
 
 var owner_f = null
@@ -45,7 +45,7 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, HALF_WIDTH * grow, Color(0.55, 0.0, 0.08, 0.45 * fade))
 	for k in 3:
 		var fr: Texture2D = tex[(int(t * 9.0) + k * 2) % tex.size()]
-		var sz := fr.get_size() * Vector2(0.75, 0.95) * grow
-		var x := float(k - 1) * 62.0
+		var sz := fr.get_size() * Vector2(1.0, 1.35) * grow
+		var x := float(k - 1) * 85.0
 		draw_set_transform(Vector2(x, 10.0 + float(k % 2) * 6.0), 0.0, Vector2(-1.0 if k == 1 else 1.0, 1.0))
 		draw_texture_rect(fr, Rect2(Vector2(-sz.x / 2.0, -sz.y), sz), false, Color(TINT.r, TINT.g, TINT.b, fade))

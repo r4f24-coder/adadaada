@@ -1985,39 +1985,39 @@
    43.0
   ],
   "YingZuo_Ultimate_001.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_002.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_003.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_004.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_005.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_006.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_007.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_008.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_009.png": [
-   22.0,
+   20.0,
    56.0
   ],
   "YingZuo_Ultimate_010.png": [
@@ -3413,17 +3413,32 @@
   },
   "skill3": {
    "frames": [
-    "YingZuo_Skill1_001.png",
-    "YingZuo_Skill1_002.png",
-    "YingZuo_Skill1_003.png",
-    "YingZuo_Skill1_004.png",
-    "YingZuo_Skill1_005.png",
-    "YingZuo_Skill1_006.png",
-    "YingZuo_Skill1_007.png",
-    "YingZuo_Skill1_008.png",
-    "YingZuo_Skill1_009.png"
+    "YingZuo_Ultimate_001.png",
+    "YingZuo_Ultimate_002.png",
+    "YingZuo_Ultimate_003.png",
+    "YingZuo_Ultimate_004.png",
+    "YingZuo_Ultimate_005.png",
+    "YingZuo_Ultimate_006.png",
+    "YingZuo_Ultimate_007.png",
+    "YingZuo_Ultimate_008.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_009.png"
    ],
-   "fps": 16,
+   "fps": 10,
    "loop": false
   },
   "ultimate": {
