@@ -1,0 +1,3267 @@
+{
+ "name": "SASUKE AKATSUKI",
+ "desc": "Pedang, petir, api hitam",
+ "color": "#2b2d3a",
+ "accent": "#7a1f2b",
+ "sheets": [
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Basic.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_NormalAttack.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Skill1.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Skill2.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Combo.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Ultimate.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Damage.plist"
+  },
+  {
+   "plist": "res://characters/_sasuke_akatsuki/YingZuo_Fx.plist"
+  }
+ ],
+ "scale": 2.0,
+ "faces_right": true,
+ "display_height": 160,
+ "use_plist_offset": false,
+ "frame_anchors": {
+  "YingZuo_Idle_001.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_Idle_002.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_Idle_003.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_Idle_004.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_Intro_001.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Intro_002.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_Intro_003.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_004.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_005.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_006.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_007.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_008.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_009.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_010.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_011.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_012.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Intro_013.png": [
+   20.5,
+   53.5
+  ],
+  "YingZuo_Scroll_Summon_001.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Scroll_Summon_002.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Scroll_Summon_003.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Substitute_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Substitute_002.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Substitute_003.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Walk_001.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_Walk_002.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_Walk_003.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_Walk_004.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_Walk_005.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_Walk_006.png": [
+   24.0,
+   48.0
+  ],
+  "YingZuo_NAttack_Stage1_001.png": [
+   31.0,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage1_002.png": [
+   31.0,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage1_003.png": [
+   31.0,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage1_004.png": [
+   31.0,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage1_005.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage1_006.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage1_007.png": [
+   99.5,
+   125.0
+  ],
+  "YingZuo_NAttack_Stage1_008.png": [
+   99.5,
+   125.0
+  ],
+  "YingZuo_NAttack_Stage1_009.png": [
+   99.5,
+   125.0
+  ],
+  "YingZuo_NAttack_Stage1_010.png": [
+   99.5,
+   125.0
+  ],
+  "YingZuo_NAttack_Stage1_011.png": [
+   99.5,
+   125.0
+  ],
+  "YingZuo_NAttack_Stage1_012.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_NAttack_Stage2_001.png": [
+   24.5,
+   50.5
+  ],
+  "YingZuo_NAttack_Stage2_002.png": [
+   24.5,
+   50.5
+  ],
+  "YingZuo_NAttack_Stage2_003.png": [
+   24.5,
+   50.5
+  ],
+  "YingZuo_NAttack_Stage2_004.png": [
+   24.5,
+   50.5
+  ],
+  "YingZuo_NAttack_Stage2_005.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage2_006.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage2_007.png": [
+   64.0,
+   85.5
+  ],
+  "YingZuo_NAttack_Stage2_008.png": [
+   64.0,
+   76.0
+  ],
+  "YingZuo_NAttack_Stage2_009.png": [
+   64.0,
+   76.0
+  ],
+  "YingZuo_NAttack_Stage2_010.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_NAttack_Stage2_011.png": [
+   64.0,
+   39.0
+  ],
+  "YingZuo_NAttack_Stage2_012.png": [
+   64.0,
+   41.5
+  ],
+  "YingZuo_NAttack_Stage2_013.png": [
+   64.0,
+   42.5
+  ],
+  "YingZuo_NAttack_Stage2_014.png": [
+   64.0,
+   41.5
+  ],
+  "YingZuo_NAttack_Stage2_015.png": [
+   46.0,
+   61.0
+  ],
+  "YingZuo_NAttack_Stage2_016.png": [
+   64.0,
+   71.0
+  ],
+  "YingZuo_NAttack_Stage2_017.png": [
+   64.0,
+   54.5
+  ],
+  "YingZuo_NAttack_Stage2_018.png": [
+   19.0,
+   41.0
+  ],
+  "YingZuo_NAttack_Stage2_019.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage2_020.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage2_021.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage2_022.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage2_023.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage2_024.png": [
+   64.0,
+   52.5
+  ],
+  "YingZuo_NAttack_Stage3_001.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_002.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_003.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_004.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_005.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_006.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_007.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_008.png": [
+   34.0,
+   51.0
+  ],
+  "YingZuo_NAttack_Stage3_009.png": [
+   29.0,
+   52.0
+  ],
+  "YingZuo_NAttack_Stage3_010.png": [
+   17.0,
+   56.0
+  ],
+  "YingZuo_NAttack_Stage3_011.png": [
+   128.0,
+   38.5
+  ],
+  "YingZuo_NAttack_Stage3_012.png": [
+   128.0,
+   39.5
+  ],
+  "YingZuo_NAttack_Stage3_013.png": [
+   128.0,
+   41.0
+  ],
+  "YingZuo_NAttack_Stage3_014.png": [
+   128.0,
+   40.0
+  ],
+  "YingZuo_NAttack_Stage3_015.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_NAttack_Stage3_016.png": [
+   64.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_017.png": [
+   54.0,
+   60.5
+  ],
+  "YingZuo_NAttack_Stage3_018.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_019.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_020.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_021.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_022.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_NAttack_Stage3_023.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_NAttack_Stage3_024.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_NAttack_Stage3_025.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_NAttack_Stage3_026.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_NAttack_Stage3_027.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_NAttack_Stage4_001.png": [
+   29.0,
+   52.0
+  ],
+  "YingZuo_NAttack_Stage4_002.png": [
+   29.0,
+   52.0
+  ],
+  "YingZuo_NAttack_Stage4_003.png": [
+   29.0,
+   52.0
+  ],
+  "YingZuo_NAttack_Stage4_004.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage4_005.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_NAttack_Stage4_006.png": [
+   128.0,
+   112.5
+  ],
+  "YingZuo_NAttack_Stage4_007.png": [
+   128.0,
+   112.5
+  ],
+  "YingZuo_NAttack_Stage4_008.png": [
+   128.0,
+   112.5
+  ],
+  "YingZuo_NAttack_Stage4_009.png": [
+   128.0,
+   112.5
+  ],
+  "YingZuo_NAttack_Stage4_010.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_NAttack_Stage4_011.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_012.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_013.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_014.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_015.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_016.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_017.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage4_018.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_NAttack_Stage5_001.png": [
+   24.5,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage5_002.png": [
+   24.5,
+   53.5
+  ],
+  "YingZuo_NAttack_Stage5_003.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_004.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_005.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_006.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_007.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_008.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_009.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_010.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_011.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_012.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_NAttack_Stage5_013.png": [
+   82.0,
+   68.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_001.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_002.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_003.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_004.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_005.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_006.png": [
+   115.5,
+   63.5
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_007.png": [
+   119.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_008.png": [
+   119.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_009.png": [
+   121.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_010.png": [
+   121.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_011.png": [
+   119.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_012.png": [
+   119.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_013.png": [
+   118.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_014.png": [
+   116.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_015.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_016.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_017.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_018.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_019.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_020.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_021.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Slide_Tu_Fire_022.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_001.png": [
+   52.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_002.png": [
+   114.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_003.png": [
+   128.0,
+   82.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_004.png": [
+   128.0,
+   84.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_005.png": [
+   128.0,
+   87.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_006.png": [
+   120.5,
+   85.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_007.png": [
+   118.5,
+   83.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_008.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_009.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_010.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_011.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_012.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_013.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_014.png": [
+   128.0,
+   142.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_015.png": [
+   64.0,
+   37.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_016.png": [
+   64.0,
+   35.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_017.png": [
+   64.0,
+   35.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_018.png": [
+   64.0,
+   36.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_019.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_020.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_021.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_022.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_023.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_024.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_025.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_026.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_027.png": [
+   128.0,
+   139.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_028.png": [
+   128.0,
+   106.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_029.png": [
+   128.0,
+   107.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_030.png": [
+   128.0,
+   113.5
+  ],
+  "YingZuo_Fx_Skill1_Tuo_Shou_Fx_031.png": [
+   128.0,
+   131.5
+  ],
+  "YingZuo_Skill1_001.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_002.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_003.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_004.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_005.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_006.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_007.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_008.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_009.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_010.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_011.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_012.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_013.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_014.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_015.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_016.png": [
+   33.5,
+   63.0
+  ],
+  "YingZuo_Skill1_017.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Skill1_018.png": [
+   51.0,
+   74.0
+  ],
+  "YingZuo_Skill1_019.png": [
+   64.0,
+   81.0
+  ],
+  "YingZuo_Skill1_020.png": [
+   49.0,
+   74.0
+  ],
+  "YingZuo_Skill1_021.png": [
+   44.5,
+   155.0
+  ],
+  "YingZuo_Skill1_022.png": [
+   46.5,
+   155.0
+  ],
+  "YingZuo_Skill1_023.png": [
+   44.5,
+   155.0
+  ],
+  "YingZuo_Skill1_024.png": [
+   52.0,
+   155.0
+  ],
+  "YingZuo_Skill1_025.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Skill1_026.png": [
+   47.0,
+   91.0
+  ],
+  "YingZuo_Skill1_027.png": [
+   44.0,
+   91.0
+  ],
+  "YingZuo_Skill1_028.png": [
+   50.0,
+   91.0
+  ],
+  "YingZuo_Skill1_029.png": [
+   60.0,
+   91.0
+  ],
+  "YingZuo_Skill1_030.png": [
+   61.0,
+   91.0
+  ],
+  "YingZuo_Skill1_031.png": [
+   45.0,
+   91.0
+  ],
+  "YingZuo_Skill1_032.png": [
+   51.5,
+   91.0
+  ],
+  "YingZuo_Skill1_033.png": [
+   64.0,
+   41.0
+  ],
+  "YingZuo_Skill1_034.png": [
+   64.0,
+   43.0
+  ],
+  "YingZuo_Skill1_035.png": [
+   64.0,
+   44.0
+  ],
+  "YingZuo_Skill1_036.png": [
+   64.0,
+   42.0
+  ],
+  "YingZuo_Skill1_037.png": [
+   64.0,
+   38.0
+  ],
+  "YingZuo_Skill1_038.png": [
+   18.0,
+   44.5
+  ],
+  "YingZuo_Skill1_039.png": [
+   64.0,
+   37.5
+  ],
+  "YingZuo_Skill1_040.png": [
+   64.0,
+   35.0
+  ],
+  "YingZuo_Skill1_041.png": [
+   64.0,
+   35.5
+  ],
+  "YingZuo_Skill1_042.png": [
+   64.0,
+   36.0
+  ],
+  "YingZuo_Skill1_043.png": [
+   128.0,
+   152.0
+  ],
+  "YingZuo_Skill1_044.png": [
+   128.0,
+   153.5
+  ],
+  "YingZuo_Skill1_045.png": [
+   128.0,
+   143.5
+  ],
+  "YingZuo_Skill1_046.png": [
+   128.0,
+   154.5
+  ],
+  "YingZuo_Skill1_047.png": [
+   119.0,
+   155.0
+  ],
+  "YingZuo_Skill1_048.png": [
+   128.0,
+   133.5
+  ],
+  "YingZuo_Skill1_Slide_001.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_002.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_003.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_004.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_005.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_006.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_007.png": [
+   24.0,
+   65.5
+  ],
+  "YingZuo_Skill1_Slide_008.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_009.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_010.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_011.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill1_Slide_012.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_001.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_002.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_003.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_004.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_005.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_006.png": [
+   115.5,
+   63.5
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_007.png": [
+   119.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_008.png": [
+   119.0,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_009.png": [
+   121.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_010.png": [
+   121.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_011.png": [
+   119.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_012.png": [
+   119.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_013.png": [
+   118.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_014.png": [
+   116.5,
+   155.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_015.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_016.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_017.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_018.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_019.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_020.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_021.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Slide_Tu_Fire_022.png": [
+   100.5,
+   132.0
+  ],
+  "YingZuo_Fx_Skill2_Stage2_Zha_Sword_001.png": [
+   96.0,
+   56.5
+  ],
+  "YingZuo_Fx_Skill2_Stage2_Zha_Sword_002.png": [
+   1.5,
+   47.5
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_001.png": [
+   31.5,
+   58.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_002.png": [
+   34.5,
+   58.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_003.png": [
+   35.5,
+   59.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_004.png": [
+   34.5,
+   65.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_005.png": [
+   36.5,
+   59.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_006.png": [
+   36.5,
+   59.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_007.png": [
+   37.5,
+   62.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_008.png": [
+   34.5,
+   66.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_009.png": [
+   35.5,
+   59.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_010.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_011.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_012.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_013.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_014.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_015.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_016.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_017.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_018.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_001.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_002.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_003.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_004.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_005.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_006.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_007.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_008.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_009.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_001.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_002.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_003.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_004.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_005.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_006.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_007.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_008.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_009.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Skill2_Slide_001.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_002.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_003.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_004.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_005.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_006.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_007.png": [
+   24.0,
+   65.5
+  ],
+  "YingZuo_Skill2_Slide_008.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_009.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_010.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_011.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Slide_012.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Skill2_Stage1_001.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_002.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_003.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_004.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_005.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_006.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_007.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_008.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_009.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_010.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_011.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_012.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_013.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Skill2_Stage1_014.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Skill2_Stage1_015.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Skill2_Stage1_016.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Skill2_Stage1_017.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Skill2_Stage1_018.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Skill2_Stage1_019.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Skill2_Stage1_020.png": [
+   128.0,
+   55.5
+  ],
+  "YingZuo_Skill2_Stage1_021.png": [
+   128.0,
+   58.5
+  ],
+  "YingZuo_Skill2_Stage1_022.png": [
+   126.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage1_023.png": [
+   119.5,
+   50.0
+  ],
+  "YingZuo_Skill2_Stage1_024.png": [
+   120.5,
+   43.0
+  ],
+  "YingZuo_Skill2_Stage1_025.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Skill2_Stage1_026.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Skill2_Stage1_027.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Skill2_Stage1_028.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Skill2_Stage1_029.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Skill2_Stage1_030.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Skill2_Stage1_031.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Skill2_Stage1_032.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Skill2_Stage1_033.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Skill2_Stage1_034.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Skill2_Stage2_001.png": [
+   30.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage2_002.png": [
+   30.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage2_003.png": [
+   30.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage2_004.png": [
+   30.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage2_005.png": [
+   30.5,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage2_006.png": [
+   29.0,
+   52.0
+  ],
+  "YingZuo_Skill2_Stage3_001.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_002.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_003.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Skill2_Stage3_004.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_005.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_006.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_007.png": [
+   27.5,
+   53.5
+  ],
+  "YingZuo_Skill2_Stage3_008.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_009.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_010.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_011.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_012.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_013.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_014.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_015.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_016.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_017.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Skill2_Stage3_018.png": [
+   68.0,
+   64.0
+  ],
+  "YingZuo_Combo_001.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_002.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_003.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_004.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_005.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_006.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_007.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_008.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_009.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_010.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_011.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_012.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_013.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_014.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_015.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Combo_016.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_017.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_018.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_019.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_020.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_021.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_022.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_023.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_024.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_025.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_026.png": [
+   21.5,
+   53.5
+  ],
+  "YingZuo_Combo_027.png": [
+   128.0,
+   55.5
+  ],
+  "YingZuo_Combo_028.png": [
+   128.0,
+   60.0
+  ],
+  "YingZuo_Combo_029.png": [
+   128.0,
+   59.5
+  ],
+  "YingZuo_Combo_030.png": [
+   128.0,
+   58.5
+  ],
+  "YingZuo_Combo_031.png": [
+   126.5,
+   64.0
+  ],
+  "YingZuo_Combo_032.png": [
+   119.5,
+   50.0
+  ],
+  "YingZuo_Combo_033.png": [
+   128.0,
+   84.0
+  ],
+  "YingZuo_Combo_034.png": [
+   128.0,
+   82.5
+  ],
+  "YingZuo_Combo_035.png": [
+   128.0,
+   84.5
+  ],
+  "YingZuo_Combo_036.png": [
+   128.0,
+   87.0
+  ],
+  "YingZuo_Combo_037.png": [
+   120.5,
+   85.0
+  ],
+  "YingZuo_Combo_038.png": [
+   118.5,
+   83.0
+  ],
+  "YingZuo_Combo_039.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_040.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_041.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_042.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_043.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_044.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_045.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_046.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_047.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_048.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_049.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_050.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_051.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_052.png": [
+   87.5,
+   108.0
+  ],
+  "YingZuo_Combo_053.png": [
+   68.0,
+   117.0
+  ],
+  "YingZuo_Combo_054.png": [
+   104.0,
+   127.0
+  ],
+  "YingZuo_Combo_055.png": [
+   108.0,
+   127.0
+  ],
+  "YingZuo_Combo_056.png": [
+   102.0,
+   129.0
+  ],
+  "YingZuo_Combo_057.png": [
+   102.0,
+   132.0
+  ],
+  "YingZuo_Combo_058.png": [
+   104.0,
+   127.0
+  ],
+  "YingZuo_Combo_059.png": [
+   98.0,
+   94.0
+  ],
+  "YingZuo_Combo_060.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Combo_061.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Combo_062.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Combo_063.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Combo_064.png": [
+   128.0,
+   62.0
+  ],
+  "YingZuo_Combo_065.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Combo_066.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Combo_067.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Combo_068.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Combo_069.png": [
+   56.0,
+   50.5
+  ],
+  "YingZuo_Combo_070.png": [
+   64.0,
+   43.0
+  ],
+  "YingZuo_Combo_071.png": [
+   64.0,
+   50.5
+  ],
+  "YingZuo_Combo_072.png": [
+   64.0,
+   50.0
+  ],
+  "YingZuo_Combo_073.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Combo_074.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Combo_075.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Combo_076.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Combo_077.png": [
+   48.0,
+   46.5
+  ],
+  "YingZuo_Combo_078.png": [
+   55.0,
+   43.0
+  ],
+  "YingZuo_Combo_079.png": [
+   51.0,
+   74.0
+  ],
+  "YingZuo_Combo_080.png": [
+   64.0,
+   81.0
+  ],
+  "YingZuo_Combo_081.png": [
+   49.0,
+   74.0
+  ],
+  "YingZuo_Combo_082.png": [
+   56.0,
+   63.0
+  ],
+  "YingZuo_Combo_083.png": [
+   44.5,
+   61.5
+  ],
+  "YingZuo_Combo_084.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Combo_085.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Combo_086.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Combo_087.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Combo_088.png": [
+   34.0,
+   56.5
+  ],
+  "YingZuo_Fx_Ultimate_Background_Hei_Bai_001.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_001.png": [
+   126.5,
+   96.0
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_002.png": [
+   125.5,
+   96.0
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_003.png": [
+   128.0,
+   89.0
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_004.png": [
+   128.0,
+   89.0
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_005.png": [
+   128.0,
+   89.5
+  ],
+  "YingZuo_Fx_Ultimate_Can_Yu_Fire_006.png": [
+   128.0,
+   91.5
+  ],
+  "YingZuo_Fx_Ultimate_Crater_001.png": [
+   91.0,
+   55.5
+  ],
+  "YingZuo_Fx_Ultimate_Da_Zi_Fx_001.png": [
+   256.0,
+   190.5
+  ],
+  "YingZuo_Fx_Ultimate_FlashWhite_001.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_001.png": [
+   128.0,
+   113.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_002.png": [
+   128.0,
+   113.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_003.png": [
+   128.0,
+   113.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_004.png": [
+   55.5,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_005.png": [
+   55.5,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_006.png": [
+   55.0,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_007.png": [
+   53.5,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_008.png": [
+   53.0,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_009.png": [
+   53.5,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_010.png": [
+   54.0,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_011.png": [
+   52.0,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_012.png": [
+   54.5,
+   155.0
+  ],
+  "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_013.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Ultimate_001.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_002.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_003.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_004.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_005.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_006.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_007.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_008.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_009.png": [
+   22.0,
+   56.0
+  ],
+  "YingZuo_Ultimate_010.png": [
+   62.5,
+   91.0
+  ],
+  "YingZuo_Ultimate_011.png": [
+   64.0,
+   87.0
+  ],
+  "YingZuo_Ultimate_012.png": [
+   64.0,
+   85.5
+  ],
+  "YingZuo_Ultimate_013.png": [
+   64.0,
+   82.5
+  ],
+  "YingZuo_Ultimate_014.png": [
+   64.0,
+   82.5
+  ],
+  "YingZuo_Ultimate_015.png": [
+   64.0,
+   81.5
+  ],
+  "YingZuo_Ultimate_016.png": [
+   64.0,
+   79.0
+  ],
+  "YingZuo_Ultimate_017.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Ultimate_018.png": [
+   64.0,
+   67.5
+  ],
+  "YingZuo_Ultimate_019.png": [
+   64.0,
+   67.5
+  ],
+  "YingZuo_Ultimate_020.png": [
+   64.0,
+   68.0
+  ],
+  "YingZuo_Ultimate_021.png": [
+   64.0,
+   66.5
+  ],
+  "YingZuo_Ultimate_022.png": [
+   64.0,
+   75.0
+  ],
+  "YingZuo_Ultimate_023.png": [
+   64.0,
+   71.5
+  ],
+  "YingZuo_Ultimate_024.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Ultimate_025.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Ultimate_026.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Ultimate_027.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Ultimate_028.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Ultimate_029.png": [
+   32.0,
+   54.0
+  ],
+  "YingZuo_Ultimate_030.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Ultimate_031.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Ultimate_032.png": [
+   78.5,
+   113.0
+  ],
+  "YingZuo_Ultimate_033.png": [
+   78.0,
+   122.5
+  ],
+  "YingZuo_Ultimate_034.png": [
+   37.0,
+   155.0
+  ],
+  "YingZuo_Ultimate_035.png": [
+   128.0,
+   92.0
+  ],
+  "YingZuo_Ultimate_036.png": [
+   128.0,
+   102.5
+  ],
+  "YingZuo_Ultimate_037.png": [
+   128.0,
+   106.0
+  ],
+  "YingZuo_Ultimate_038.png": [
+   128.0,
+   96.5
+  ],
+  "YingZuo_Ultimate_039.png": [
+   128.0,
+   101.0
+  ],
+  "YingZuo_Ultimate_040.png": [
+   128.0,
+   98.0
+  ],
+  "YingZuo_Ultimate_041.png": [
+   128.0,
+   93.5
+  ],
+  "YingZuo_Ultimate_042.png": [
+   128.0,
+   100.0
+  ],
+  "YingZuo_Ultimate_043.png": [
+   128.0,
+   99.5
+  ],
+  "YingZuo_Ultimate_044.png": [
+   108.5,
+   104.0
+  ],
+  "YingZuo_Ultimate_045.png": [
+   89.5,
+   85.0
+  ],
+  "YingZuo_Ultimate_046.png": [
+   69.5,
+   71.0
+  ],
+  "YingZuo_Ultimate_047.png": [
+   128.0,
+   91.5
+  ],
+  "YingZuo_Ultimate_048.png": [
+   126.5,
+   96.0
+  ],
+  "YingZuo_Ultimate_049.png": [
+   125.5,
+   96.0
+  ],
+  "YingZuo_Ultimate_050.png": [
+   128.0,
+   89.0
+  ],
+  "YingZuo_Ultimate_051.png": [
+   128.0,
+   89.0
+  ],
+  "YingZuo_Ultimate_052.png": [
+   128.0,
+   89.5
+  ],
+  "YingZuo_AirHurt_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_AirHurt_002.png": [
+   17.0,
+   48.5
+  ],
+  "YingZuo_Dead_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Dead_002.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Dead_003.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Dead_004.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Fall_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_GrabHurt_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_GrabHurt_002.png": [
+   17.0,
+   48.5
+  ],
+  "YingZuo_Hurt_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_Hurt_002.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_001.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_002.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_003.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_004.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_005.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_006.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_007.png": [
+   27.0,
+   52.5
+  ],
+  "YingZuo_KnockDown_008.png": [
+   53.0,
+   72.5
+  ],
+  "YingZuo_Fx_2a_Ti_Tui_Fx_001.png": [
+   46.0,
+   61.0
+  ],
+  "YingZuo_Fx_2a_Ti_Tui_Fx_002.png": [
+   64.0,
+   71.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_001.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_002.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_003.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_004.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_005.png": [
+   84.0,
+   69.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_006.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_007.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_008.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_009.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_010.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Di_5A_Fireball_Fx_011.png": [
+   64.0,
+   84.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_001.png": [
+   16.0,
+   43.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_002.png": [
+   96.0,
+   56.5
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_003.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_004.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_005.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_006.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_007.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_008.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_009.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_010.png": [
+   64.0,
+   63.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_011.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_012.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_013.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_014.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_015.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_016.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_017.png": [
+   64.0,
+   49.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_001.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_002.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_003.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_004.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_005.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_006.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_007.png": [
+   97.5,
+   148.0
+  ],
+  "YingZuo_Fx_Zha_Sword_Lightning_Fx_008.png": [
+   16.0,
+   43.0
+  ]
+ },
+ "animations": {
+  "Idle": {
+   "frames": [
+    "YingZuo_Idle_001.png",
+    "YingZuo_Idle_002.png",
+    "YingZuo_Idle_003.png",
+    "YingZuo_Idle_004.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Intro": {
+   "frames": [
+    "YingZuo_Intro_001.png",
+    "YingZuo_Intro_002.png",
+    "YingZuo_Intro_003.png",
+    "YingZuo_Intro_004.png",
+    "YingZuo_Intro_005.png",
+    "YingZuo_Intro_006.png",
+    "YingZuo_Intro_007.png",
+    "YingZuo_Intro_008.png",
+    "YingZuo_Intro_009.png",
+    "YingZuo_Intro_010.png",
+    "YingZuo_Intro_011.png",
+    "YingZuo_Intro_012.png",
+    "YingZuo_Intro_013.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Scroll_Summon": {
+   "frames": [
+    "YingZuo_Scroll_Summon_001.png",
+    "YingZuo_Scroll_Summon_002.png",
+    "YingZuo_Scroll_Summon_003.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Substitute": {
+   "frames": [
+    "YingZuo_Substitute_001.png",
+    "YingZuo_Substitute_002.png",
+    "YingZuo_Substitute_003.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "Walk": {
+   "frames": [
+    "YingZuo_Walk_001.png",
+    "YingZuo_Walk_002.png",
+    "YingZuo_Walk_003.png",
+    "YingZuo_Walk_004.png",
+    "YingZuo_Walk_005.png",
+    "YingZuo_Walk_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Basic"
+  },
+  "NAttack_Stage1": {
+   "frames": [
+    "YingZuo_NAttack_Stage1_001.png",
+    "YingZuo_NAttack_Stage1_002.png",
+    "YingZuo_NAttack_Stage1_003.png",
+    "YingZuo_NAttack_Stage1_004.png",
+    "YingZuo_NAttack_Stage1_005.png",
+    "YingZuo_NAttack_Stage1_006.png",
+    "YingZuo_NAttack_Stage1_007.png",
+    "YingZuo_NAttack_Stage1_008.png",
+    "YingZuo_NAttack_Stage1_009.png",
+    "YingZuo_NAttack_Stage1_010.png",
+    "YingZuo_NAttack_Stage1_011.png",
+    "YingZuo_NAttack_Stage1_012.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage2": {
+   "frames": [
+    "YingZuo_NAttack_Stage2_001.png",
+    "YingZuo_NAttack_Stage2_002.png",
+    "YingZuo_NAttack_Stage2_003.png",
+    "YingZuo_NAttack_Stage2_004.png",
+    "YingZuo_NAttack_Stage2_005.png",
+    "YingZuo_NAttack_Stage2_006.png",
+    "YingZuo_NAttack_Stage2_007.png",
+    "YingZuo_NAttack_Stage2_008.png",
+    "YingZuo_NAttack_Stage2_009.png",
+    "YingZuo_NAttack_Stage2_010.png",
+    "YingZuo_NAttack_Stage2_011.png",
+    "YingZuo_NAttack_Stage2_012.png",
+    "YingZuo_NAttack_Stage2_013.png",
+    "YingZuo_NAttack_Stage2_014.png",
+    "YingZuo_NAttack_Stage2_015.png",
+    "YingZuo_NAttack_Stage2_016.png",
+    "YingZuo_NAttack_Stage2_017.png",
+    "YingZuo_NAttack_Stage2_018.png",
+    "YingZuo_NAttack_Stage2_019.png",
+    "YingZuo_NAttack_Stage2_020.png",
+    "YingZuo_NAttack_Stage2_021.png",
+    "YingZuo_NAttack_Stage2_022.png",
+    "YingZuo_NAttack_Stage2_023.png",
+    "YingZuo_NAttack_Stage2_024.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage3": {
+   "frames": [
+    "YingZuo_NAttack_Stage3_001.png",
+    "YingZuo_NAttack_Stage3_002.png",
+    "YingZuo_NAttack_Stage3_003.png",
+    "YingZuo_NAttack_Stage3_004.png",
+    "YingZuo_NAttack_Stage3_005.png",
+    "YingZuo_NAttack_Stage3_006.png",
+    "YingZuo_NAttack_Stage3_007.png",
+    "YingZuo_NAttack_Stage3_008.png",
+    "YingZuo_NAttack_Stage3_009.png",
+    "YingZuo_NAttack_Stage3_010.png",
+    "YingZuo_NAttack_Stage3_011.png",
+    "YingZuo_NAttack_Stage3_012.png",
+    "YingZuo_NAttack_Stage3_013.png",
+    "YingZuo_NAttack_Stage3_014.png",
+    "YingZuo_NAttack_Stage3_015.png",
+    "YingZuo_NAttack_Stage3_016.png",
+    "YingZuo_NAttack_Stage3_017.png",
+    "YingZuo_NAttack_Stage3_018.png",
+    "YingZuo_NAttack_Stage3_019.png",
+    "YingZuo_NAttack_Stage3_020.png",
+    "YingZuo_NAttack_Stage3_021.png",
+    "YingZuo_NAttack_Stage3_022.png",
+    "YingZuo_NAttack_Stage3_023.png",
+    "YingZuo_NAttack_Stage3_024.png",
+    "YingZuo_NAttack_Stage3_025.png",
+    "YingZuo_NAttack_Stage3_026.png",
+    "YingZuo_NAttack_Stage3_027.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage4": {
+   "frames": [
+    "YingZuo_NAttack_Stage4_001.png",
+    "YingZuo_NAttack_Stage4_002.png",
+    "YingZuo_NAttack_Stage4_003.png",
+    "YingZuo_NAttack_Stage4_004.png",
+    "YingZuo_NAttack_Stage4_005.png",
+    "YingZuo_NAttack_Stage4_006.png",
+    "YingZuo_NAttack_Stage4_007.png",
+    "YingZuo_NAttack_Stage4_008.png",
+    "YingZuo_NAttack_Stage4_009.png",
+    "YingZuo_NAttack_Stage4_010.png",
+    "YingZuo_NAttack_Stage4_011.png",
+    "YingZuo_NAttack_Stage4_012.png",
+    "YingZuo_NAttack_Stage4_013.png",
+    "YingZuo_NAttack_Stage4_014.png",
+    "YingZuo_NAttack_Stage4_015.png",
+    "YingZuo_NAttack_Stage4_016.png",
+    "YingZuo_NAttack_Stage4_017.png",
+    "YingZuo_NAttack_Stage4_018.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "NAttack_Stage5": {
+   "frames": [
+    "YingZuo_NAttack_Stage5_001.png",
+    "YingZuo_NAttack_Stage5_002.png",
+    "YingZuo_NAttack_Stage5_003.png",
+    "YingZuo_NAttack_Stage5_004.png",
+    "YingZuo_NAttack_Stage5_005.png",
+    "YingZuo_NAttack_Stage5_006.png",
+    "YingZuo_NAttack_Stage5_007.png",
+    "YingZuo_NAttack_Stage5_008.png",
+    "YingZuo_NAttack_Stage5_009.png",
+    "YingZuo_NAttack_Stage5_010.png",
+    "YingZuo_NAttack_Stage5_011.png",
+    "YingZuo_NAttack_Stage5_012.png",
+    "YingZuo_NAttack_Stage5_013.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "NormalAttack"
+  },
+  "Fx_Skill1_Slide_Tu_Fire": {
+   "frames": [
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_001.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_002.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_003.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_004.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_005.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_006.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_007.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_008.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_009.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_010.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_011.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_012.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_013.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_014.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_015.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_016.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_017.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_018.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_019.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_020.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_021.png",
+    "YingZuo_Fx_Skill1_Slide_Tu_Fire_022.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Fx_Skill1_Tuo_Shou_Fx": {
+   "frames": [
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_001.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_002.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_003.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_004.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_005.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_006.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_007.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_008.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_009.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_010.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_011.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_012.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_013.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_014.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_015.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_016.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_017.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_018.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_019.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_020.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_021.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_022.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_023.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_024.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_025.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_026.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_027.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_028.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_029.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_030.png",
+    "YingZuo_Fx_Skill1_Tuo_Shou_Fx_031.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Skill1": {
+   "frames": [
+    "YingZuo_Skill1_001.png",
+    "YingZuo_Skill1_002.png",
+    "YingZuo_Skill1_003.png",
+    "YingZuo_Skill1_004.png",
+    "YingZuo_Skill1_005.png",
+    "YingZuo_Skill1_006.png",
+    "YingZuo_Skill1_007.png",
+    "YingZuo_Skill1_008.png",
+    "YingZuo_Skill1_009.png",
+    "YingZuo_Skill1_010.png",
+    "YingZuo_Skill1_011.png",
+    "YingZuo_Skill1_012.png",
+    "YingZuo_Skill1_013.png",
+    "YingZuo_Skill1_014.png",
+    "YingZuo_Skill1_015.png",
+    "YingZuo_Skill1_016.png",
+    "YingZuo_Skill1_017.png",
+    "YingZuo_Skill1_018.png",
+    "YingZuo_Skill1_019.png",
+    "YingZuo_Skill1_020.png",
+    "YingZuo_Skill1_021.png",
+    "YingZuo_Skill1_022.png",
+    "YingZuo_Skill1_023.png",
+    "YingZuo_Skill1_024.png",
+    "YingZuo_Skill1_025.png",
+    "YingZuo_Skill1_026.png",
+    "YingZuo_Skill1_027.png",
+    "YingZuo_Skill1_028.png",
+    "YingZuo_Skill1_029.png",
+    "YingZuo_Skill1_030.png",
+    "YingZuo_Skill1_031.png",
+    "YingZuo_Skill1_032.png",
+    "YingZuo_Skill1_033.png",
+    "YingZuo_Skill1_034.png",
+    "YingZuo_Skill1_035.png",
+    "YingZuo_Skill1_036.png",
+    "YingZuo_Skill1_037.png",
+    "YingZuo_Skill1_038.png",
+    "YingZuo_Skill1_039.png",
+    "YingZuo_Skill1_040.png",
+    "YingZuo_Skill1_041.png",
+    "YingZuo_Skill1_042.png",
+    "YingZuo_Skill1_043.png",
+    "YingZuo_Skill1_044.png",
+    "YingZuo_Skill1_045.png",
+    "YingZuo_Skill1_046.png",
+    "YingZuo_Skill1_047.png",
+    "YingZuo_Skill1_048.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Skill1_Slide": {
+   "frames": [
+    "YingZuo_Skill1_Slide_001.png",
+    "YingZuo_Skill1_Slide_002.png",
+    "YingZuo_Skill1_Slide_003.png",
+    "YingZuo_Skill1_Slide_004.png",
+    "YingZuo_Skill1_Slide_005.png",
+    "YingZuo_Skill1_Slide_006.png",
+    "YingZuo_Skill1_Slide_007.png",
+    "YingZuo_Skill1_Slide_008.png",
+    "YingZuo_Skill1_Slide_009.png",
+    "YingZuo_Skill1_Slide_010.png",
+    "YingZuo_Skill1_Slide_011.png",
+    "YingZuo_Skill1_Slide_012.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill1"
+  },
+  "Fx_Skill2_Slide_Tu_Fire": {
+   "frames": [
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_001.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_002.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_003.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_004.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_005.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_006.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_007.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_008.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_009.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_010.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_011.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_012.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_013.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_014.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_015.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_016.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_017.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_018.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_019.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_020.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_021.png",
+    "YingZuo_Fx_Skill2_Slide_Tu_Fire_022.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Fx_Skill2_Stage2_Zha_Sword": {
+   "frames": [
+    "YingZuo_Fx_Skill2_Stage2_Zha_Sword_001.png",
+    "YingZuo_Fx_Skill2_Stage2_Zha_Sword_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Fx_Skill2_Stage3_Lei_Qiu": {
+   "frames": [
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_001.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_002.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_003.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_004.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_005.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_006.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_007.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_008.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_009.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_010.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_011.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_012.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_013.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_014.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_015.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_016.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_017.png",
+    "YingZuo_Fx_Skill2_Stage3_Lei_Qiu_018.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Fx_Skill2_Stage3_Shan_Dian_Fx2": {
+   "frames": [
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_001.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_002.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_003.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_004.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_005.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_006.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_007.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_008.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_009.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Fx_Skill2_Stage3_Shan_Dian_Fx": {
+   "frames": [
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_001.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_002.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_003.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_004.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_005.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_006.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_007.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_008.png",
+    "YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx_009.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Skill2_Slide": {
+   "frames": [
+    "YingZuo_Skill2_Slide_001.png",
+    "YingZuo_Skill2_Slide_002.png",
+    "YingZuo_Skill2_Slide_003.png",
+    "YingZuo_Skill2_Slide_004.png",
+    "YingZuo_Skill2_Slide_005.png",
+    "YingZuo_Skill2_Slide_006.png",
+    "YingZuo_Skill2_Slide_007.png",
+    "YingZuo_Skill2_Slide_008.png",
+    "YingZuo_Skill2_Slide_009.png",
+    "YingZuo_Skill2_Slide_010.png",
+    "YingZuo_Skill2_Slide_011.png",
+    "YingZuo_Skill2_Slide_012.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Skill2_Stage1": {
+   "frames": [
+    "YingZuo_Skill2_Stage1_001.png",
+    "YingZuo_Skill2_Stage1_002.png",
+    "YingZuo_Skill2_Stage1_003.png",
+    "YingZuo_Skill2_Stage1_004.png",
+    "YingZuo_Skill2_Stage1_005.png",
+    "YingZuo_Skill2_Stage1_006.png",
+    "YingZuo_Skill2_Stage1_007.png",
+    "YingZuo_Skill2_Stage1_008.png",
+    "YingZuo_Skill2_Stage1_009.png",
+    "YingZuo_Skill2_Stage1_010.png",
+    "YingZuo_Skill2_Stage1_011.png",
+    "YingZuo_Skill2_Stage1_012.png",
+    "YingZuo_Skill2_Stage1_013.png",
+    "YingZuo_Skill2_Stage1_014.png",
+    "YingZuo_Skill2_Stage1_015.png",
+    "YingZuo_Skill2_Stage1_016.png",
+    "YingZuo_Skill2_Stage1_017.png",
+    "YingZuo_Skill2_Stage1_018.png",
+    "YingZuo_Skill2_Stage1_019.png",
+    "YingZuo_Skill2_Stage1_020.png",
+    "YingZuo_Skill2_Stage1_021.png",
+    "YingZuo_Skill2_Stage1_022.png",
+    "YingZuo_Skill2_Stage1_023.png",
+    "YingZuo_Skill2_Stage1_024.png",
+    "YingZuo_Skill2_Stage1_025.png",
+    "YingZuo_Skill2_Stage1_026.png",
+    "YingZuo_Skill2_Stage1_027.png",
+    "YingZuo_Skill2_Stage1_028.png",
+    "YingZuo_Skill2_Stage1_029.png",
+    "YingZuo_Skill2_Stage1_030.png",
+    "YingZuo_Skill2_Stage1_031.png",
+    "YingZuo_Skill2_Stage1_032.png",
+    "YingZuo_Skill2_Stage1_033.png",
+    "YingZuo_Skill2_Stage1_034.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Skill2_Stage2": {
+   "frames": [
+    "YingZuo_Skill2_Stage2_001.png",
+    "YingZuo_Skill2_Stage2_002.png",
+    "YingZuo_Skill2_Stage2_003.png",
+    "YingZuo_Skill2_Stage2_004.png",
+    "YingZuo_Skill2_Stage2_005.png",
+    "YingZuo_Skill2_Stage2_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Skill2_Stage3": {
+   "frames": [
+    "YingZuo_Skill2_Stage3_001.png",
+    "YingZuo_Skill2_Stage3_002.png",
+    "YingZuo_Skill2_Stage3_003.png",
+    "YingZuo_Skill2_Stage3_004.png",
+    "YingZuo_Skill2_Stage3_005.png",
+    "YingZuo_Skill2_Stage3_006.png",
+    "YingZuo_Skill2_Stage3_007.png",
+    "YingZuo_Skill2_Stage3_008.png",
+    "YingZuo_Skill2_Stage3_009.png",
+    "YingZuo_Skill2_Stage3_010.png",
+    "YingZuo_Skill2_Stage3_011.png",
+    "YingZuo_Skill2_Stage3_012.png",
+    "YingZuo_Skill2_Stage3_013.png",
+    "YingZuo_Skill2_Stage3_014.png",
+    "YingZuo_Skill2_Stage3_015.png",
+    "YingZuo_Skill2_Stage3_016.png",
+    "YingZuo_Skill2_Stage3_017.png",
+    "YingZuo_Skill2_Stage3_018.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Skill2"
+  },
+  "Combo": {
+   "frames": [
+    "YingZuo_Combo_001.png",
+    "YingZuo_Combo_002.png",
+    "YingZuo_Combo_003.png",
+    "YingZuo_Combo_004.png",
+    "YingZuo_Combo_005.png",
+    "YingZuo_Combo_006.png",
+    "YingZuo_Combo_007.png",
+    "YingZuo_Combo_008.png",
+    "YingZuo_Combo_009.png",
+    "YingZuo_Combo_010.png",
+    "YingZuo_Combo_011.png",
+    "YingZuo_Combo_012.png",
+    "YingZuo_Combo_013.png",
+    "YingZuo_Combo_014.png",
+    "YingZuo_Combo_015.png",
+    "YingZuo_Combo_016.png",
+    "YingZuo_Combo_017.png",
+    "YingZuo_Combo_018.png",
+    "YingZuo_Combo_019.png",
+    "YingZuo_Combo_020.png",
+    "YingZuo_Combo_021.png",
+    "YingZuo_Combo_022.png",
+    "YingZuo_Combo_023.png",
+    "YingZuo_Combo_024.png",
+    "YingZuo_Combo_025.png",
+    "YingZuo_Combo_026.png",
+    "YingZuo_Combo_027.png",
+    "YingZuo_Combo_028.png",
+    "YingZuo_Combo_029.png",
+    "YingZuo_Combo_030.png",
+    "YingZuo_Combo_031.png",
+    "YingZuo_Combo_032.png",
+    "YingZuo_Combo_033.png",
+    "YingZuo_Combo_034.png",
+    "YingZuo_Combo_035.png",
+    "YingZuo_Combo_036.png",
+    "YingZuo_Combo_037.png",
+    "YingZuo_Combo_038.png",
+    "YingZuo_Combo_039.png",
+    "YingZuo_Combo_040.png",
+    "YingZuo_Combo_041.png",
+    "YingZuo_Combo_042.png",
+    "YingZuo_Combo_043.png",
+    "YingZuo_Combo_044.png",
+    "YingZuo_Combo_045.png",
+    "YingZuo_Combo_046.png",
+    "YingZuo_Combo_047.png",
+    "YingZuo_Combo_048.png",
+    "YingZuo_Combo_049.png",
+    "YingZuo_Combo_050.png",
+    "YingZuo_Combo_051.png",
+    "YingZuo_Combo_052.png",
+    "YingZuo_Combo_053.png",
+    "YingZuo_Combo_054.png",
+    "YingZuo_Combo_055.png",
+    "YingZuo_Combo_056.png",
+    "YingZuo_Combo_057.png",
+    "YingZuo_Combo_058.png",
+    "YingZuo_Combo_059.png",
+    "YingZuo_Combo_060.png",
+    "YingZuo_Combo_061.png",
+    "YingZuo_Combo_062.png",
+    "YingZuo_Combo_063.png",
+    "YingZuo_Combo_064.png",
+    "YingZuo_Combo_065.png",
+    "YingZuo_Combo_066.png",
+    "YingZuo_Combo_067.png",
+    "YingZuo_Combo_068.png",
+    "YingZuo_Combo_069.png",
+    "YingZuo_Combo_070.png",
+    "YingZuo_Combo_071.png",
+    "YingZuo_Combo_072.png",
+    "YingZuo_Combo_073.png",
+    "YingZuo_Combo_074.png",
+    "YingZuo_Combo_075.png",
+    "YingZuo_Combo_076.png",
+    "YingZuo_Combo_077.png",
+    "YingZuo_Combo_078.png",
+    "YingZuo_Combo_079.png",
+    "YingZuo_Combo_080.png",
+    "YingZuo_Combo_081.png",
+    "YingZuo_Combo_082.png",
+    "YingZuo_Combo_083.png",
+    "YingZuo_Combo_084.png",
+    "YingZuo_Combo_085.png",
+    "YingZuo_Combo_086.png",
+    "YingZuo_Combo_087.png",
+    "YingZuo_Combo_088.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Combo"
+  },
+  "Fx_Ultimate_Background_Hei_Bai": {
+   "frames": [
+    "YingZuo_Fx_Ultimate_Background_Hei_Bai_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Fx_Ultimate_Can_Yu_Fire": {
+   "frames": [
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_001.png",
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_002.png",
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_003.png",
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_004.png",
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_005.png",
+    "YingZuo_Fx_Ultimate_Can_Yu_Fire_006.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Fx_Ultimate_Crater": {
+   "frames": [
+    "YingZuo_Fx_Ultimate_Crater_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Fx_Ultimate_Da_Zi_Fx": {
+   "frames": [
+    "YingZuo_Fx_Ultimate_Da_Zi_Fx_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Fx_Ultimate_FlashWhite": {
+   "frames": [
+    "YingZuo_Fx_Ultimate_FlashWhite_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx": {
+   "frames": [
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_001.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_002.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_003.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_004.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_005.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_006.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_007.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_008.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_009.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_010.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_011.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_012.png",
+    "YingZuo_Fx_Ying_Zuo_Ultimate_Tuo_Shou_Fx_013.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "Ultimate": {
+   "frames": [
+    "YingZuo_Ultimate_001.png",
+    "YingZuo_Ultimate_002.png",
+    "YingZuo_Ultimate_003.png",
+    "YingZuo_Ultimate_004.png",
+    "YingZuo_Ultimate_005.png",
+    "YingZuo_Ultimate_006.png",
+    "YingZuo_Ultimate_007.png",
+    "YingZuo_Ultimate_008.png",
+    "YingZuo_Ultimate_009.png",
+    "YingZuo_Ultimate_010.png",
+    "YingZuo_Ultimate_011.png",
+    "YingZuo_Ultimate_012.png",
+    "YingZuo_Ultimate_013.png",
+    "YingZuo_Ultimate_014.png",
+    "YingZuo_Ultimate_015.png",
+    "YingZuo_Ultimate_016.png",
+    "YingZuo_Ultimate_017.png",
+    "YingZuo_Ultimate_018.png",
+    "YingZuo_Ultimate_019.png",
+    "YingZuo_Ultimate_020.png",
+    "YingZuo_Ultimate_021.png",
+    "YingZuo_Ultimate_022.png",
+    "YingZuo_Ultimate_023.png",
+    "YingZuo_Ultimate_024.png",
+    "YingZuo_Ultimate_025.png",
+    "YingZuo_Ultimate_026.png",
+    "YingZuo_Ultimate_027.png",
+    "YingZuo_Ultimate_028.png",
+    "YingZuo_Ultimate_029.png",
+    "YingZuo_Ultimate_030.png",
+    "YingZuo_Ultimate_031.png",
+    "YingZuo_Ultimate_032.png",
+    "YingZuo_Ultimate_033.png",
+    "YingZuo_Ultimate_034.png",
+    "YingZuo_Ultimate_035.png",
+    "YingZuo_Ultimate_036.png",
+    "YingZuo_Ultimate_037.png",
+    "YingZuo_Ultimate_038.png",
+    "YingZuo_Ultimate_039.png",
+    "YingZuo_Ultimate_040.png",
+    "YingZuo_Ultimate_041.png",
+    "YingZuo_Ultimate_042.png",
+    "YingZuo_Ultimate_043.png",
+    "YingZuo_Ultimate_044.png",
+    "YingZuo_Ultimate_045.png",
+    "YingZuo_Ultimate_046.png",
+    "YingZuo_Ultimate_047.png",
+    "YingZuo_Ultimate_048.png",
+    "YingZuo_Ultimate_049.png",
+    "YingZuo_Ultimate_050.png",
+    "YingZuo_Ultimate_051.png",
+    "YingZuo_Ultimate_052.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Ultimate"
+  },
+  "AirHurt": {
+   "frames": [
+    "YingZuo_AirHurt_001.png",
+    "YingZuo_AirHurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Dead": {
+   "frames": [
+    "YingZuo_Dead_001.png",
+    "YingZuo_Dead_002.png",
+    "YingZuo_Dead_003.png",
+    "YingZuo_Dead_004.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Fall": {
+   "frames": [
+    "YingZuo_Fall_001.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "GrabHurt": {
+   "frames": [
+    "YingZuo_GrabHurt_001.png",
+    "YingZuo_GrabHurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Hurt": {
+   "frames": [
+    "YingZuo_Hurt_001.png",
+    "YingZuo_Hurt_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "KnockDown": {
+   "frames": [
+    "YingZuo_KnockDown_001.png",
+    "YingZuo_KnockDown_002.png",
+    "YingZuo_KnockDown_003.png",
+    "YingZuo_KnockDown_004.png",
+    "YingZuo_KnockDown_005.png",
+    "YingZuo_KnockDown_006.png",
+    "YingZuo_KnockDown_007.png",
+    "YingZuo_KnockDown_008.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Damage"
+  },
+  "Fx_2a_Ti_Tui_Fx": {
+   "frames": [
+    "YingZuo_Fx_2a_Ti_Tui_Fx_001.png",
+    "YingZuo_Fx_2a_Ti_Tui_Fx_002.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Fx"
+  },
+  "Fx_Di_5A_Fireball_Fx": {
+   "frames": [
+    "YingZuo_Fx_Di_5A_Fireball_Fx_001.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_002.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_003.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_004.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_005.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_006.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_007.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_008.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_009.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_010.png",
+    "YingZuo_Fx_Di_5A_Fireball_Fx_011.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Fx"
+  },
+  "Fx_Qian_Niao_Rui_Qiang_Crater": {
+   "frames": [
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_001.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_002.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_003.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_004.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_005.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_006.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_007.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_008.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_009.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_010.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_011.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_012.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_013.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_014.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_015.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_016.png",
+    "YingZuo_Fx_Qian_Niao_Rui_Qiang_Crater_017.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Fx"
+  },
+  "Fx_Zha_Sword_Lightning_Fx": {
+   "frames": [
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_001.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_002.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_003.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_004.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_005.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_006.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_007.png",
+    "YingZuo_Fx_Zha_Sword_Lightning_Fx_008.png"
+   ],
+   "fps": 10,
+   "loop": true,
+   "sheet": "Fx"
+  },
+  "idle": {
+   "frames": [
+    "YingZuo_Idle_001.png",
+    "YingZuo_Idle_002.png",
+    "YingZuo_Idle_003.png",
+    "YingZuo_Idle_004.png"
+   ],
+   "fps": 8,
+   "loop": true
+  }
+ }
+}

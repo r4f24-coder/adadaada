@@ -7,7 +7,7 @@ signal closed
 
 const SkinScript = preload("res://scripts/skin_sprite.gd")
 
-const JSON_PATH := "res://characters/kurotsuchi/kurotsuchi.json"
+const JSON_PATH := "res://characters/_sasuke_akatsuki/sasuke_akatsuki.json"
 const PANEL := Rect2(100, 50, 1080, 580)
 const VIEW := Rect2(456, 120, 712, 430)
 const FEET := Vector2(356, 345)   # posisi kaki di dalam bidang pratinjau
@@ -35,7 +35,7 @@ func _ready() -> void:
 	bg.size = PANEL.size
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bg)
-	_label("TES NINJA: KUROTSUCHI", Vector2(124, 60), 28, Color("ffd166"), 520)
+	_label("TES NINJA: SASUKE AKATSUKI", Vector2(124, 60), 28, Color("ffd166"), 520)
 	_btn("X", Vector2(1100, 58), Vector2(64, 44), func() -> void: closed.emit())
 
 	var view := Control.new()
