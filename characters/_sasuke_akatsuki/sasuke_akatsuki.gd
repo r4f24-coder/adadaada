@@ -181,15 +181,17 @@ func skill_start(kind: int) -> void:
 	var e = nearest_enemy(620.0)
 	if e != null and absf(e.position.x - f.position.x) > 1.0:
 		f.facing = 1 if e.position.x > f.position.x else -1
+	if kind == 1 and f.on_ground():
+		f.velocity.y = -420.0   # melompat saat salto
 
 
 func skill_update(kind: int, t: float, _delta: float) -> bool:
 	f.velocity.x = 0.0
 	match kind:
 		1:
-			if t < 0.35 and f.on_ground():
-				f.velocity.x = -f.facing * 260.0   # salto mundur
-			if _step == 0 and t >= 0.5:
+			if t < 0.4:
+				f.velocity.x = -f.facing * 240.0   # salto mundur
+			if _step == 0 and t >= 0.53:   # frame 8: badan diterangi api
 				_step = 1
 				_fireball()
 		2:
@@ -215,7 +217,7 @@ func _fireball() -> void:
 	b.dmg = float(f.stat("skill1_damage", 45.0))
 	b.fly = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 1, 4)
 	b.boom = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 6, 22)
-	b.position = f.position + Vector2(f.facing * 46.0, -112.0)
+	b.position = Vector2(f.position.x + f.facing * 110.0, f.ground_y - 110.0)
 	f.get_parent().add_child(b)
 
 

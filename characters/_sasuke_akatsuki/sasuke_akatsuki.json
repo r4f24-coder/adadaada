@@ -2421,6 +2421,20 @@
    43.0
   ]
  },
+ "frame_scales": {
+  "YingZuo_Skill1_Slide_001.png": 0.62,
+  "YingZuo_Skill1_Slide_002.png": 0.62,
+  "YingZuo_Skill1_Slide_003.png": 0.62,
+  "YingZuo_Skill1_Slide_004.png": 0.62,
+  "YingZuo_Skill1_Slide_005.png": 0.62,
+  "YingZuo_Skill1_Slide_006.png": 0.62,
+  "YingZuo_Skill1_Slide_007.png": 0.7,
+  "YingZuo_Skill1_Slide_008.png": 0.62,
+  "YingZuo_Skill1_Slide_009.png": 0.62,
+  "YingZuo_Skill1_Slide_010.png": 0.62,
+  "YingZuo_Skill1_Slide_011.png": 0.62,
+  "YingZuo_Skill1_Slide_012.png": 0.62
+ },
  "animations": {
   "Idle": {
    "frames": [

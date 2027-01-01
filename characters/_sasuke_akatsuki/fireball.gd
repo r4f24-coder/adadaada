@@ -3,7 +3,9 @@ extends Node2D
 
 const ArenaUtil = preload("res://scripts/arena_util.gd")
 const SPEED := 560.0
-const BLAST_RADIUS := 120.0
+const BLAST_RADIUS := 170.0
+const BALL_SCALE := 2.2   # seukuran di TES NINJA: lebih besar dari badan ninja
+const BOOM_SCALE := 1.6
 
 var owner_f = null
 var target = null
@@ -30,12 +32,11 @@ func _process(delta: float) -> void:
 		return
 	var step := SPEED * delta
 	if target != null and is_instance_valid(target) and not target.is_dead():
-		var goal: Vector2 = target.position + Vector2(0.0, -60.0)
+		var goal: Vector2 = target.position + Vector2(0.0, -90.0)
 		floor_y = target.ground_y
-		if absf(goal.x - position.x) > 1.0:
-			dir = 1 if goal.x > position.x else -1
 		position = position.move_toward(goal, step)
-		if position.distance_to(goal) < 30.0:
+		if position.distance_to(goal) < 100.0:   # ujung bola sudah mengenai badan
+			position.x = target.position.x
 			_explode()
 	else:
 		position.x += dir * step
@@ -62,13 +63,13 @@ func _draw() -> void:
 		if fly.is_empty():
 			return
 		var tex: Texture2D = fly[int(t * 16.0) % fly.size()]
-		var sz := tex.get_size() * 0.9
+		var sz := tex.get_size() * BALL_SCALE
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(dir, 1.0))
 		draw_texture_rect(tex, Rect2(-sz / 2.0, sz), false)
 	elif not boom.is_empty():
 		var i := mini(int((t - exploded) * 18.0), boom.size() - 1)
 		var tex: Texture2D = boom[i]
-		var sz := tex.get_size()
+		var sz := tex.get_size() * BOOM_SCALE
 		# frame pertama = kawah di tanah; ledakan dan apinya berdiri di atas tanah
 		var y := -sz.y / 2.0 if i == 0 else -sz.y * 0.82
 		draw_texture_rect(tex, Rect2(Vector2(-sz.x / 2.0, y), sz), false)
