@@ -85,6 +85,7 @@ var label_name := ""   # nama tampilan khusus (mis. bos di Latihan); kosong = na
 var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
 var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
 var holding := false      # sedang menahan korban lewat jurus (selain ultimate)
+var mount = null          # tunggangan terbang (node dengan `alt` dan control()); hanya skill 2
 var pinned := false      # dicengkeram dalam keadaan terbaring (mis. tertusuk pedang)
 var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
@@ -180,10 +181,25 @@ func set_skin(path: String) -> bool:
 	return true
 
 
+## Naik tunggangan terbang. Turun lewat dismount() (waktunya habis, gugur, ganti karakter).
+func mounted_on(m) -> void:
+	dismount()
+	mount = m
+	add_child(m)
+
+
+func dismount() -> void:
+	if mount != null and is_instance_valid(mount):
+		mount.queue_free()
+	mount = null
+
+
 ## Pilih animasi skin sesuai state: [nama, waktu, durasi].
 func _skin_anim() -> Array:
 	if prev_left > 0.0:
 		return [prev_anim, prev_dur - prev_left, prev_dur]
+	if mount != null and (state == S.IDLE or state == S.WALK or state == S.HURT):
+		return ["ride", anim_t, -1.0]
 	match state:
 		S.WALK:
 			return ["walk", anim_t, -1.0]
@@ -265,7 +281,10 @@ func _physics_process(delta: float) -> void:
 			juggle = 0
 
 	# Fisika sederhana
-	if not on_ground() or velocity.y < 0.0:
+	if mount != null:
+		velocity.y = 0.0
+		position.y = ground_y - float(mount.alt)
+	elif not on_ground() or velocity.y < 0.0:
 		velocity.y += GRAVITY * delta
 	position += velocity * delta
 	if position.y >= ground_y:
@@ -408,11 +427,13 @@ func _in_range(d: float, r: Vector2) -> bool:
 
 
 func _can_skill(kind: int) -> bool:
+	if mount != null and kind != 2:
+		return false
 	return energy >= moveset.skill_cost(kind) and skill_cds[kind] <= 0.0
 
 
 func _can_ult() -> bool:
-	return energy >= moveset.ult_cost() and on_ground()
+	return mount == null and energy >= moveset.ult_cost() and on_ground()
 
 
 func _gather_ai(delta: float) -> void:
@@ -531,6 +552,11 @@ func _gather_ai(delta: float) -> void:
 func _update_state(delta: float) -> void:
 	match state:
 		S.IDLE, S.WALK:
+			if mount != null:   # di atas tunggangan: terbang; hanya skill 2
+				mount.control(delta)
+				if intent.skill2 and _can_skill(2):
+					_start_skill(2)
+				return
 			var m: float = 0.0 if root_t > 0.0 else float(intent.move)
 			velocity.x = m * speed
 			if m != 0.0:
@@ -823,7 +849,7 @@ func teleport_to(pos: Vector2, face_dir: int = 0) -> void:
 ## Dipanggil penyerang: petarung ini terkunci (stun) dan ditahan.
 ## Boleh dicengkeram? Tidak bila sedang memakai jurus/ultimate (kebal), mati, atau sudah dicengkeram.
 func can_be_grabbed() -> bool:
-	return state != S.DEAD and state != S.GRABBED and state != S.SKILL and state != S.ULT
+	return mount == null and state != S.DEAD and state != S.GRABBED and state != S.SKILL and state != S.ULT
 
 
 # Antarmuka penahan: petarung yang sedang ULT bertindak sebagai penahan korbannya.
@@ -910,6 +936,7 @@ func team_frac() -> float:
 func switch_character(idx: int) -> void:
 	if idx == char_idx or not team_idx.has(idx):
 		return
+	dismount()
 	team_hp[char_idx] = hp
 	var restore := float(team_hp.get(idx, 0.0))
 	if skin != null:
@@ -934,6 +961,7 @@ func switch_character(idx: int) -> void:
 
 ## HP karakter aktif habis: anggota tim berikutnya masuk, atau gugur bila tim habis.
 func _die(vel: Vector2, by) -> void:
+	dismount()
 	velocity = vel
 	_set_state(S.DEAD)
 	_credit_kill(by)
@@ -946,6 +974,7 @@ func _die(vel: Vector2, by) -> void:
 
 ## Bangkit kembali dengan HP dan chakra penuh (dipakai mode survival setelah pahlawan gugur).
 func revive() -> void:
+	dismount()
 	hp = max_hp
 	energy = max_energy
 	velocity = Vector2.ZERO
@@ -1001,6 +1030,13 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 	if by != null and dmg > 0.0 and "chain_on" in by and by.chain_on and randf() < Game.SET_CHAIN_CHANCE:
 		_chain_lightning(dmg * Game.SET_CHAIN_DMG)
 	queued = false
+	if mount != null:   # di atas tunggangan: HP berkurang tetapi tidak terjatuh
+		if hp <= 0.0:
+			hp = 0.0
+			_die(Vector2(dir * 300.0, -350.0), by)
+		else:
+			flash_t = 0.07
+		return
 	if dmg > 0.0:
 		var airborne := not on_ground()
 		if airborne:

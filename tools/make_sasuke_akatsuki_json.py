@@ -42,6 +42,14 @@ for name in anims["NAttack_Stage5"]["frames"]:
     # saat pedang menancap (frame 3-7) pedang harus diam di tempat
     anchors[name][0] = 51.5 if 3 <= int(name[-7:-4]) <= 7 else x + rw / 2.0
 
+# telapak kaki frame jurus (kanvasnya tidak sejajar dengan idle)
+for name in anims["Skill1"]["frames"][:16]:
+    anchors[name][1] = 67.0
+for name in anims["Skill1_Slide"]["frames"]:
+    anchors[name][1] = 82.0 if name.endswith("_007.png") else 85.0
+for name, y in zip(anims["Scroll_Summon"]["frames"], (85.0, 48.0, 86.0)):
+    anchors[name][1] = y
+
 # animasi permainan (nama huruf kecil): hanya frame badan; tebasan dan petir digambar lightning_fx.gd
 anims.update({
     "walk": {"frames": anims["Walk"]["frames"], "fps": 12, "loop": True},
@@ -49,6 +57,11 @@ anims.update({
     "down": body("KnockDown", 8),
     "dead": body("Dead", 4),
     "grabbed": body("GrabHurt", 2),
+    "skill1": {"frames": anims["Skill1_Slide"]["frames"], "fps": 14, "loop": False},
+    "skill2": body("Skill1", 16),
+    "skill3": body("Skill1", 9),
+    "ultimate": body("Scroll_Summon", 3),
+    "ride": {"frames": [anims["Scroll_Summon"]["frames"][1]], "fps": 8, "loop": True},
     "jump": {"frames": [anims["Walk"]["frames"][1]], "fps": 8, "loop": True},   # "Fall" tampak seperti tumbang
     "attack1": body("NAttack_Stage1", 6),
     "attack2": body("NAttack_Stage2", 6),
@@ -66,7 +79,7 @@ stats = {
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
     "atk_reach": [135, 140, 170, 140], "atk_back": 45,
-    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("NormalAttack", "Skill2", "Combo", "Fx")],
+    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("NormalAttack", "Skill1", "Skill2", "Combo", "Ultimate", "Fx")] + [RES + "Ying.plist"],
 }
 
 cfg = {

@@ -34,9 +34,12 @@
   "atk_back": 45,
   "fx_plists": [
    "res://characters/_sasuke_akatsuki/YingZuo_NormalAttack.plist",
+   "res://characters/_sasuke_akatsuki/YingZuo_Skill1.plist",
    "res://characters/_sasuke_akatsuki/YingZuo_Skill2.plist",
    "res://characters/_sasuke_akatsuki/YingZuo_Combo.plist",
-   "res://characters/_sasuke_akatsuki/YingZuo_Fx.plist"
+   "res://characters/_sasuke_akatsuki/YingZuo_Ultimate.plist",
+   "res://characters/_sasuke_akatsuki/YingZuo_Fx.plist",
+   "res://characters/_sasuke_akatsuki/Ying.plist"
   ]
  },
  "desc": "Pedang, petir, api hitam",
@@ -143,15 +146,15 @@
   ],
   "YingZuo_Scroll_Summon_001.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Scroll_Summon_002.png": [
    27.0,
-   52.5
+   48.0
   ],
   "YingZuo_Scroll_Summon_003.png": [
    53.0,
-   72.5
+   86.0
   ],
   "YingZuo_Substitute_001.png": [
    27.0,
@@ -779,67 +782,67 @@
   ],
   "YingZuo_Skill1_001.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_002.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_003.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_004.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_005.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_006.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_007.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_008.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_009.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_010.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_011.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_012.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_013.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_014.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_015.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_016.png": [
    33.5,
-   63.0
+   67.0
   ],
   "YingZuo_Skill1_017.png": [
    16.0,
@@ -971,51 +974,51 @@
   ],
   "YingZuo_Skill1_Slide_001.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_002.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_003.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_004.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_005.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_006.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_007.png": [
    24.0,
-   65.5
+   82.0
   ],
   "YingZuo_Skill1_Slide_008.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_009.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_010.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_011.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Skill1_Slide_012.png": [
    53.0,
-   72.5
+   85.0
   ],
   "YingZuo_Fx_Skill2_Slide_Tu_Fire_001.png": [
    84.0,
@@ -3353,6 +3356,77 @@
    ],
    "fps": 16,
    "loop": false
+  },
+  "skill1": {
+   "frames": [
+    "YingZuo_Skill1_Slide_001.png",
+    "YingZuo_Skill1_Slide_002.png",
+    "YingZuo_Skill1_Slide_003.png",
+    "YingZuo_Skill1_Slide_004.png",
+    "YingZuo_Skill1_Slide_005.png",
+    "YingZuo_Skill1_Slide_006.png",
+    "YingZuo_Skill1_Slide_007.png",
+    "YingZuo_Skill1_Slide_008.png",
+    "YingZuo_Skill1_Slide_009.png",
+    "YingZuo_Skill1_Slide_010.png",
+    "YingZuo_Skill1_Slide_011.png",
+    "YingZuo_Skill1_Slide_012.png"
+   ],
+   "fps": 14,
+   "loop": false
+  },
+  "skill2": {
+   "frames": [
+    "YingZuo_Skill1_001.png",
+    "YingZuo_Skill1_002.png",
+    "YingZuo_Skill1_003.png",
+    "YingZuo_Skill1_004.png",
+    "YingZuo_Skill1_005.png",
+    "YingZuo_Skill1_006.png",
+    "YingZuo_Skill1_007.png",
+    "YingZuo_Skill1_008.png",
+    "YingZuo_Skill1_009.png",
+    "YingZuo_Skill1_010.png",
+    "YingZuo_Skill1_011.png",
+    "YingZuo_Skill1_012.png",
+    "YingZuo_Skill1_013.png",
+    "YingZuo_Skill1_014.png",
+    "YingZuo_Skill1_015.png",
+    "YingZuo_Skill1_016.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "skill3": {
+   "frames": [
+    "YingZuo_Skill1_001.png",
+    "YingZuo_Skill1_002.png",
+    "YingZuo_Skill1_003.png",
+    "YingZuo_Skill1_004.png",
+    "YingZuo_Skill1_005.png",
+    "YingZuo_Skill1_006.png",
+    "YingZuo_Skill1_007.png",
+    "YingZuo_Skill1_008.png",
+    "YingZuo_Skill1_009.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "ultimate": {
+   "frames": [
+    "YingZuo_Scroll_Summon_001.png",
+    "YingZuo_Scroll_Summon_002.png",
+    "YingZuo_Scroll_Summon_003.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "ride": {
+   "frames": [
+    "YingZuo_Scroll_Summon_002.png"
+   ],
+   "fps": 8,
+   "loop": true
   },
   "jump": {
    "frames": [

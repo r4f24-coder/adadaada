@@ -1,8 +1,17 @@
 extends "res://scripts/moveset.gd"
-## Sasuke Akatsuki (uji). Baru basic attack 4 pukulan:
+## Sasuke Akatsuki (uji).
+##  S1  : salto mundur, bola api mengejar musuh lalu meledak
+##  S2  : acungan tangan, petir menyambar musuh
+##  S3  : sorotan sharingan berputar, Amaterasu (api hitam 1 menit; yang lewat terbakar 30 detik)
+##  ULT : memanggil elang dan menungganginya 1 menit (hanya S2 yang bisa dipakai)
+## Basic attack 4 pukulan:
 ##  1 tebasan (petir miring)   2 sapuan (petir mendatar)   3 tusukan (petir panjang)   4 tancap pedang (kunci musuh, tusuk, sambaran petir)
 ## Efek yang mengikuti gerakan ada di lightning_fx.gd; di sini efek saat serangan mengenai.
 
+const FireballScript = preload("res://characters/_sasuke_akatsuki/fireball.gd")
+const AmaterasuScript = preload("res://characters/_sasuke_akatsuki/amaterasu.gd")
+const CutinScriptEye = preload("res://characters/_sasuke_akatsuki/sharingan_cutin.gd")
+const EagleScript = preload("res://characters/_sasuke_akatsuki/eagle_mount.gd")
 const LightningScript = preload("res://characters/_sasuke_akatsuki/lightning_fx.gd")
 
 
@@ -144,3 +153,129 @@ func on_attack_hit(idx: int) -> void:
 func _strike(x: float, y: float, sc: float = 1.7) -> void:
 	var bolt: Array = fx_seq("YingZuo_Fx_Zha_Sword_Lightning_Fx_", 1, 7)
 	fx_play_tex(Vector2(x, y - 106.0 * sc), bolt, {"fps": 22.0, "scale": sc})
+
+
+# ---- skill dan ulti -----------------------------------------------------------
+
+var _step := 0
+
+
+func skill_cost(kind: int) -> float:
+	return float(f.stat("skill%d_cost" % kind, [0.0, 25.0, 25.0, 45.0][kind]))
+
+
+func skill_cooldown(kind: int) -> float:
+	return [0.0, 6.0, 4.0, 20.0][kind]
+
+
+func skill_duration(kind: int) -> float:
+	return [0.0, 0.9, 1.1, 1.7][kind]
+
+
+func skill_ai_range(kind: int) -> Vector2:
+	return [Vector2.ZERO, Vector2(60.0, 450.0), Vector2(0.0, 430.0), Vector2(0.0, 360.0)][kind]
+
+
+func skill_start(kind: int) -> void:
+	_step = 0
+	var e = nearest_enemy(620.0)
+	if e != null and absf(e.position.x - f.position.x) > 1.0:
+		f.facing = 1 if e.position.x > f.position.x else -1
+
+
+func skill_update(kind: int, t: float, _delta: float) -> bool:
+	f.velocity.x = 0.0
+	match kind:
+		1:
+			if t < 0.35 and f.on_ground():
+				f.velocity.x = -f.facing * 260.0   # salto mundur
+			if _step == 0 and t >= 0.5:
+				_step = 1
+				_fireball()
+		2:
+			if _step == 0 and t >= 0.85:
+				_step = 1
+				_thunder()
+		3:
+			if _step == 0 and t >= 0.15:
+				_step = 1
+				f.get_parent().add_child(CutinScriptEye.new())
+			elif _step == 1 and t >= 1.4:
+				_step = 2
+				_amaterasu()
+	return t >= skill_duration(kind)
+
+
+func _fireball() -> void:
+	var b = FireballScript.new()
+	b.owner_f = f
+	b.target = nearest_enemy(700.0)
+	b.dir = f.facing
+	b.floor_y = f.ground_y
+	b.dmg = float(f.stat("skill1_damage", 45.0))
+	b.fly = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 1, 4)
+	b.boom = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 6, 22)
+	b.position = f.position + Vector2(f.facing * 46.0, -112.0)
+	f.get_parent().add_child(b)
+
+
+func _thunder() -> void:
+	var e = nearest_enemy(620.0)
+	var x: float = f.position.x + f.facing * 220.0
+	var y: float = f.ground_y
+	if e != null:
+		x = e.position.x
+		y = e.position.y
+	fx_play_tex(Vector2(x, y - 60.0), fx_seq("YingZuo_Skill1_", 18, 20), {"fps": 18.0, "scale": 1.3})
+	fx_play_tex(Vector2(x, y - 150.0), fx_seq("YingZuo_Skill1_", 21, 24), {"fps": 14.0, "scale": 1.25})
+	fx_play_tex(Vector2(x, y - 75.0), fx_seq("YingZuo_Skill1_", 26, 32), {"fps": 12.0, "scale": 1.3})
+	if e == null:
+		return
+	var dmg: float = float(f.stat("skill2_damage", 50.0)) * f.dmg_mult
+	for o in ArenaUtil.fighters(f):
+		if o.team != f.team and not o.is_dead() and absf(o.position.x - x) <= 70.0 and absf(o.ground_y - e.ground_y) <= 80.0:
+			o.take_hit(dmg, 1 if o.position.x >= f.position.x else -1, true, f)
+
+
+func _amaterasu() -> void:
+	var old: Array = f.get_tree().get_nodes_in_group("amaterasu")
+	if old.size() >= 2:   # paling banyak dua kobaran di arena
+		old[0].queue_free()
+	var e = nearest_enemy(1200.0)
+	var a = AmaterasuScript.new()
+	a.owner_f = f
+	a.tex = fx_seq("YingZuo_Fx_Ultimate_Can_Yu_Fire_", 1, 6)
+	a.dps = float(f.stat("amaterasu_dps", 5.0))
+	var x: float = e.position.x if e != null else f.position.x + f.facing * 200.0
+	a.position = Vector2(clampf(x, 60.0, 1220.0), e.ground_y if e != null else f.ground_y)
+	if f.lane_max > f.lane_min:
+		a.z_index = clampi(int((a.position.y - 400.0) / 12.0) - 1, 0, 19)
+	f.get_parent().add_child(a)
+
+
+func ult_cost() -> float:
+	return float(f.stat("ult_cost", 80.0))
+
+
+func ult_duration() -> float:
+	return 1.2
+
+
+func ult_ai_range() -> Vector2:
+	return Vector2(0.0, 320.0)
+
+
+func ult_start() -> void:
+	_step = 0
+
+
+func ult_update(t: float, _delta: float) -> bool:
+	if _step == 0 and t >= 0.7:
+		_step = 1
+		var m = EagleScript.new()
+		m.f = f
+		m.fly = fx_seq("Ying_Misc01_", 7, 12)
+		m.puff = fx_seq("Ying_Misc01_", 13, 20)
+		m.ring = fx_seq("Ying_Misc01_", 21, 27)
+		f.mounted_on(m)
+	return t >= ult_duration()
