@@ -40,9 +40,6 @@ func _draw() -> void:
 		return
 	var grow := minf(1.0, t / 0.4)
 	var fade := minf(1.0, (LIFE - t) / 1.5)
-	# pendar merah gelap supaya api hitam tetap terlihat di latar gelap
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, HALF_WIDTH * grow, Color(0.55, 0.0, 0.08, 0.45 * fade))
 	for k in 3:
 		var fr: Texture2D = tex[(int(t * 9.0) + k * 2) % tex.size()]
 		var sz := fr.get_size() * Vector2(1.0, 1.35) * grow
