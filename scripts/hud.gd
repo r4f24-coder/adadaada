@@ -211,6 +211,9 @@ func _draw_buttons() -> void:
 				else:
 					is_ready = p.swap_cd <= 0.0 and p._next_alive() >= 0
 					cd = clampf(p.swap_cd / 1.5, 0.0, 1.0)
+		# menunggang (ulti Sasuke): hanya S2 yang aktif
+		if p != null and is_instance_valid(p) and p.get("mount") != null and a in ["attack", "skill1", "skill3", "ult", "swap"]:
+			is_ready = false
 		draw_circle(c, r, Color(0, 0, 0, 0.30))
 		draw_circle(c, r, Color(tint.r, tint.g, tint.b, 0.40 if on else (0.22 if is_ready else 0.06)))
 		draw_arc(c, r, 0.0, TAU, 40, Color(tint.r, tint.g, tint.b, 0.95 if is_ready else 0.35), 4.0 if a == "ult" and is_ready else 3.0)

@@ -99,7 +99,7 @@ cfg = {
     "use_plist_offset": False,
     "frame_anchors": anchors,
     # frame salto (skill 1) digambar lebih besar daripada idle: dikecilkan supaya badannya sama
-    "frame_scales": {name: 0.7 if name.endswith("_007.png") else 0.62 for name in anims["Skill1_Slide"]["frames"]},
+    "frame_scales": {name: 0.7 if name.endswith("_007.png") else 0.62 for name in anims["Skill1_Slide"]["frames"]} | {name: 0.62 for name in anims["Scroll_Summon"]["frames"][0::2]},
     "animations": anims,
 }
 (DIR / "sasuke_akatsuki.json").write_text(json.dumps(cfg, indent=1) + "\n", encoding="utf-8")

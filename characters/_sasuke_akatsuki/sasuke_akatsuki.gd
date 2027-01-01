@@ -235,6 +235,9 @@ func _thunder() -> void:
 			var one: Array = fx_seq("YingZuo_Skill1_", i, i)
 			if not one.is_empty():
 				th.tex[i] = one[0]
+	var bolt: Array = fx_seq("YingZuo_Fx_Skill2_Stage3_Shan_Dian_Fx2_", 1, 9)
+	for i in bolt.size():
+		th.tex[100 + i] = bolt[i]
 	th.target = e
 	th.ground = e.position if e != null else Vector2(f.position.x + f.facing * 220.0, f.ground_y)
 	f.get_parent().add_child(th)
@@ -293,7 +296,10 @@ func ult_update(t: float, _delta: float) -> bool:
 		_step = 1
 		var m = EagleScript.new()
 		m.f = f
-		m.fly = fx_seq("Ying_Misc01_", 7, 12)
+		var order: Array = []   # satu kepakan mulus (frame 7 dan 11 posenya lain, badan jadi loncat)
+		for i in [8, 12, 9, 10, 9, 12]:
+			order.append("Ying_Misc01_%03d" % i)
+		m.fly = fx_tex(order)
 		m.puff = fx_seq("Ying_Misc01_", 13, 20)
 		m.ring = fx_seq("Ying_Misc01_", 21, 27)
 		f.mounted_on(m)

@@ -15,6 +15,7 @@ var ring: Array = []
 var alt := 0.0
 var alt_goal := 165.0
 var t := 0.0
+var _flap := 0.0
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func control(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	t += delta
+	_flap += delta * (10.0 if absf(f.velocity.x) > 10.0 else 6.0)   # kepakan pelan saat diam
 	alt = move_toward(alt, alt_goal + sin(t * 3.0) * 6.0, 320.0 * delta)
 	if t >= LIFE:
 		f.dismount()
@@ -50,7 +52,7 @@ func _draw() -> void:
 	if fly.is_empty():
 		return
 	if t < LIFE - 5.0 or int(t * 10.0) % 2 == 0:   # berkedip 5 detik terakhir
-		var tex: Texture2D = fly[int(t * 9.0) % fly.size()]
+		var tex: Texture2D = fly[int(_flap) % fly.size()]
 		draw_set_transform(Vector2(0.0, 0.0), 0.0, Vector2(f.facing, 1.0))
 		draw_texture_rect(tex, Rect2(-SEAT * SCALE, tex.get_size() * SCALE), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
