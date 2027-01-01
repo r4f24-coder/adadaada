@@ -1008,7 +1008,8 @@ func take_hit(dmg: float, dir: int, knockdown: bool, by = null) -> void:
 			if skin != null:
 				skin.modulate = Color(2.6, 2.6, 2.6, skin.modulate.a)
 		impact.emit(self, by, dmg, knockdown or dmg >= max_hp * 0.12 or hp <= 0.0, crit)
-		FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
+		if by == null or not ("stats" in by) or bool(by.stats.get("hit_spark", true)):   # stats.hit_spark false = tanpa ledakan pukulan
+			FxScript.play(get_parent(), position + Vector2(dir * -10.0, -70.0), "red_damge_", {"fps": 24.0, "scale": 2.0 if not knockdown else 2.8})
 	if hp <= 0.0:
 		hp = 0.0
 		_die(Vector2(dir * 300.0, -350.0), by)

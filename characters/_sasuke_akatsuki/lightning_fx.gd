@@ -4,9 +4,9 @@ extends Node2D
 
 # per pukulan: [awalan frame, dari, sampai, mulai (detik), lama, posisi (x ke depan, y), skala]
 const HITS := [
-	["YingZuo_Combo_", 33, 38, 0.08, 0.26, Vector2(105, -70), 1.0],
-	["YingZuo_Combo_", 27, 32, 0.09, 0.26, Vector2(115, -62), 1.05],
-	["YingZuo_Combo_", 60, 64, 0.10, 0.30, Vector2(150, -58), 1.2],
+	["YingZuo_Combo_", 33, 38, 0.08, 0.26, Vector2(130, -100), 1.2],
+	["YingZuo_Combo_", 27, 32, 0.09, 0.26, Vector2(140, -90), 1.25],
+	["YingZuo_Combo_", 60, 64, 0.10, 0.30, Vector2(185, -82), 1.45],
 ]
 const GHOST_STEP := 0.035
 const GHOST_LIFE := 0.18

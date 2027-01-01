@@ -58,6 +58,7 @@ anims.update({
 stats = {
     "hp": 320, "speed": 275, "nattack_damage": 15, "attack_step": 45,
     "combo_hits": 4,
+    "hit_spark": False,
     "atk_dur": [0.36, 0.36, 0.46, 0.68],
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
@@ -72,7 +73,7 @@ cfg = {
     "color": "#2b2d3a",
     "accent": "#7a1f2b",
     "sheets": [{"plist": RES + "YingZuo_%s.plist" % p} for p in PL],
-    "scale": 2.0,
+    "scale": 3.0,   # sprite aslinya kecil; 3x (bilangan bulat, tetap tajam) setara ninja lain
     "faces_right": True,
     "display_height": 160,
     "use_plist_offset": False,
