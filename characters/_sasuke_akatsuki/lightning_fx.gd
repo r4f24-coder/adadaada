@@ -15,7 +15,7 @@ const SLASHES := [
 	["YingZuo_NAttack_Stage3_", 11, 14, 0.13, 0.22, Vector2(170, -80), 1.5],
 ]
 const CRATER_AT := 0.12     # detik pukulan 4: pedang menancap
-const CRATER_LIFE := 0.75
+const CRATER_LIFE := 0.9
 const CRATER_SCALE := 1.4
 const SWORD_X := 51.5       # posisi pedang di kanvas frame Stage5
 const GHOST_STEP := 0.035
@@ -31,6 +31,7 @@ var _crater_tex: Array = []
 var _craters: Array = []   # {pos, age}
 var _crater_done := false
 var _back: Node2D
+var _floor: Node2D   # kawah, di lapisan sendiri supaya tidak menutupi korban
 
 
 func _ready() -> void:
@@ -39,13 +40,25 @@ func _ready() -> void:
 	for h in SLASHES:
 		_slash_tex.append(ms.fx_seq(h[0], h[1], h[2]))
 	_crater_tex = ms.fx_seq("YingZuo_Fx_Skill2_Stage2_Zha_Sword_", 1, 1)
+	_floor = Node2D.new()
+	_floor.show_behind_parent = true
+	_floor.z_as_relative = false
+	_floor.draw.connect(_draw_craters)
+	add_child(_floor)
 	_back = Node2D.new()
 	_back.show_behind_parent = true
 	_back.draw.connect(_draw_ghosts)
 	add_child(_back)
 
 
+func _physics_process(_delta: float) -> void:
+	ms.pin_update()
+
+
 func _process(delta: float) -> void:
+	if f.moveset != ms:   # karakter diganti: efek ini ikut hilang
+		queue_free()
+		return
 	var attacking: bool = f.state == f.S.ATTACK
 	_ghost_wait -= delta
 	var skin = f.skin
@@ -57,6 +70,8 @@ func _process(delta: float) -> void:
 	_ghosts = _ghosts.filter(func(g): return g.age < GHOST_LIFE)
 	_update_craters(delta)
 	_back.queue_redraw()
+	_floor.z_index = ms.floor_z
+	_floor.queue_redraw()
 	queue_redraw()
 
 
@@ -74,15 +89,18 @@ func _update_craters(delta: float) -> void:
 		_craters.append({"pos": Vector2(f.position.x + dx, f.position.y), "age": 0.0})
 
 
-func _draw_ghosts() -> void:
+func _draw_craters() -> void:
 	if not _crater_tex.is_empty():
 		var t0: Texture2D = _crater_tex[0]
 		for c in _craters:
 			var grow: float = lerpf(0.6, 1.0, minf(1.0, c.age / 0.1))
 			var fade: float = minf(1.0, (CRATER_LIFE - c.age) / 0.35)
 			var sz: Vector2 = t0.get_size() * CRATER_SCALE * grow
-			_back.draw_set_transform(c.pos - f.position, 0.0, Vector2.ONE)
-			_back.draw_texture_rect(t0, Rect2(-sz / 2.0, sz), false, Color(1, 1, 1, fade))
+			_floor.draw_set_transform(c.pos - f.position, 0.0, Vector2.ONE)
+			_floor.draw_texture_rect(t0, Rect2(-sz / 2.0, sz), false, Color(1, 1, 1, fade))
+
+
+func _draw_ghosts() -> void:
 	var sc: float = f.skin.scale_f if f.skin != null else 2.0
 	for g in _ghosts:
 		var a: float = 0.5 * (1.0 - g.age / GHOST_LIFE)

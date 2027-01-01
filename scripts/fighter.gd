@@ -85,6 +85,7 @@ var label_name := ""   # nama tampilan khusus (mis. bos di Latihan); kosong = na
 var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
 var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
 var holding := false      # sedang menahan korban lewat jurus (selain ultimate)
+var pinned := false      # dicengkeram dalam keadaan terbaring (mis. tertusuk pedang)
 var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
 var pro := false          # aturan 1 vs 1: buffer tombol, sambung jurus, launcher, kombo udara
@@ -195,7 +196,7 @@ func _skin_anim() -> Array:
 		S.ULT:
 			return ["ultimate", state_t, moveset.ult_duration()]
 		S.GRABBED:
-			return ["grabbed", state_t, -1.0]
+			return ["down", 0.4, 1.0] if pinned else ["grabbed", state_t, -1.0]
 		S.DOWN:
 			return ["down", state_t, 1.0]
 		S.DEAD:
@@ -581,7 +582,7 @@ func _update_state(delta: float) -> void:
 					for v in victims:
 						if last and on_ground() and v.state == S.DOWN and not v.is_dead() and v.juggle <= 1:
 							v.launch(Vector2(facing * 130.0, -560.0))   # pukulan penutup melempar ke atas
-			if pro and hit_done and landed and state_t >= _atk("atk_hit", ATK_HIT) + 0.07:
+			if pro and hit_done and landed and not holding and state_t >= _atk("atk_hit", ATK_HIT) + 0.07:
 				if _cancel_into_move():
 					return
 				if atk_idx == _combo_len() - 1 and queued and on_ground():
@@ -846,6 +847,7 @@ func grab_facing() -> int:
 ## grab_drain_rate(), grab_facing().
 func grab(by) -> void:
 	grabber = by
+	pinned = false
 	queued = false
 	combo = 0
 	velocity = Vector2.ZERO

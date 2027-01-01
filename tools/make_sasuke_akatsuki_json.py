@@ -53,14 +53,16 @@ anims.update({
     "attack1": body("NAttack_Stage1", 6),
     "attack2": body("NAttack_Stage2", 6),
     "attack3": body("NAttack_Stage3", 9),
-    "attack4": body("NAttack_Stage5", 13),
+    # frame 4-7 (pedang menancap) diulang supaya musuh sempat terlihat tertusuk
+    "attack4": {"frames": anims["NAttack_Stage5"]["frames"][:7] + anims["NAttack_Stage5"]["frames"][3:7]
+                + anims["NAttack_Stage5"]["frames"][7:13], "fps": 16, "loop": False},
 })
 
 stats = {
     "hp": 320, "speed": 275, "nattack_damage": 15, "attack_step": 45,
     "combo_hits": 4,
     "hit_spark": False,
-    "atk_dur": [0.36, 0.36, 0.46, 0.68],
+    "atk_dur": [0.36, 0.36, 0.46, 0.9],
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
     "atk_reach": [135, 140, 170, 140], "atk_back": 45,
