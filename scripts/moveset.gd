@@ -214,6 +214,11 @@ func ult_end() -> void:
 	pass
 
 
+## Dipanggil sekali saat jurus dipasang ke petarung (untuk menambah node efek).
+func attached() -> void:
+	pass
+
+
 ## Dipanggil tepat setelah serangan biasa ke-`idx` (0..2) mengenai (untuk efek tambahan, mis. mode transformasi).
 func on_attack_hit(_idx: int) -> void:
 	pass

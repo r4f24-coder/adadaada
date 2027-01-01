@@ -1,5 +1,42 @@
 {
  "name": "SASUKE AKATSUKI",
+ "stats": {
+  "hp": 320,
+  "speed": 275,
+  "nattack_damage": 15,
+  "attack_step": 45,
+  "combo_hits": 4,
+  "atk_dur": [
+   0.36,
+   0.36,
+   0.46,
+   0.68
+  ],
+  "atk_hit": [
+   0.15,
+   0.16,
+   0.18,
+   0.28
+  ],
+  "atk_mult": [
+   1.0,
+   1.0,
+   1.2,
+   2.0
+  ],
+  "atk_reach": [
+   135,
+   140,
+   170,
+   140
+  ],
+  "atk_back": 45,
+  "fx_plists": [
+   "res://characters/_sasuke_akatsuki/YingZuo_Combo.plist",
+   "res://characters/_sasuke_akatsuki/YingZuo_Skill2.plist",
+   "res://characters/_sasuke_akatsuki/YingZuo_Fx.plist"
+  ]
+ },
  "desc": "Pedang, petir, api hitam",
  "color": "#2b2d3a",
  "accent": "#7a1f2b",
@@ -475,55 +512,55 @@
    81.5
   ],
   "YingZuo_NAttack_Stage5_001.png": [
-   24.5,
+   24.0,
    53.5
   ],
   "YingZuo_NAttack_Stage5_002.png": [
-   24.5,
+   26.0,
    53.5
   ],
   "YingZuo_NAttack_Stage5_003.png": [
-   82.0,
+   67.5,
    68.0
   ],
   "YingZuo_NAttack_Stage5_004.png": [
-   82.0,
+   51.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_005.png": [
-   82.0,
+   51.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_006.png": [
-   82.0,
+   51.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_007.png": [
-   82.0,
+   54.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_008.png": [
-   82.0,
+   32.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_009.png": [
-   82.0,
+   29.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_010.png": [
-   82.0,
+   26.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_011.png": [
-   82.0,
+   25.5,
    68.0
   ],
   "YingZuo_NAttack_Stage5_012.png": [
-   82.0,
+   22.0,
    68.0
   ],
   "YingZuo_NAttack_Stage5_013.png": [
-   82.0,
+   28.5,
    68.0
   ],
   "YingZuo_Fx_Skill1_Slide_Tu_Fire_001.png": [
@@ -3262,6 +3299,123 @@
    ],
    "fps": 8,
    "loop": true
+  },
+  "walk": {
+   "frames": [
+    "YingZuo_Walk_001.png",
+    "YingZuo_Walk_002.png",
+    "YingZuo_Walk_003.png",
+    "YingZuo_Walk_004.png",
+    "YingZuo_Walk_005.png",
+    "YingZuo_Walk_006.png"
+   ],
+   "fps": 12,
+   "loop": true
+  },
+  "hurt": {
+   "frames": [
+    "YingZuo_Hurt_001.png",
+    "YingZuo_Hurt_002.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "down": {
+   "frames": [
+    "YingZuo_KnockDown_001.png",
+    "YingZuo_KnockDown_002.png",
+    "YingZuo_KnockDown_003.png",
+    "YingZuo_KnockDown_004.png",
+    "YingZuo_KnockDown_005.png",
+    "YingZuo_KnockDown_006.png",
+    "YingZuo_KnockDown_007.png",
+    "YingZuo_KnockDown_008.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "dead": {
+   "frames": [
+    "YingZuo_Dead_001.png",
+    "YingZuo_Dead_002.png",
+    "YingZuo_Dead_003.png",
+    "YingZuo_Dead_004.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "grabbed": {
+   "frames": [
+    "YingZuo_GrabHurt_001.png",
+    "YingZuo_GrabHurt_002.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "jump": {
+   "frames": [
+    "YingZuo_Walk_002.png"
+   ],
+   "fps": 8,
+   "loop": true
+  },
+  "attack1": {
+   "frames": [
+    "YingZuo_NAttack_Stage1_001.png",
+    "YingZuo_NAttack_Stage1_002.png",
+    "YingZuo_NAttack_Stage1_003.png",
+    "YingZuo_NAttack_Stage1_004.png",
+    "YingZuo_NAttack_Stage1_005.png",
+    "YingZuo_NAttack_Stage1_006.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "attack2": {
+   "frames": [
+    "YingZuo_NAttack_Stage2_001.png",
+    "YingZuo_NAttack_Stage2_002.png",
+    "YingZuo_NAttack_Stage2_003.png",
+    "YingZuo_NAttack_Stage2_004.png",
+    "YingZuo_NAttack_Stage2_005.png",
+    "YingZuo_NAttack_Stage2_006.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "attack3": {
+   "frames": [
+    "YingZuo_NAttack_Stage3_001.png",
+    "YingZuo_NAttack_Stage3_002.png",
+    "YingZuo_NAttack_Stage3_003.png",
+    "YingZuo_NAttack_Stage3_004.png",
+    "YingZuo_NAttack_Stage3_005.png",
+    "YingZuo_NAttack_Stage3_006.png",
+    "YingZuo_NAttack_Stage3_007.png",
+    "YingZuo_NAttack_Stage3_008.png",
+    "YingZuo_NAttack_Stage3_009.png"
+   ],
+   "fps": 16,
+   "loop": false
+  },
+  "attack4": {
+   "frames": [
+    "YingZuo_NAttack_Stage5_001.png",
+    "YingZuo_NAttack_Stage5_002.png",
+    "YingZuo_NAttack_Stage5_003.png",
+    "YingZuo_NAttack_Stage5_004.png",
+    "YingZuo_NAttack_Stage5_005.png",
+    "YingZuo_NAttack_Stage5_006.png",
+    "YingZuo_NAttack_Stage5_007.png",
+    "YingZuo_NAttack_Stage5_008.png",
+    "YingZuo_NAttack_Stage5_009.png",
+    "YingZuo_NAttack_Stage5_010.png",
+    "YingZuo_NAttack_Stage5_011.png",
+    "YingZuo_NAttack_Stage5_012.png",
+    "YingZuo_NAttack_Stage5_013.png"
+   ],
+   "fps": 16,
+   "loop": false
   }
  }
 }

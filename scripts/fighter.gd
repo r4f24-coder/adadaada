@@ -164,6 +164,7 @@ func apply_stats(st: Dictionary) -> void:
 func set_moveset(ms) -> void:
 	moveset = ms
 	ms.f = self
+	ms.attached()
 
 
 func set_skin(path: String) -> bool:

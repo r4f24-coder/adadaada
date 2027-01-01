@@ -23,6 +23,7 @@ const BOSSES := [
 ]
 
 var sel := 0
+var extras: Array = BOSSES.duplicate()   # bos + ninja uji
 var anim_keys: Array = []
 var anim_i := 0
 var fx_keys: Array = []
@@ -41,6 +42,10 @@ var last_dmg := 0.0
 func _ready() -> void:
 	Game.cutins_enabled = true
 	Game.setup_input()
+	if Game.nick.strip_edges().to_lower() == "admin":
+		extras.append({"name": "SASUKE AKATSUKI (UJI)", "pro": true,
+			"json": "res://characters/_sasuke_akatsuki/sasuke_akatsuki.json",
+			"gd": "res://characters/_sasuke_akatsuki/sasuke_akatsuki.gd"})
 	var team: Array = Game.player_team()
 	sel = int(team[0]) if not team.is_empty() else 0
 	p2_team = [0]
@@ -72,10 +77,11 @@ func _spawn_all() -> void:
 	if sel >= Game.chars().size():
 		# bos: dipasang langsung tanpa tim
 		p1_team = [0]
-		var b: Dictionary = BOSSES[sel - Game.chars().size()]
+		var b: Dictionary = extras[sel - Game.chars().size()]
 		p1 = _spawn(0, Vector2(380, 600), true, [])
 		Game.apply_entry(p1, Game.load_entry("boss", str(b.json), str(b.gd)))
 		p1.label_name = str(b.name)
+		p1.pro = bool(b.get("pro", false))   # rasa serang seperti 1 vs 1
 	else:
 		p1_team = [sel]
 		p1 = _spawn(0, Vector2(380, 600), true, p1_team)
@@ -195,12 +201,12 @@ func _toggle_aura() -> void:
 
 
 func _total() -> int:
-	return Game.chars().size() + BOSSES.size()
+	return Game.chars().size() + extras.size()
 
 
 func _sel_name() -> String:
 	if sel >= Game.chars().size():
-		return str(BOSSES[sel - Game.chars().size()].name)
+		return str(extras[sel - Game.chars().size()].name)
 	return str(Game.chars()[sel].name)
 
 

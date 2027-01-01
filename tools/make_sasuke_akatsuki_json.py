@@ -30,8 +30,44 @@ for p in PL:
         anchors[name] = [w / 2.0, y + rh if act == "Walk" else h / 2.0 + FEET]
 anims["idle"] = {"frames": anims["Idle"]["frames"], "fps": 8, "loop": True}
 
+
+def body(act, count):
+    return {"frames": anims[act]["frames"][:count], "fps": 16, "loop": False}
+
+
+# pukulan 4 (tancap pedang) digeser jauh di kanvas aslinya: dipusatkan ke badan supaya tidak meloncat mundur
+for name in anims["NAttack_Stage5"]["frames"]:
+    data = plistlib.load(open(DIR / "YingZuo_NormalAttack.plist", "rb"))["frames"][name]
+    x, y, rw, rh = nums(data["sourceColorRect"])
+    anchors[name][0] = x + rw / 2.0
+
+# animasi permainan (nama huruf kecil): hanya frame badan; efek tebasan digantikan petir di lightning_fx.gd
+anims.update({
+    "walk": {"frames": anims["Walk"]["frames"], "fps": 12, "loop": True},
+    "hurt": body("Hurt", 2),
+    "down": body("KnockDown", 8),
+    "dead": body("Dead", 4),
+    "grabbed": body("GrabHurt", 2),
+    "jump": {"frames": [anims["Walk"]["frames"][1]], "fps": 8, "loop": True},   # "Fall" tampak seperti tumbang
+    "attack1": body("NAttack_Stage1", 6),
+    "attack2": body("NAttack_Stage2", 6),
+    "attack3": body("NAttack_Stage3", 9),
+    "attack4": body("NAttack_Stage5", 13),
+})
+
+stats = {
+    "hp": 320, "speed": 275, "nattack_damage": 15, "attack_step": 45,
+    "combo_hits": 4,
+    "atk_dur": [0.36, 0.36, 0.46, 0.68],
+    "atk_hit": [0.15, 0.16, 0.18, 0.28],
+    "atk_mult": [1.0, 1.0, 1.2, 2.0],
+    "atk_reach": [135, 140, 170, 140], "atk_back": 45,
+    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("Combo", "Skill2", "Fx")],
+}
+
 cfg = {
     "name": "SASUKE AKATSUKI",
+    "stats": stats,
     "desc": "Pedang, petir, api hitam",
     "color": "#2b2d3a",
     "accent": "#7a1f2b",

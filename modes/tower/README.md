@@ -181,4 +181,4 @@ Tingkat = (level akun - 1) / 10: LV 1-10 = tingkat 0 (jeda 3,0-5,5 dtk seperti d
 Hanya satu LIMITED aktif, ganti tiap 3 hari pukul 00.00 WIB: Hashirama (mulai 27 Des 2026) -> Hiruzen -> Madara -> Tatsumaki -> ulang. Diatur `LIMITED_ROTATION`, `ROTATION_SEC`, `ROTATION_START` di `scripts/game.gd` DAN `server/worker.mjs` (harus sama; server menolak banner yang tidak aktif). Jaminan (pity) tiap banner tersimpan dan berlanjut saat gilirannya kembali.
 
 ## Ninja baru dalam uji: Sasuke Akatsuki
-- Sprite di `characters/_sasuke_akatsuki/` (atlas `YingZuo_*`), JSON dibuat `tools/make_sasuke_akatsuki_json.py`. Uji lewat PROFILE > TES NINJA (nickname `admin`). Menunggu pemilik memilih nomor aksi untuk basic attack, skill 1-3, dan ulti.
+- Sprite di `characters/_sasuke_akatsuki/` (atlas `YingZuo_*`), JSON dibuat `tools/make_sasuke_akatsuki_json.py`. Uji lewat PROFILE > TES NINJA (nickname `admin`). Basic attack (aksi 6, 7, 8, 10 + petir, `sasuke_akatsuki.gd` dan `lightning_fx.gd`) bisa dicoba di LATIHAN > KARAKTER > SASUKE AKATSUKI (UJI), khusus nickname `admin`. Skill dan ulti belum dipilih.
