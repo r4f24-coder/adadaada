@@ -8,6 +8,7 @@ extends "res://scripts/moveset.gd"
 ##  1 tebasan (petir miring)   2 sapuan (petir mendatar)   3 tusukan (petir panjang)   4 tancap pedang (kunci musuh, tusuk, sambaran petir)
 ## Efek yang mengikuti gerakan ada di lightning_fx.gd; di sini efek saat serangan mengenai.
 
+const ShockScript = preload("res://characters/_sasuke_akatsuki/shock_hold.gd")
 const ThunderScript = preload("res://characters/_sasuke_akatsuki/thunder.gd")
 const FireballScript = preload("res://characters/_sasuke_akatsuki/fireball.gd")
 const AmaterasuScript = preload("res://characters/_sasuke_akatsuki/amaterasu.gd")
@@ -118,15 +119,19 @@ func _unpin() -> void:
 
 ## Kerusakan tusukan (take_hit mengabaikan korban yang sedang dicengkeram).
 func _stab(e) -> void:
-	var dmg: float = f._atk_damage() * f.dmg_mult
+	_direct(e, f._atk_damage() * f.dmg_mult)
+	f.energy = minf(f.max_energy, f.energy + 4.0)
+	f.landed = true
+
+
+## Damage langsung (dengan peluang crit) ke korban yang sedang ditahan.
+func _direct(e, dmg: float) -> void:
 	var crit: bool = f.crit_chance > 0.0 and randf() < f.crit_chance
 	if crit:
 		dmg *= f.crit_mult
 		e._crit_label()
 	e.impact.emit(e, f, dmg, true, crit)
 	e._drain(dmg)
-	f.energy = minf(f.max_energy, f.energy + 4.0)
-	f.landed = true
 
 
 func on_attack_hit(idx: int) -> void:
@@ -238,7 +243,17 @@ func _thunder() -> void:
 	var dmg: float = float(f.stat("skill2_damage", 50.0)) * f.dmg_mult
 	for o in ArenaUtil.fighters(f):
 		if o.team != f.team and not o.is_dead() and absf(o.position.x - e.position.x) <= 100.0 and absf(o.ground_y - e.ground_y) <= 80.0:
-			o.take_hit(dmg, 1 if o.position.x >= f.position.x else -1, true, f)
+			if o.can_be_grabbed() and o.invuln <= 0.0:
+				var h = ShockScript.new()
+				h.victim = o
+				h.spot = Vector2(o.position.x, o.ground_y)
+				h.face = 1 if o.position.x >= f.position.x else -1
+				th.add_child(h)
+				th.holds.append(h)
+				o.grab(h)
+				_direct(o, dmg)
+			else:
+				o.take_hit(dmg, 1 if o.position.x >= f.position.x else -1, true, f)
 
 
 func _amaterasu() -> void:

@@ -18,6 +18,7 @@ var ground := Vector2.ZERO # titik tanah bila tidak ada target
 var tex: Dictionary = {}   # nomor frame -> tekstur
 var _seq: Array = []       # [tekstur, skala, tempat]
 var t := 0.0
+var holds: Array = []       # penahan musuh yang tersetrum (shock_hold.gd)
 
 
 func _ready() -> void:
@@ -32,9 +33,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	t += delta
 	if int(t * FPS) >= _seq.size():
+		for h in holds:   # efek habis: musuh lepas dan terjatuh
+			h.release()
 		queue_free()
 		return
-	if target != null and is_instance_valid(target):
+	if target != null and is_instance_valid(target) and holds.is_empty():
 		position = Vector2(target.position.x, target.position.y)
 	queue_redraw()
 
