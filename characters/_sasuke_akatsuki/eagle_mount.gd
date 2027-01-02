@@ -1,6 +1,6 @@
 extends Node2D
 ## Elang panggilan (ulti): Sasuke berdiri di punggungnya dan bisa dikendalikan selama 1 menit.
-## Selama menunggang hanya skill 2 yang bisa dipakai (lihat fighter.gd, var `mount`).
+## Selama menunggang skill 1-3 tetap bisa dipakai; ATK memanggil angin (lihat fighter.gd, var `mount`).
 
 const LIFE := 60.0
 const SCALE := 1.2
@@ -16,10 +16,23 @@ var alt := 0.0
 var alt_goal := 165.0
 var t := 0.0
 var _flap := 0.0
+var atk_cd := 0.0
+var on_attack := Callable()   # diisi moveset: jurus ATK selama menunggang
 
 
 func _ready() -> void:
 	show_behind_parent = true
+
+
+## ATK di atas elang: gaya tebasan singkat, lalu angin di musuh.
+func attack() -> void:
+	if atk_cd > 0.0 or not on_attack.is_valid():
+		return
+	atk_cd = 0.7
+	f.prev_anim = "attack1"
+	f.prev_dur = 0.35
+	f.prev_left = 0.35
+	on_attack.call()
 
 
 ## Dipanggil fighter.gd tiap frame fisika selama menunggang (saat tidak memakai jurus).
@@ -40,6 +53,7 @@ func control(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	t += delta
+	atk_cd -= delta
 	_flap += delta * (10.0 if absf(f.velocity.x) > 10.0 else 6.0)   # kepakan pelan saat diam
 	alt = move_toward(alt, alt_goal + sin(t * 3.0) * 6.0, 320.0 * delta)
 	if t >= LIFE:

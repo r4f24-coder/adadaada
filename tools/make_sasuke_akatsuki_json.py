@@ -83,7 +83,7 @@ stats = {
     "atk_hit": [0.15, 0.16, 0.18, 0.28],
     "atk_mult": [1.0, 1.0, 1.2, 2.0],
     "atk_reach": [135, 140, 170, 140], "atk_back": 45,
-    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("NormalAttack", "Skill1", "Skill2", "Combo", "Ultimate", "Fx")] + [RES + "Ying.plist"],
+    "fx_plists": [RES + "YingZuo_%s.plist" % p for p in ("NormalAttack", "Skill1", "Skill2", "Combo", "Ultimate", "Fx")] + [RES + "Ying.plist", "res://characters/tatsumaki/LongJuan_Fx.plist"],
 }
 
 cfg = {

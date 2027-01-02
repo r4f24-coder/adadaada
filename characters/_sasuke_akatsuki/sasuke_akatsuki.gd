@@ -3,11 +3,12 @@ extends "res://scripts/moveset.gd"
 ##  S1  : salto mundur, bola api mengejar musuh lalu meledak
 ##  S2  : acungan tangan, petir menyambar musuh
 ##  S3  : sorotan sharingan berputar, Amaterasu (api hitam 1 menit; yang lewat terbakar 30 detik)
-##  ULT : memanggil elang dan menungganginya 1 menit (hanya S2 yang bisa dipakai)
+##  ULT : memanggil elang dan menungganginya 1 menit (S1-S3 aktif; ATK memanggil angin)
 ## Basic attack 4 pukulan:
 ##  1 tebasan (petir miring)   2 sapuan (petir mendatar)   3 tusukan (petir panjang)   4 tancap pedang (kunci musuh, tusuk, sambaran petir)
 ## Efek yang mengikuti gerakan ada di lightning_fx.gd; di sini efek saat serangan mengenai.
 
+const VortexScript = preload("res://characters/tatsumaki/vortex.gd")
 const ShockScript = preload("res://characters/_sasuke_akatsuki/shock_hold.gd")
 const ThunderScript = preload("res://characters/_sasuke_akatsuki/thunder.gd")
 const FireballScript = preload("res://characters/_sasuke_akatsuki/fireball.gd")
@@ -223,7 +224,7 @@ func _fireball() -> void:
 	b.dmg = float(f.stat("skill1_damage", 45.0))
 	b.fly = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 1, 4)
 	b.boom = fx_seq("YingZuo_Fx_Skill2_Slide_Tu_Fire_", 6, 22)
-	b.position = Vector2(f.position.x + f.facing * 110.0, f.ground_y - 110.0)
+	b.position = Vector2(f.position.x + f.facing * 110.0, f.position.y - 110.0)
 	f.get_parent().add_child(b)
 
 
@@ -275,6 +276,34 @@ func _amaterasu() -> void:
 	f.get_parent().add_child(a)
 
 
+## ATK di atas elang: tornado (efek Kong Zhong milik Tatsumaki) di musuh terdekat; korbannya berputar.
+func _wind_attack() -> void:
+	var e = nearest_enemy(700.0)
+	var x: float = f.position.x + f.facing * 260.0
+	var y: float = f.ground_y
+	if e != null:
+		x = e.position.x
+		y = e.ground_y
+		if absf(x - f.position.x) > 1.0:
+			f.facing = 1 if x > f.position.x else -1
+	fx_play_tex(Vector2(x, y - 195.0), fx_seq("LongJuan_Fx_Kong_Zhong_3a_Fx_", 1, 13), {"fps": 16.0, "scale": 1.6})
+	var dmg: float = float(f.stat("wind_damage", 20.0)) * f.dmg_mult
+	for o in ArenaUtil.fighters(f):
+		if o.team != f.team and not o.is_dead() and absf(o.position.x - x) <= 110.0 and absf(o.ground_y - y) <= 80.0:
+			if o.is_grabbed():   # sedang tersetrum: tetap kena damage
+				_direct(o, dmg)
+				continue
+			var before: float = o.hp
+			o.take_hit(dmg, 1 if o.position.x >= f.position.x else -1, false, f)
+			if not o.is_dead() and o.hp < before:   # hanya berputar kalau benar-benar kena
+				var w = VortexScript.new()   # hanya memutar badan korban
+				w.victim = o
+				w.duration = 0.6
+				w.turns = 1.0
+				w.lift = 35.0
+				f.get_parent().add_child(w)
+
+
 func ult_cost() -> float:
 	return float(f.stat("ult_cost", 80.0))
 
@@ -302,5 +331,6 @@ func ult_update(t: float, _delta: float) -> bool:
 		m.fly = fx_tex(order)
 		m.puff = fx_seq("Ying_Misc01_", 13, 20)
 		m.ring = fx_seq("Ying_Misc01_", 21, 27)
+		m.on_attack = _wind_attack
 		f.mounted_on(m)
 	return t >= ult_duration()

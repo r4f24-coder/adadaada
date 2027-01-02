@@ -85,7 +85,7 @@ var label_name := ""   # nama tampilan khusus (mis. bos di Latihan); kosong = na
 var team_idx: Array = []   # anggota tim (indeks karakter); kosong = petarung tunggal
 var team_hp := {}          # HP tersimpan tiap anggota tim (indeks -> HP)
 var holding := false      # sedang menahan korban lewat jurus (selain ultimate)
-var mount = null          # tunggangan terbang (node dengan `alt` dan control()); hanya skill 2
+var mount = null          # tunggangan terbang (node dengan `alt`, control() dan attack())
 var pinned := false      # dicengkeram dalam keadaan terbaring (mis. tertusuk pedang)
 var root_t := 0.0         # sisa waktu tidak bisa bergerak (terikat)
 var launched := false     # sedang terlempar: masih bisa dipukul (juggle)
@@ -427,8 +427,6 @@ func _in_range(d: float, r: Vector2) -> bool:
 
 
 func _can_skill(kind: int) -> bool:
-	if mount != null and kind != 2:
-		return false
 	return energy >= moveset.skill_cost(kind) and skill_cds[kind] <= 0.0
 
 
@@ -552,10 +550,14 @@ func _gather_ai(delta: float) -> void:
 func _update_state(delta: float) -> void:
 	match state:
 		S.IDLE, S.WALK:
-			if mount != null:   # di atas tunggangan: terbang; hanya skill 2
+			if mount != null:   # di atas tunggangan: terbang; skill 1-3, ATK milik tunggangan
 				mount.control(delta)
-				if intent.skill2 and _can_skill(2):
-					_start_skill(2)
+				for k in [1, 2, 3]:
+					if intent["skill%d" % k] and _can_skill(k):
+						_start_skill(k)
+						return
+				if intent.attack:
+					mount.attack()
 				return
 			var m: float = 0.0 if root_t > 0.0 else float(intent.move)
 			velocity.x = m * speed
